@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Creo SEO weekly run plan (plan.json)",
+  "type": "object",
+  "required": ["run_date", "engine_version", "run_state", "paused_reason", "repeat", "late_by_days",
+               "previous_run", "due", "readings", "not_declared", "report", "warnings"],
+  "additionalProperties": false,
+  "properties": {
+    "run_date": {"type": "string", "format": "date"},
+    "engine_version": {"type": "string", "minLength": 1},
+    "run_state": {"enum": ["full", "paused"]},
+    "paused_reason": {"type": ["string", "null"]},
+    "repeat": {"type": "boolean"},
+    "unattended": {"type": "boolean"},
+    "late_by_days": {"type": ["integer", "null"], "minimum": 1},
+    "previous_run": {"type": ["string", "null"], "format": "date"},
+    "due": {"type": "array", "items": {"type": "object"}},
+    "readings": {"type": "array", "items": {"$ref": "#/$defs/reading"}},
+    "not_declared": {"type": "array", "items": {"type": "string"}},
+    "report": {"type": "string", "minLength": 1},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "reading": {
+      "type": "object",
+      "required": ["capability", "access", "how", "use"],
+      "additionalProperties": false,
+      "properties": {
+        "capability": {"type": "string", "minLength": 1},
+        "access": {"type": "string", "minLength": 1},
+        "how": {"enum": ["script", "adapter", "agent", "owner_file"]},
+        "use": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "crawler_logs reading row (same as the crawler_summary port)",
+  "type": "object",
+  "required": [
+    "bot",
+    "hits"
+  ],
+  "properties": {
+    "bot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "purpose": {
+      "enum": [
+        "training",
+        "search",
+        "user_triggered",
+        "ads",
+        "unknown",
+        null
+      ]
+    },
+    "verification": {
+      "enum": [
+        "ip_verified",
+        "user_agent_only",
+        "failed",
+        null
+      ]
+    },
+    "status_class": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hits": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "suppressed"
+          ]
+        }
+      ]
+    }
+  },
+  "x-unknown": "warn"
+}

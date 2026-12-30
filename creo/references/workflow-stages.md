@@ -126,7 +126,7 @@ app/[locale]/
 
 ## Stage 4: SEO Optimization
 
-Run `creo-seo` codebase-audit. Add JSON-LD to each page type. Ensure every page has unique title (50-60 chars), meta description (150-160 chars), canonical URL. Configure AI bot access in robots.ts.
+Run `/creo-seo:setup` once, then `/creo-seo:audit`; page copy goes through `/creo-seo:content`. Both need the project contract `.creo/seo.toml`. Add JSON-LD to each page type. Ensure every page has unique title (50-60 chars), meta description (150-160 chars), canonical URL. Configure AI bot access in robots.ts.
 
 ### Quality Gate 4
 - [ ] All pages have unique titles and descriptions
@@ -174,7 +174,7 @@ npm run build  # Must pass with no errors
 | Best Practices | >= 90 |
 | SEO | >= 90 |
 
-Run final SEO audit via `creo-seo`.
+Run final SEO audit via `/creo-seo:audit` (needs the project contract `.creo/seo.toml`).
 
 ### Quality Gate 7
 - [ ] Build succeeds

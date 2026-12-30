@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Listing tracker (listings.toml)",
+  "type": "object",
+  "required": ["listing"],
+  "x-unknown": "warn",
+  "properties": {
+    "review_interval_days": {"type": "integer", "minimum": 1},
+    "listing": {"type": "array", "items": {
+      "type": "object",
+      "required": ["name", "state", "date"],
+      "x-unknown": "warn",
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "url": {"type": "string"},
+        "kind": {"enum": ["assistant_directory", "directory", "list", "review", "community"]},
+        "state": {"enum": ["proposed", "submitted_by_owner", "live", "rejected"]},
+        "date": {"type": "string", "format": "date"},
+        "blocker": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    }}
+  }
+}

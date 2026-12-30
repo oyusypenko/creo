@@ -1,0 +1,71 @@
+# Engine defaults for [policy] and [alarms], with the direction in which a
+# contract may move each one:
+#   lower   the contract may only make the number smaller
+#   higher  the contract may only make it larger
+#   free    any value
+#   growth  changes_per_run only: a value above the default is honoured when
+#           the site stage is "growth"
+# A value outside its direction is replaced by the default and reported.
+# Values are the ones written in plugins/creo-seo/docs/PROJECT-CONTRACT.md.
+
+[policy.changes_per_run]
+default = 1
+direction = "growth"
+
+[policy.hold_weeks]
+default = 4
+direction = "higher"
+
+[policy.noindex_lookback_days]
+default = 90
+direction = "higher"
+
+[policy.request_indexing_per_run]
+default = 5
+direction = "lower"
+
+[policy.template_batch_first]
+default = 100
+direction = "lower"
+
+# The specification names no separate size for later batches; a later batch is
+# capped at the size of the first one.
+[policy.template_batch_next]
+default = 100
+direction = "lower"
+
+[policy.template_stop_below_indexed]
+default = 0.5
+direction = "free"
+
+[policy.paid_api]
+default = "ask"
+direction = "free"
+
+[policy.verdict_min_effect]
+default = 0.10
+direction = "free"
+
+[alarms.indexed_drop_week]
+default = 0.15
+direction = "free"
+
+[alarms.sitemap_move]
+default = 0.10
+direction = "free"
+
+[alarms.ai_sessions_drop]
+default = 0.30
+direction = "free"
+
+[alarms.ai_zero_click_min_impressions]
+default = 500
+direction = "free"
+
+[alarms.crawler_5xx_share]
+default = 0.01
+direction = "free"
+
+[alarms.conversions_drop]
+default = 0.30
+direction = "free"

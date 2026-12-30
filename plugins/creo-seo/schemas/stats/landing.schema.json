@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "statistics panel: GET <endpoint>/reports/landing",
+  "type": "object",
+  "required": [
+    "report",
+    "spec",
+    "query",
+    "columns",
+    "rows",
+    "meta"
+  ],
+  "x-unknown": "warn",
+  "properties": {
+    "report": {
+      "const": "landing"
+    },
+    "spec": {
+      "type": "integer",
+      "const": 1
+    },
+    "query": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "grain",
+        "by"
+      ],
+      "x-unknown": "warn",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        },
+        "grain": {
+          "enum": [
+            "day",
+            "week",
+            "month"
+          ]
+        },
+        "by": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "path",
+              "channel"
+            ]
+          }
+        },
+        "attribution": {
+          "enum": [
+            "first_touch",
+            "last_non_direct",
+            "self_reported"
+          ]
+        }
+      }
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array"
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "generated_at",
+        "timezone",
+        "data_through",
+        "partial_periods",
+        "filters_applied",
+        "consent_basis",
+        "suppressed_cells",
+        "warnings"
+      ],
+      "x-unknown": "warn",
+      "properties": {
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "const": "UTC"
+        },
+        "data_through": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "partial_periods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "filters_applied": {
+          "type": "object",
+          "required": [
+            "known_bots",
+            "internal",
+            "test_accounts"
+          ],
+          "x-unknown": "warn",
+          "properties": {
+            "known_bots": {
+              "type": "boolean"
+            },
+            "internal": {
+              "type": "boolean"
+            },
+            "test_accounts": {
+              "type": "boolean"
+            }
+          }
+        },
+        "consent_basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suppressed_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "x-unknown": "warn",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "column": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

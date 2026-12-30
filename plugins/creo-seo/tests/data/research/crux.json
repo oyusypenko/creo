@@ -1,0 +1,5 @@
+{"record": {"key": {"formFactor": "PHONE", "url": "https://www.example.com/parts/blue-bolt/"},
+  "metrics": {"largest_contentful_paint": {"percentiles": {"p75": 2400}},
+              "cumulative_layout_shift": {"percentiles": {"p75": "0.21"}}},
+  "collectionPeriod": {"firstDate": {"year": 2026, "month": 11, "day": 1},
+                       "lastDate": {"year": 2026, "month": 11, "day": 28}}}}

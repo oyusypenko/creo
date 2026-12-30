@@ -1,0 +1,34 @@
+{
+  "about": "Classes of connector calls, described by generic words only. 'context' strings are matched against the server and tool name with everything but letters and digits removed; all other lists match whole words of the tool name.",
+  "context": [
+    "searchconsole", "webmaster", "indexnow", "indexing", "sitemap", "urlinspection",
+    "urlsubmission", "submiturl", "urlbatch", "urlremoval", "blockedurl", "siteroles",
+    "sitemove", "crawlsettings"
+  ],
+  "read_verbs": [
+    "get", "list", "search", "query", "read", "inspect", "check", "show", "fetch",
+    "describe", "status", "analyze", "compare", "export", "view", "count"
+  ],
+  "write_verbs": [
+    "submit", "resubmit", "add", "create", "delete", "remove", "update", "request", "set",
+    "save", "manage", "block", "unblock", "hide", "verify", "move", "publish", "notify",
+    "ping", "push", "send", "disavow", "invite", "revoke", "grant", "change", "edit",
+    "write", "post", "upload", "trigger", "start"
+  ],
+  "input_action_keys": ["action", "operation", "method", "mode"],
+  "property_nouns": ["site", "sites", "property", "properties"],
+  "property_verbs": ["add", "create", "delete", "remove", "update", "verify", "change", "set", "edit", "manage"],
+  "access_nouns": ["user", "users", "role", "roles", "owner", "owners", "permission", "permissions", "verification", "delegate", "delegation"],
+  "move_words": ["move", "disavow"],
+  "crawl_setting_words": [["crawl", "settings"], ["crawl", "rate"]],
+  "removal_nouns": ["removal", "removals", "blocked", "block", "unblock", "hide"],
+  "url_nouns": ["url", "urls", "page", "pages"],
+  "delete_verbs": ["delete", "remove", "hide", "block"],
+  "sitemap_words": ["sitemap", "sitemaps"],
+  "floor": {
+    "floor.url_removal": "The engine never requests a URL removal.",
+    "floor.property_or_user_change": "The engine never changes properties, users or verification.",
+    "floor.crawl_rate": "The engine never lowers a crawl rate.",
+    "floor.sitemap_delete_live": "The engine never deletes a live sitemap."
+  }
+}

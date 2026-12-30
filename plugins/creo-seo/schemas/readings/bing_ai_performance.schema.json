@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "bing_ai_performance reading row",
+  "type": "object",
+  "properties": {
+    "breakdown": {
+      "enum": [
+        "date",
+        "query",
+        "page"
+      ]
+    },
+    "date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "query": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "page": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "citations": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "cited_pages": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "share": {
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "x-unknown": "warn"
+}

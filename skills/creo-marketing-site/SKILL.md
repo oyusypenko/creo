@@ -49,7 +49,7 @@ This skill is NOT a content creator or developer. Its role is to:
 | Skill | Capability |
 |-------|------------|
 | creo-content | Content creation, JTBD, pain points |
-| creo-seo | SEO audits, structured data |
+| /creo-seo:setup, /creo-seo:audit, /creo-seo:content (`creo-seo` plugin) | Project contract, SEO audit, page copy |
 | creo-design-review | UI/UX review, accessibility |
 | creo-design-implement | Design fixes |
 | creo-ux-competitor | Competitor analysis |
@@ -95,7 +95,9 @@ This skill is NOT a content creator or developer. Its role is to:
 - Open Graph and Twitter Cards
 - Sitemap and robots.txt
 - AI bot configuration (GPTBot, PerplexityBot, Claude-Web)
-- Delegate to creo-seo for audit
+- Run `/creo-seo:setup` once (it writes the project contract, `.creo/seo.toml`, that the other workflows need)
+- Run `/creo-seo:audit` (needs that project contract)
+- Run `/creo-seo:content` for page copy (needs that project contract)
 
 **Quality Gate:** All pages have unique titles/descriptions, JSON-LD validates, sitemap includes all pages.
 
@@ -126,7 +128,7 @@ This skill is NOT a content creator or developer. Its role is to:
 - Build verification (must pass with no errors)
 - Link checking (all internal links work)
 - Lighthouse audit (target >= 90 in all categories)
-- Final SEO audit via creo-seo
+- Final SEO audit via `/creo-seo:audit` (needs the project contract `.creo/seo.toml`)
 
 **Quality Gate:** Build succeeds, no broken links, Lighthouse >= 90 all categories.
 

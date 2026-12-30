@@ -1,0 +1,341 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-12-30",
+  "default_policy": {
+    "training": "owner_choice",
+    "search": "allow",
+    "user_triggered": "control_at_edge"
+  },
+  "crawlers": [
+    {
+      "token": "GPTBot",
+      "operator": "OpenAI",
+      "class": "training",
+      "purpose": "Crawls content that may be used to train OpenAI foundation models.",
+      "honors_robots": true,
+      "ip_list_url": "https://openai.com/gptbot.json",
+      "docs_url": "https://developers.openai.com/api/docs/bots",
+      "last_verified": "2026-12-30",
+      "notes": "Disallowing it signals that content should not be used for training."
+    },
+    {
+      "token": "OAI-SearchBot",
+      "operator": "OpenAI",
+      "class": "search",
+      "purpose": "Surfaces websites in ChatGPT search features.",
+      "honors_robots": true,
+      "ip_list_url": "https://openai.com/searchbot.json",
+      "docs_url": "https://developers.openai.com/api/docs/bots",
+      "last_verified": "2026-12-30",
+      "notes": "Sites opted out are not shown in ChatGPT search answers."
+    },
+    {
+      "token": "ChatGPT-User",
+      "operator": "OpenAI",
+      "class": "user_triggered",
+      "purpose": "Fetches pages for actions a user starts in ChatGPT or custom GPTs.",
+      "honors_robots": false,
+      "ip_list_url": "https://openai.com/chatgpt-user.json",
+      "docs_url": "https://developers.openai.com/api/docs/bots",
+      "last_verified": "2026-12-30",
+      "notes": "The vendor says robots.txt rules may not apply."
+    },
+    {
+      "token": "ClaudeBot",
+      "operator": "Anthropic",
+      "class": "training",
+      "purpose": "Collects public web content that may be used to train Anthropic models.",
+      "honors_robots": true,
+      "ip_list_url": "https://claude.com/crawling/bots.json",
+      "docs_url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "last_verified": "2026-12-30",
+      "notes": "Crawl-delay is supported. One IP file covers the Anthropic bots."
+    },
+    {
+      "token": "Claude-SearchBot",
+      "operator": "Anthropic",
+      "class": "search",
+      "purpose": "Indexes content to improve Claude search results.",
+      "honors_robots": true,
+      "ip_list_url": "https://claude.com/crawling/bots.json",
+      "docs_url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "last_verified": "2026-12-30",
+      "notes": "Disabling it prevents indexing for search."
+    },
+    {
+      "token": "Claude-User",
+      "operator": "Anthropic",
+      "class": "user_triggered",
+      "purpose": "Fetches pages when a Claude user's question requires it.",
+      "honors_robots": true,
+      "ip_list_url": "https://claude.com/crawling/bots.json",
+      "docs_url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "last_verified": "2026-12-30",
+      "notes": "The vendor says its bots honor robots.txt, this one included."
+    },
+    {
+      "token": "Claude-Agent",
+      "operator": "Anthropic",
+      "class": "user_triggered",
+      "purpose": "A real browser on Anthropic infrastructure driven by a hosted Claude agent.",
+      "honors_robots": null,
+      "ip_list_url": "https://claude.com/.well-known/sail",
+      "docs_url": "https://support.claude.com/en/articles/18234133",
+      "last_verified": "2026-12-30",
+      "notes": "The page does not mention robots.txt for this traffic. Verify by source IP."
+    },
+    {
+      "token": "PerplexityBot",
+      "operator": "Perplexity",
+      "class": "search",
+      "purpose": "Surfaces and links sites in Perplexity search results; not used for foundation model training.",
+      "honors_robots": true,
+      "ip_list_url": "https://www.perplexity.ai/perplexitybot.json",
+      "docs_url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+      "last_verified": "2026-12-30",
+      "notes": "The vendor lists it under robots.txt tags and recommends allowing it there."
+    },
+    {
+      "token": "Perplexity-User",
+      "operator": "Perplexity",
+      "class": "user_triggered",
+      "purpose": "Visits a page when a user asks Perplexity a question.",
+      "honors_robots": false,
+      "ip_list_url": "https://www.perplexity.ai/perplexity-user.json",
+      "docs_url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+      "last_verified": "2026-12-30",
+      "notes": "The vendor says this fetcher generally ignores robots.txt rules."
+    },
+    {
+      "token": "Googlebot",
+      "operator": "Google",
+      "class": "search",
+      "purpose": "Crawls for Google Search, Discover and all Search features.",
+      "honors_robots": true,
+      "ip_list_url": "https://developers.google.com/static/crawling/ipranges/common-crawlers.json",
+      "docs_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+      "last_verified": "2026-12-30",
+      "notes": "Also feeds AI features in Search; Google-Extended does not control those."
+    },
+    {
+      "token": "Google-Extended",
+      "operator": "Google",
+      "class": "training",
+      "purpose": "Robots token controlling training and grounding use in some Google generative AI products.",
+      "honors_robots": true,
+      "ip_list_url": null,
+      "docs_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+      "last_verified": "2026-12-30",
+      "notes": "Control token only, with no user agent of its own. Does not affect Search inclusion or ranking."
+    },
+    {
+      "token": "GoogleOther",
+      "operator": "Google",
+      "class": "training",
+      "purpose": "Generic crawler used by Google product teams, for example for internal research and development.",
+      "honors_robots": true,
+      "ip_list_url": "https://developers.google.com/static/crawling/ipranges/common-crawlers.json",
+      "docs_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+      "last_verified": "2026-12-30",
+      "notes": "The vendor says preferences for it do not affect any specific product. Classed as training because it is not a search or user fetcher; that class is this file's choice, not the vendor's."
+    },
+    {
+      "token": "Google-Agent",
+      "operator": "Google",
+      "class": "user_triggered",
+      "purpose": "Agents on Google infrastructure that browse and act on a user's request.",
+      "honors_robots": false,
+      "ip_list_url": "https://developers.google.com/static/crawling/ipranges/user-triggered-agents.json",
+      "docs_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers",
+      "last_verified": "2026-12-30",
+      "notes": "The vendor says user-triggered fetchers generally ignore robots.txt."
+    },
+    {
+      "token": "Google-GeminiNotebook",
+      "operator": "Google",
+      "class": "user_triggered",
+      "purpose": "Fetches URLs that users add as Gemini Notebook project sources.",
+      "honors_robots": false,
+      "ip_list_url": null,
+      "docs_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers",
+      "last_verified": "2026-12-30",
+      "notes": "Formerly Google-NotebookLM. The page does not say which IP file this fetcher uses."
+    },
+    {
+      "token": "bingbot",
+      "operator": "Microsoft",
+      "class": "search",
+      "purpose": "Bing's standard crawler.",
+      "honors_robots": true,
+      "ip_list_url": "https://www.bing.com/toolbox/bingbot.json",
+      "docs_url": "https://www.bing.com/webmasters/help/which-crawlers-does-bing-use-8c184ec0",
+      "last_verified": "2026-12-30",
+      "notes": "The crawler page documents no separate Copilot crawler. Microsoft's 2026-10 post says Bingbot-collected content is subject to ai-training and ai-grounding preferences (page level, or the robots token __usage_ai-training for training), honored from 2027-02-01: https://blogs.bing.com/webmaster/October-2026/Your-content-your-choice-clearer-preferences-for-training-and-grounding . Verification: https://www.bing.com/webmasters/help/how-to-verify-bingbot-3905dc26"
+    },
+    {
+      "token": "Applebot",
+      "operator": "Apple",
+      "class": "search",
+      "purpose": "Powers search features in Spotlight, Siri and Safari.",
+      "honors_robots": true,
+      "ip_list_url": "http://search.developer.apple.com/applebot.json",
+      "docs_url": "https://support.apple.com/en-us/119829",
+      "last_verified": "2026-12-30",
+      "notes": "Crawled data may also train Apple models. Follows Googlebot rules when only Googlebot is named. Does not follow crawl-delay."
+    },
+    {
+      "token": "Applebot-Extended",
+      "operator": "Apple",
+      "class": "training",
+      "purpose": "Token that opts content out of training Apple's generative models.",
+      "honors_robots": true,
+      "ip_list_url": null,
+      "docs_url": "https://support.apple.com/en-us/119829",
+      "last_verified": "2026-12-30",
+      "notes": "Does not crawl pages and does not affect search ranking."
+    },
+    {
+      "token": "meta-externalagent",
+      "operator": "Meta",
+      "class": "training",
+      "purpose": "Crawls to train AI models or to improve products by indexing content directly.",
+      "honors_robots": true,
+      "ip_list_url": null,
+      "docs_url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+      "last_verified": "2026-12-30",
+      "notes": "The page says to disallow it in robots.txt to block it."
+    },
+    {
+      "token": "meta-webindexer",
+      "operator": "Meta",
+      "class": "search",
+      "purpose": "Crawls to improve Meta AI search result quality.",
+      "honors_robots": true,
+      "ip_list_url": null,
+      "docs_url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+      "last_verified": "2026-12-30",
+      "notes": "Allowing it helps Meta cite and link content."
+    },
+    {
+      "token": "meta-externalfetcher",
+      "operator": "Meta",
+      "class": "user_triggered",
+      "purpose": "Fetches individual links at a user's request, including agentic tasks.",
+      "honors_robots": false,
+      "ip_list_url": null,
+      "docs_url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+      "last_verified": "2026-12-30",
+      "notes": "The vendor says it may bypass robots.txt."
+    },
+    {
+      "token": "Amazonbot",
+      "operator": "Amazon",
+      "class": "training",
+      "purpose": "Improves Amazon products and services; content may be used to train Amazon AI models.",
+      "honors_robots": true,
+      "ip_list_url": "https://amzndevresources.com/amazonbot/amazonbot-ip-addresses.json",
+      "docs_url": "https://developer.amazon.com/amazonbot",
+      "last_verified": "2026-12-30",
+      "notes": "No crawl-delay support."
+    },
+    {
+      "token": "Amzn-SearchBot",
+      "operator": "Amazon",
+      "class": "search",
+      "purpose": "Improves search experiences in Amazon products; no generative AI training.",
+      "honors_robots": true,
+      "ip_list_url": "https://amzndevresources.com/amazonbot/searchbot-ip-addresses.json",
+      "docs_url": "https://developer.amazon.com/amazonbot",
+      "last_verified": "2026-12-30",
+      "notes": "If unnamed, follows rules given to other search bots."
+    },
+    {
+      "token": "Amzn-User",
+      "operator": "Amazon",
+      "class": "user_triggered",
+      "purpose": "Fetches live information for user-initiated requests; no generative AI training.",
+      "honors_robots": false,
+      "ip_list_url": "https://amzndevresources.com/amazonbot/amznuser-ip-addresses.json",
+      "docs_url": "https://developer.amazon.com/amazonbot",
+      "last_verified": "2026-12-30",
+      "notes": "The vendor says it may not follow all robots.txt directives."
+    },
+    {
+      "token": "MistralAI-Training",
+      "operator": "Mistral",
+      "class": "training",
+      "purpose": "Collects content for datasets used to train Mistral models.",
+      "honors_robots": true,
+      "ip_list_url": null,
+      "docs_url": "https://docs.mistral.ai/robots",
+      "last_verified": "2026-12-30",
+      "notes": "No IP list on the page."
+    },
+    {
+      "token": "MistralAI-Index",
+      "operator": "Mistral",
+      "class": "search",
+      "purpose": "Indexes content for Mistral search; not used for training.",
+      "honors_robots": true,
+      "ip_list_url": "https://mistral.ai/mistralai-index-ips.json",
+      "docs_url": "https://docs.mistral.ai/robots",
+      "last_verified": "2026-12-30",
+      "notes": "The page introduces its agents as robots.txt tags."
+    },
+    {
+      "token": "MistralAI-User",
+      "operator": "Mistral",
+      "class": "user_triggered",
+      "purpose": "Visits pages when a user asks Vibe a question.",
+      "honors_robots": true,
+      "ip_list_url": "https://mistral.ai/mistralai-user-ips.json",
+      "docs_url": "https://docs.mistral.ai/robots",
+      "last_verified": "2026-12-30",
+      "notes": "The vendor says this token governs which sites user requests can be made to."
+    },
+    {
+      "token": "CCBot",
+      "operator": "Common Crawl",
+      "class": "training",
+      "purpose": "Builds Common Crawl's open repository of web crawl data.",
+      "honors_robots": true,
+      "ip_list_url": "https://index.commoncrawl.org/ccbot.json",
+      "docs_url": "https://commoncrawl.org/ccbot",
+      "last_verified": "2026-12-30",
+      "notes": "The repository is open to anyone; classed as training because of that downstream use, which is this file's choice."
+    },
+    {
+      "token": "Bytespider",
+      "operator": "ByteDance",
+      "class": "training",
+      "purpose": "ByteDance web crawler.",
+      "honors_robots": null,
+      "ip_list_url": null,
+      "docs_url": null,
+      "last_verified": null,
+      "notes": "No official ByteDance crawler page was found on 2026-12-30. Token, class and purpose rest on third-party reports and are unverified; do not rely on robots.txt to block it."
+    },
+    {
+      "token": "DuckDuckBot",
+      "operator": "DuckDuckGo",
+      "class": "search",
+      "purpose": "Crawls to improve DuckDuckGo search results.",
+      "honors_robots": true,
+      "ip_list_url": "https://duckduckgo.com/duckduckbot.json",
+      "docs_url": "https://duckduckgo.com/duckduckgo-help-pages/results/duckduckbot",
+      "last_verified": "2026-12-30",
+      "notes": ""
+    },
+    {
+      "token": "DuckAssistBot",
+      "operator": "DuckDuckGo",
+      "class": "search",
+      "purpose": "Crawls pages in real time to support AI-assisted answers with citations; not used for training.",
+      "honors_robots": true,
+      "ip_list_url": "https://duckduckgo.com/duckassistbot.json",
+      "docs_url": "https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot",
+      "last_verified": "2026-12-30",
+      "notes": "A robots.txt change takes effect after 72 hours."
+    }
+  ]
+}

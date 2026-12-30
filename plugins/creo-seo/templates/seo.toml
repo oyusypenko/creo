@@ -1,0 +1,161 @@
+# Creo SEO project contract. Specification: plugins/creo-seo/docs/PROJECT-CONTRACT.md in Creo.
+# File location: .creo/seo.toml in the application repository.
+# Replace every value written in double braces; the engine refuses a contract that
+# still holds one. Commented blocks are optional: remove the "#" to use them.
+# All paths are relative to the directory that contains .creo/.
+# This file names environment variables. It never holds a secret value.
+
+schema = 1
+engine = ">=2.0, <3.0"             # engine versions this contract was written for
+
+[site]
+name = "{{SITE_NAME}}"
+url = "{{SITE_URL}}"               # https://www.example.com
+hosts = ["{{SITE_HOST}}"]          # every host of the product; base of the fetch allowlist
+stage = "{{STAGE}}"                # prelaunch | launch | growth | recovery
+locales = ["{{LOCALE}}"]
+default_locale = "{{LOCALE}}"
+# programmatic | locales | gated-content | edge | assistant-surface | offsite | claims | prelaunch
+modules = []
+
+[repo]
+base_branch = "{{BASE_BRANCH}}"    # task branches are cut from here
+integrate = "pr"                   # pr | command. With "command", set repo.commands.land
+pr_target = "{{BASE_BRANCH}}"
+release_branch = "{{RELEASE_BRANCH}}"  # the engine never pushes or merges this
+branch_pattern = "seo/week-{date}"
+pr_title = "[SEO-WEEKLY] {summary}"
+commit_attribution = false         # no AI attribution lines in commits
+doc_commit = "docs(seo): week {date}"
+
+[repo.commands]
+# worktree_new = "scripts/worktree.sh new {branch}"
+# worktree_reuse = "scripts/worktree.sh checkout {branch}"
+# local_up = "scripts/dev.sh up"
+# local_url = "http://localhost:3000"   # the only loopback address the engine's fetch accepts
+# local_down = "scripts/dev.sh down"
+# verify = "npm run verify"
+# land = "bin/land {branch}"            # only with integrate = "command"
+
+[paths]
+plan = "docs/seo/PLAN.md"
+history = "docs/seo/HISTORY.md"
+as_built = "docs/seo/README.md"
+run_record = "docs/seo/runs/weekly.csv"
+runs_dir = "docs/seo/runs"
+facts = "docs/seo/facts.md"
+local_rules = "docs/seo/rules.md"
+approvals = "docs/seo/approvals.toml"
+ledgers_dir = "docs/seo/ledgers"
+# prompt_panel = "docs/seo/geo/prompts.toml"
+# drafts_dir = "docs/seo/drafts"
+# upstream_outbox = "docs/seo/upstream"
+# product_context = ["docs/product/positioning.md"]   # read-only product documents
+
+# Page families: required with module "programmatic", recommended always.
+# [[families]]
+# id = "records"
+# kind = "record"                  # record | listing | hub | content | tool | static
+# pattern = "^/records/[^/]+$"     # regular expression over the URL path
+# sitemap = "/sitemap-records-{n}.xml"
+# locales = ["en"]
+# conversion_page = false
+# min_listed = 100                 # optional: fail when the sitemaps list fewer URLs of the family
+# hold_weeks = 4                   # may only be longer than the engine default
+
+# At least one search source (search_performance or bing_performance) is
+# required unless stage is "prelaunch". Delete the block below in that stage.
+[sources.search_performance]
+provider = "google-search-console"
+access = "{{SEARCH_ACCESS}}"       # api | mcp | browser | csv | none
+property = "{{SEARCH_PROPERTY}}"   # sc-domain:example.com
+# brand_terms = ["example"]          # splits branded and non-branded queries
+
+# Other capabilities: search_ai_performance, index_totals, url_inspection,
+# sitemaps_status, bing_performance, bing_ai_performance, links, crawler_logs,
+# analytics, outcomes, assistant_usage, ai_panel, algorithm_updates.
+# A capability that is not declared is unsupported; access = "none" declares it
+# absent.
+# [sources.url_inspection]
+# provider = "google-search-console"
+# access = "api"
+# credentials_env = "GSC_KEY_FILE"
+# sample_per_family = 200
+# IndexNow (not a capability): the key is named by environment variable.
+# [sources.indexnow]
+# access = "api"                    # api | none
+# key_env = "INDEXNOW_KEY"
+# key_location = "https://www.example.com/indexnow-key.txt"   # optional
+# The prompt panel: access "browser" or "provider"; command is optional.
+# [sources.ai_panel]
+# access = "provider"
+# command = "python3 scripts/seo/ai_panel.py"
+# Field data for Web Vitals (not a capability): the key is named by variable.
+# [sources.web_vitals]
+# access = "api"                    # api | none
+# key_env = "CRUX_API_KEY"
+
+# Project commands behind engine ports. Each is called with --from and --to and
+# prints one JSON envelope.
+# [adapters]
+# family_counts = "python3 scripts/seo/family_counts.py"
+# index_policy = "python3 scripts/seo/index_policy.py"
+# live_check = "python3 scripts/seo/live_check.py"
+# outcomes = "python3 scripts/seo/outcomes.py"
+# crawler_summary = "python3 scripts/seo/crawler_summary.py"
+# assistant_usage = "python3 scripts/seo/assistant_usage.py"
+# changed_urls = "python3 scripts/seo/changed_urls.py"
+# analytics = "python3 scripts/seo/analytics.py"   # sessions, without funnel steps
+
+# [stats]
+# spec = 1
+# endpoint = "https://admin.example.com/api/growth-stats/v1"
+# token_env = "GROWTH_STATS_TOKEN"
+
+# [funnel]
+# primary = "signup"
+# steps = [
+#   { id = "visit" },
+#   { id = "signup", event = "signed_up", source = "database" },
+# ]
+
+# Limits that tighten engine defaults.
+[policy]
+changes_per_run = 1                # more than 1 is honoured only in stage growth
+paid_api = "ask"                   # ask | never | capped
+# hold_weeks = 4
+# template_batch_first = 100
+# template_batch_next = 100
+# template_stop_below_indexed = 0.5
+# noindex_lookback_days = 90
+# request_indexing_per_run = 5
+# verdict_min_effect = 0.10      # smallest relative move a verdict counts, 0 to 1
+# domain_review = ["agents/domain-expert"]
+# no_fetch_file = "config/no-fetch.txt"
+
+# The owner's choice about AI crawlers. There is no default: while it is absent,
+# checks report "owner has not chosen" and never choose.
+# [policy.ai_crawlers]
+# training = "block"             # allow | block
+
+# Catalog checks switched off for this site, each with a reason and a date.
+# [[checks.disabled]]
+# id = "CNT-06"
+# reason = "no year-stamped pages on this site"
+# date = 2026-01-15
+
+# [alarms]
+# indexed_drop_week = 0.15
+# sitemap_move = 0.10
+# ai_sessions_drop = 0.30
+# ai_zero_click_min_impressions = 500
+# crawler_5xx_share = 0.01
+# conversions_drop = 0.30
+
+# [schedule]
+# runner = "desktop"               # desktop | actions | cloud
+# cron = "0 9 * * 1"
+# task = "example-seo-weekly"
+# paused = false                   # true stops every run; then give the two fields below
+# paused_reason = ""
+# paused_date = 2026-01-15

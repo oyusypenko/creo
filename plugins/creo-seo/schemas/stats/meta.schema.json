@@ -1,0 +1,158 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "statistics panel: GET <endpoint>/meta",
+  "type": "object",
+  "required": [
+    "spec",
+    "level",
+    "product",
+    "timezone",
+    "reports",
+    "funnel",
+    "families",
+    "locales",
+    "channel_ruleset",
+    "unique_scope",
+    "engaged_rule",
+    "lookback_days",
+    "min_group",
+    "tracking_since"
+  ],
+  "x-unknown": "warn",
+  "properties": {
+    "spec": {
+      "type": "integer",
+      "const": 1
+    },
+    "level": {
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3"
+      ]
+    },
+    "product": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "currency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{3}$"
+    },
+    "reports": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "funnel": {
+      "type": "object",
+      "required": [
+        "steps",
+        "primary",
+        "activation"
+      ],
+      "x-unknown": "warn",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "x-unknown": "warn",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "primary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "activation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "families": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "locales": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "channel_ruleset": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unique_scope": {
+      "enum": [
+        "cookie",
+        "daily_hash",
+        "account"
+      ]
+    },
+    "engaged_rule": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lookback_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "min_group": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tracking_since": {
+      "type": "string",
+      "format": "date"
+    },
+    "mcp_semconv_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

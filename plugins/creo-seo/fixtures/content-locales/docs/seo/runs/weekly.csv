@@ -1,0 +1,7 @@
+run_date,engine_version,stage,google_data_date,bing_data_date,run_state,google_clicks_7d,google_impressions_7d,google_ai_clicks_7d,google_ai_impressions_7d,google_indexed,google_manual_actions,google_security_issues,bing_clicks_7d,bing_impressions_7d,bing_indexed,bing_ai_citations_7d,sessions_ai_7d,sessions_organic_7d,conversions_7d,conversions_ai_7d,conversions_organic_7d,linking_domains,listings_live,alarms,change,change_state,last_change_verdict,change_id,not_read,notes
+2026-11-23,2.0.0,growth,2026-11-20,2026-11-20,full,210,4900,,,,,,30,600,,,60,240,11,3,7,34,4,,none,,,,,
+2026-11-30,2.0.0,growth,2026-11-27,2026-11-27,full,222,5050,,,,,,31,620,,,63,248,12,3,7,34,4,,none,,,,,
+2026-12-07,2.0.0,growth,2026-12-04,2026-12-04,full,234,5200,,,,,,32,640,,,66,256,13,3,7,34,4,,hreflang return links,live,,CH-001,,
+2026-12-14,2.0.0,growth,2026-12-11,2026-12-11,full,246,5350,,,,,,33,660,,,69,264,14,3,7,34,4,,none,,,,,
+2026-12-21,2.0.0,growth,2026-12-18,2026-12-18,full,258,5500,,,,,,34,680,,,72,272,15,3,7,34,4,,none,,,,,
+2026-12-28,2.0.0,growth,2026-12-25,2026-12-25,full,270,5650,,,,,,35,700,,,75,280,16,3,7,34,4,,none,,,,bing_indexed:the total was not shown,

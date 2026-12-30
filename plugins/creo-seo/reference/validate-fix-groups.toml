@@ -1,0 +1,65 @@
+# Index-report reason groups that may get a Validate Fix request.
+#
+# Source rule: reference/console-recipes/console-actions.md and
+# docs/SEO-GEO-PLAN.md (write-action tiers), PROJECT-CONTRACT.md section 7:
+# only when the cause is technical and verified fixed on five examples; never
+# for a quality group or a noindex or other deliberate-exclusion group.
+#
+# The labels are descriptive. They were not checked against a console help page;
+# match them to the reason shown on screen, and when in doubt do not validate.
+
+[[allowed]]
+id = "server-error"
+label = "Server error (5xx)"
+
+[[allowed]]
+id = "redirect-error"
+label = "Redirect error"
+
+[[allowed]]
+id = "not-found"
+label = "Not found (404)"
+
+[[allowed]]
+id = "unauthorized"
+label = "Blocked: unauthorized request (401)"
+
+[[allowed]]
+id = "forbidden"
+label = "Blocked: access forbidden (403)"
+
+[[allowed]]
+id = "other-4xx"
+label = "Blocked: other 4xx answer"
+
+[[never]]
+id = "crawled-not-indexed"
+label = "Crawled, currently not indexed"
+
+[[never]]
+id = "discovered-not-indexed"
+label = "Discovered, currently not indexed"
+
+[[never]]
+id = "noindex"
+label = "Excluded by a noindex tag"
+
+[[never]]
+id = "soft-404"
+label = "Soft 404"
+
+[[never]]
+id = "duplicate"
+label = "Duplicate without or against the chosen canonical"
+
+[[never]]
+id = "alternate-canonical"
+label = "Alternate page with a proper canonical tag"
+
+[[never]]
+id = "redirected"
+label = "Page with redirect"
+
+[[never]]
+id = "robots-blocked"
+label = "Blocked by robots.txt"

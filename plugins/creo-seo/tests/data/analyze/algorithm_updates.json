@@ -1,0 +1,4 @@
+{"port": "algorithm_updates", "spec": 1, "status": "ok", "reason": null, "source": "sample data", "access": "built_in", "generated_at": "2026-12-28T08:00:00Z", "data_through": null, "window": null, "caveats": [], "rows": [
+{"name": "Sample core update B", "start": "2026-12-15", "end": "2026-12-24", "kind": "ranking"},
+{"name": "Sample spam update A", "start": "2026-11-10", "end": "2026-11-20", "kind": "ranking"}
+]}

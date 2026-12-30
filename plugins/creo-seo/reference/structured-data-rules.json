@@ -1,0 +1,79 @@
+{
+  "version": "1.0.0",
+  "note": "Compiled from memory of the linked pages; no page was read. checked_on stays null until someone reads the source. recommended is a short list, not every property the page names.",
+  "aliases": {
+    "NewsArticle": "Article",
+    "MobileApplication": "SoftwareApplication",
+    "WebApplication": "SoftwareApplication"
+  },
+  "types": {
+    "Organization": {
+      "required": [],
+      "recommended": ["name", "url", "logo"],
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/organization",
+      "checked_on": null
+    },
+    "WebSite": {
+      "required": ["name", "url"],
+      "recommended": [],
+      "source": "https://developers.google.com/search/docs/appearance/site-names",
+      "checked_on": null
+    },
+    "BreadcrumbList": {
+      "required": ["itemListElement"],
+      "recommended": [],
+      "items": {"property": "itemListElement", "required": ["position", "name", "item"], "optional_on_last": ["item"]},
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb",
+      "checked_on": null
+    },
+    "Article": {
+      "required": [],
+      "recommended": ["headline", "image", "author", "datePublished", "dateModified"],
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/article",
+      "checked_on": null
+    },
+    "BlogPosting": {
+      "required": [],
+      "recommended": ["headline", "image", "author", "datePublished", "dateModified"],
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/article",
+      "checked_on": null
+    },
+    "Product": {
+      "required": ["name"],
+      "one_of": [["offers", "review", "aggregateRating"]],
+      "recommended": ["image", "description"],
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/product-snippet",
+      "checked_on": null
+    },
+    "SoftwareApplication": {
+      "required": ["name", "offers.price"],
+      "one_of": [["aggregateRating", "review"]],
+      "recommended": ["applicationCategory", "operatingSystem"],
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/software-app",
+      "checked_on": null
+    },
+    "Dataset": {
+      "required": ["name", "description"],
+      "recommended": ["creator", "license"],
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/dataset",
+      "checked_on": null
+    },
+    "JobPosting": {
+      "required": ["title", "description", "datePosted", "hiringOrganization"],
+      "one_of": [["jobLocation", "jobLocationType"]],
+      "recommended": ["validThrough", "employmentType", "baseSalary", "identifier"],
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/job-posting",
+      "checked_on": null
+    },
+    "VideoObject": {
+      "required": ["name", "thumbnailUrl", "uploadDate"],
+      "recommended": ["description", "contentUrl", "embedUrl", "duration"],
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/video",
+      "checked_on": null
+    }
+  },
+  "no_rich_result": {
+    "FAQPage": {"source": "https://developers.google.com/search/updates", "checked_on": null},
+    "HowTo": {"source": "https://developers.google.com/search/blog/2023/08/howto-faq-changes", "checked_on": null}
+  }
+}

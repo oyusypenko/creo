@@ -1,0 +1,11 @@
+# Standing owner approvals for this sample project.
+
+[[approval]]
+id = "A-2026-12-07-1"
+date = 2026-12-07
+by = "owner"
+action = "indexnow.ping"
+limit = "once per run"
+conditions = "changed URLs only"
+supersedes = []
+source = "plan, 2026-12-07"

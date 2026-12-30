@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "creo-seo-guard",
+  "displayName": "Creo SEO Guard",
+  "version": "1.0.0",
+  "description": "Optional pre-tool hook for projects with an SEO contract: denies connector calls that remove URLs or change users, properties or verification, and asks before unapproved console writes. Does nothing in a directory without a contract.",
+  "author": {
+    "name": "oyusypenko",
+    "url": "https://github.com/oyusypenko"
+  },
+  "homepage": "https://github.com/oyusypenko/creo",
+  "repository": "https://github.com/oyusypenko/creo",
+  "license": "MIT",
+  "keywords": [
+    "seo",
+    "guard",
+    "hooks",
+    "approvals"
+  ]
+}

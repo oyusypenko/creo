@@ -1,0 +1,7 @@
+# The engine core needs none of these: it runs on the standard library alone.
+# They are optional. Each is imported lazily, and a command that needs a missing
+# one says so and exits 3.
+
+# Search Console API collector (creo_seo data pull, access = api)
+google-api-python-client>=2.100
+google-auth>=2.23

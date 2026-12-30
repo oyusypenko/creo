@@ -1,0 +1,128 @@
+{
+ "date": [
+  {
+   "keys": [
+    "2027-01-01"
+   ],
+   "clicks": 1,
+   "impressions": 10,
+   "ctr": 0.1,
+   "position": 5.0
+  },
+  {
+   "keys": [
+    "2027-01-02"
+   ],
+   "clicks": 2,
+   "impressions": 20,
+   "ctr": 0.1,
+   "position": 5.0
+  },
+  {
+   "keys": [
+    "2027-01-03"
+   ],
+   "clicks": 3,
+   "impressions": 30,
+   "ctr": 0.1,
+   "position": 5.0
+  },
+  {
+   "keys": [
+    "2027-01-04"
+   ],
+   "clicks": 4,
+   "impressions": 40,
+   "ctr": 0.1,
+   "position": 5.0
+  },
+  {
+   "keys": [
+    "2027-01-05"
+   ],
+   "clicks": 5,
+   "impressions": 50,
+   "ctr": 0.1,
+   "position": 5.0
+  },
+  {
+   "keys": [
+    "2027-01-06"
+   ],
+   "clicks": 6,
+   "impressions": 60,
+   "ctr": 0.1,
+   "position": 5.0
+  },
+  {
+   "keys": [
+    "2027-01-07"
+   ],
+   "clicks": 7,
+   "impressions": 70,
+   "ctr": 0.1,
+   "position": 5.0
+  },
+  {
+   "keys": [
+    "2027-01-08"
+   ],
+   "clicks": 8,
+   "impressions": 80,
+   "ctr": 0.1,
+   "position": 5.0
+  },
+  {
+   "keys": [
+    "2027-01-09"
+   ],
+   "clicks": 9,
+   "impressions": 90,
+   "ctr": 0.1,
+   "position": 5.0
+  },
+  {
+   "keys": [
+    "2027-01-10"
+   ],
+   "clicks": 10,
+   "impressions": 100,
+   "ctr": 0.1,
+   "position": 5.0
+  }
+ ],
+ "page": [
+  {
+   "keys": [
+    "2027-01-10",
+    "https://www.example.org/articles/packing-light/"
+   ],
+   "clicks": 4,
+   "impressions": 40,
+   "ctr": 0.1,
+   "position": 5.0
+  }
+ ],
+ "branded": [
+  {
+   "keys": [
+    "2027-01-10"
+   ],
+   "clicks": 2,
+   "impressions": 20,
+   "ctr": 0.1,
+   "position": 5.0
+  }
+ ],
+ "non_branded": [
+  {
+   "keys": [
+    "2027-01-10"
+   ],
+   "clicks": 5,
+   "impressions": 60,
+   "ctr": 0.08333333333333333,
+   "position": 5.0
+  }
+ ]
+}

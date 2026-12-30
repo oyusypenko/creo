@@ -1,0 +1,3 @@
+# Domains the engine must never request, one per line.
+blocked.example.net
+supplier.example.org

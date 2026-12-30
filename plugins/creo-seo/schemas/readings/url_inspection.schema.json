@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "url_inspection reading row",
+  "type": "object",
+  "properties": {
+    "url": {
+      "type": "string",
+      "minLength": 1
+    },
+    "family": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "indexed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "verdict": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "coverage_state": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "last_crawl": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "robots_txt_state": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "indexing_state": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "page_fetch_state": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "google_canonical": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "user_canonical": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rich_results_verdict": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rich_result_types": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "url"
+  ],
+  "x-unknown": "warn"
+}

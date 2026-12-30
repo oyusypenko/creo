@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "creo",
   "displayName": "Creo",
-  "version": "1.1.0",
-  "description": "AI-powered design, UX, content, DevOps, testing, and performance toolkit for Claude Code. Design reviews (WCAG, Nielsen's heuristics), UX flow analysis, marketing content generation (JTBD), full-lifecycle SEO (7-phase audits, GEO/LLM visibility, closed-loop Search Console autofix, rank monitoring), CI/CD pipelines, test orchestration, full-stack performance optimization with measured before/after proof, and marketing site creation.",
+  "version": "2.0.0",
+  "description": "AI-powered design, UX, content, DevOps, testing, and performance toolkit for Claude Code. Design reviews (WCAG, Nielsen's heuristics), UX flow analysis, marketing content generation (JTBD), CI/CD pipelines, test orchestration, full-stack performance optimization with measured before/after proof, and marketing site creation. SEO and GEO work comes from the creo-seo plugin, installed as a dependency.",
   "author": {
     "name": "oyusypenko",
     "url": "https://github.com/oyusypenko"
@@ -14,9 +14,6 @@
   "keywords": [
     "design-review",
     "ux",
-    "seo",
-    "geo",
-    "search-console",
     "marketing",
     "content",
     "devops",
@@ -29,5 +26,8 @@
   "skills": [
     "./skills/",
     "./creo/"
+  ],
+  "dependencies": [
+    "creo-seo"
   ]
 }

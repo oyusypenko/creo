@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "sitemaps_status reading row",
+  "type": "object",
+  "properties": {
+    "sitemap": {
+      "type": "string",
+      "minLength": 1
+    },
+    "last_submitted": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "last_downloaded": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pending": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "errors": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "warnings": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "submitted": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "sitemap"
+  ],
+  "x-unknown": "warn"
+}

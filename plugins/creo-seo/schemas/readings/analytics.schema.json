@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "analytics reading row (sessions by channel and period)",
+  "type": "object",
+  "required": [
+    "period"
+  ],
+  "properties": {
+    "period": {
+      "type": "string",
+      "format": "date"
+    },
+    "channel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ai_source": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "family": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "locale": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sessions": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "suppressed"
+          ]
+        }
+      ]
+    },
+    "engaged_sessions": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "suppressed"
+          ]
+        }
+      ]
+    },
+    "visitors": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "suppressed"
+          ]
+        }
+      ]
+    }
+  },
+  "additionalProperties": {
+    "anyOf": [
+      {
+        "type": "integer",
+        "minimum": 0
+      },
+      {
+        "type": "null"
+      },
+      {
+        "type": "string",
+        "enum": [
+          "suppressed"
+        ]
+      }
+    ]
+  }
+}

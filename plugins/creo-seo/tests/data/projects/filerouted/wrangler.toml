@@ -1,0 +1,2 @@
+name = "edge-sample"
+routes = [{ pattern = "www.example.com/*", zone_name = "example.com" }]

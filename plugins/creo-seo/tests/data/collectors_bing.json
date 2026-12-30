@@ -1,0 +1,81 @@
+{
+ "traffic": [
+  {
+   "Date": "/Date(1798790400000-0800)/",
+   "Clicks": 1,
+   "Impressions": 5
+  },
+  {
+   "Date": "/Date(1798876800000-0800)/",
+   "Clicks": 2,
+   "Impressions": 10
+  },
+  {
+   "Date": "/Date(1798963200000-0800)/",
+   "Clicks": 3,
+   "Impressions": 15
+  },
+  {
+   "Date": "/Date(1799049600000-0800)/",
+   "Clicks": 4,
+   "Impressions": 20
+  },
+  {
+   "Date": "/Date(1799136000000-0800)/",
+   "Clicks": 5,
+   "Impressions": 25
+  },
+  {
+   "Date": "/Date(1799222400000-0800)/",
+   "Clicks": 6,
+   "Impressions": 30
+  },
+  {
+   "Date": "/Date(1799308800000-0800)/",
+   "Clicks": 7,
+   "Impressions": 35
+  },
+  {
+   "Date": "/Date(1799395200000-0800)/",
+   "Clicks": 8,
+   "Impressions": 40
+  },
+  {
+   "Date": "/Date(1799481600000-0800)/",
+   "Clicks": 9,
+   "Impressions": 45
+  },
+  {
+   "Date": "/Date(1799568000000-0800)/",
+   "Clicks": 10,
+   "Impressions": 50
+  }
+ ],
+ "query": [
+  {
+   "Date": "/Date(1799568000000-0800)/",
+   "Query": "packing list",
+   "Clicks": 3,
+   "Impressions": 30,
+   "AvgImpressionPosition": 4
+  }
+ ],
+ "page": [
+  {
+   "Date": "/Date(1799568000000-0800)/",
+   "Query": "https://www.example.org/",
+   "Clicks": 1,
+   "Impressions": 9
+  }
+ ],
+ "crawl": [
+  {
+   "Date": "/Date(1798790400000-0800)/",
+   "InIndex": 90
+  },
+  {
+   "Date": "/Date(1799568000000-0800)/",
+   "InIndex": 95
+  }
+ ]
+}

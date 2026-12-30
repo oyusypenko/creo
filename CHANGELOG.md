@@ -5,7 +5,60 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [creo-seo 2.0.0] - 2026-12-30
+
+The SEO part becomes its own engine in `plugins/creo-seo/`: project-agnostic,
+one contract per product, scripts that hold the rules. See
+[plugins/creo-seo/README.md](plugins/creo-seo/README.md).
+
+### Added
+- `/creo-seo:setup`: detects a project and creates `.creo/seo.toml`; adopt mode maps existing SEO files where they are
+- `/creo-seo:doctor`: contract validation, mapped paths, adapter probes, capability matrix, conformance levels C0 to C4
+- `/creo-seo:audit`: script checks per page family, stage checklists, domain moves, findings with catalog ids
+- `/creo-seo:geo`: AI crawler access, robots generator, bot logs, first-party AI exposure, prompt panel with intervals, listings, integrity and facts checks
+- `/creo-seo:strategy`: funnel and query map, opportunity ranking from the site's own numbers, loss check, queue
+- `/creo-seo:weekly`: measure, diagnose, one change by default, report; run record, changes ledger with verdicts, pause and stop rules
+- `/creo-seo:console`: Search Console, Bing Webmaster Tools and IndexNow actions checked against dated approvals and caps
+- `/creo-seo:content`: confirmed-facts file, briefs and a content gate script
+- `/creo-seo:portfolio`: a private board across several projects
+- Project contract schema, statistics panel checker and reference classifiers, issue catalog with a lessons flow and scrub check, migration of the older layout, fixtures and tests
+- One command line (`creo_seo.py`) behind the workflows, including a `research` group (query map, weekly trends, field vitals); see [COMMANDS.md](plugins/creo-seo/COMMANDS.md)
+- Change life cycle: `changes update`, `withdraw` and `decide`; a change that is not live is not graded and the hold counts from the live date
+- Alarms from the weekly run, including `conversions_drop`
+- A one-time session permission for a single action (`--owner-said`), never in unattended runs (`weekly start --unattended` or `CREO_SEO_UNATTENDED=1`)
+- External actions are sent or recorded only under the real date (today or the day before, UTC)
+- Specifications shipped inside the plugin (`plugins/creo-seo/docs/`)
+- Optional `creo-seo-guard` plugin: a pre-tool hook for connector write calls
+
+### Removed or replaced
+- Skills `creo-seo` and `creo-seo-content` with their agents, and every `/creo seo ...` and `/creo seo-content ...` command: replaced by `/creo-seo:<workflow>`
+- The `gsc-analyzer` extension and `/creo gsc ...`: replaced by the engine's collectors and the console workflow
+- The autofix loop that committed and pushed: changes now go out as a pull request only
+- Composite scores, the citability score and passage-length rules, FID targets
+- `creo/references/seo-audit-checklists.md`; `/creo-seo:audit` has its own stage checklists
+- Indexing API calls for ordinary pages
+
+### Upgrading a project from the old layout
+1. Remove an old script install with `uninstall.sh` or `uninstall.ps1`, which also removes the old SEO skills, agents and `gsc-analyzer` folders. Then install the plugin.
+2. In the project run `/creo-seo:setup` (adopt mode). It maps existing SEO files where they are and moves and deletes nothing; `setup adopt --write --create-missing` also creates the role files it did not find.
+3. `creo_seo.py migrate status` shows which migrations apply; `migrate propose` previews one and writes only with `--apply`.
+4. Run `/creo-seo:doctor`.
+
+### Never run against live services
+Tests use recorded and synthetic data only.
+- Search Console, Bing Webmaster Tools and field-vitals APIs: response shapes and real authentication
+- Console screen layouts in the recipes, the search status feed format, IndexNow
+- The guard hook in a live session and the PostgreSQL aggregate views
+- The PowerShell installers and uninstaller
+- The eval suite (written, not run: it calls the model)
+- Windows installs, desktop worktree sessions and cloud scheduled runs
+
+## [2.0.0] - 2026-12-30
+
+### Changed
+- **Breaking:** the `creo` plugin no longer holds SEO skills. It depends on the `creo-seo` plugin, so installing `creo` brings it
+- `/creo` routes SEO, GEO and Search Console requests to the `creo-seo` workflows
+- Script installers no longer install anything for SEO; uninstallers still remove the old SEO skills, agents and `gsc-analyzer` folders
 
 ### Added
 - `creo-perf` sub-skill (`/creo perf`): full-stack performance optimization with measured proof — six-layer audit, immutable labeled baselines, deterministic before/after captures, one-concern-per-commit fix loop, SOLUTION-style reporting, and `/creo perf init` which scaffolds and fills a project's `.claude/skills/creo-perf/` (targets, scenarios, SQL sources, FE probes, dashboard config, extension doc)
@@ -15,7 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Marketplace and Codex install instructions in README and INSTALLATION docs
 
 ### Fixed
-- `plugin.json` now matches the Claude Code plugin manifest schema (`author` as object, directory-based `skills` paths, removed unrecognized `entry_point` field); passes `claude plugin validate --strict`
+- `plugin.json` now matches the Claude Code plugin manifest schema (`author` as object, directory-based `skills` paths, removed unrecognized `entry_point` field)
 
 ## [1.0.0] - 2026-03-21
 

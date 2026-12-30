@@ -1,0 +1,1058 @@
+{
+ "entries": [
+  {
+   "id": "ATR-01",
+   "title": "Sign-ups are not linked to a first touch in product data",
+   "class": "attribution",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "outcomes"
+   ],
+   "check_kind": "port",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "ATR-01.md"
+  },
+  {
+   "id": "ATR-02",
+   "title": "Identity does not carry from the public site to the application subdomain",
+   "class": "attribution",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "outcomes",
+    "analytics"
+   ],
+   "check_kind": "port",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "ATR-02.md"
+  },
+  {
+   "id": "ATR-03",
+   "title": "Social sign-in creates accounts without a sign-up event",
+   "class": "attribution",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "outcomes",
+    "analytics"
+   ],
+   "check_kind": "port",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "ATR-03.md"
+  },
+  {
+   "id": "ATR-04",
+   "title": "Revenue cannot be split by channel",
+   "class": "attribution",
+   "modules": [],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "outcomes"
+   ],
+   "check_kind": "port",
+   "seen_on": 3,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "ATR-04.md"
+  },
+  {
+   "id": "CNT-01",
+   "title": "Pages of one family share most of their text",
+   "class": "content",
+   "modules": [
+    "programmatic"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CNT-01.md"
+  },
+  {
+   "id": "CNT-02",
+   "title": "Labels derived from a category, not from the page facts",
+   "class": "content",
+   "modules": [
+    "programmatic"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "manual",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CNT-02.md"
+  },
+  {
+   "id": "CNT-03",
+   "title": "Unsourced figures, invented people or placeholders in production",
+   "class": "content",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CNT-03.md"
+  },
+  {
+   "id": "CNT-04",
+   "title": "Structured data does not match the visible page",
+   "class": "content",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CNT-04.md"
+  },
+  {
+   "id": "CNT-05",
+   "title": "Claims about features, prices or policies are untrue or differ",
+   "class": "content",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "manual",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CNT-05.md"
+  },
+  {
+   "id": "CNT-06",
+   "title": "Year-stamped titles and dates decay",
+   "class": "content",
+   "modules": [],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CNT-06.md"
+  },
+  {
+   "id": "CNT-07",
+   "title": "Translation leftovers on localised pages",
+   "class": "content",
+   "modules": [
+    "locales"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CNT-07.md"
+  },
+  {
+   "id": "CRW-01",
+   "title": "Edge bot rule refuses a verified search crawler",
+   "class": "crawl",
+   "modules": [
+    "edge"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "crawler_logs"
+   ],
+   "check_kind": "port",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CRW-01.md"
+  },
+  {
+   "id": "CRW-02",
+   "title": "CDN-managed robots.txt replaces the site file",
+   "class": "crawl",
+   "modules": [
+    "edge"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CRW-02.md"
+  },
+  {
+   "id": "CRW-03",
+   "title": "A named robots group ignores the general rules",
+   "class": "crawl",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CRW-03.md"
+  },
+  {
+   "id": "CRW-04",
+   "title": "Gated pages serve crawlers the wrong view",
+   "class": "crawl",
+   "modules": [
+    "gated-content"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "crawler_logs"
+   ],
+   "check_kind": "manual",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CRW-04.md"
+  },
+  {
+   "id": "CRW-05",
+   "title": "A secondary crawled host answers 401 or 5xx at volume",
+   "class": "crawl",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "crawler_logs"
+   ],
+   "check_kind": "port",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CRW-05.md"
+  },
+  {
+   "id": "CRW-06",
+   "title": "Content or metadata arrives only by stream or script",
+   "class": "crawl",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CRW-06.md"
+  },
+  {
+   "id": "CRW-07",
+   "title": "Conditional requests fail because the edge strips validators",
+   "class": "crawl",
+   "modules": [
+    "edge"
+   ],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CRW-07.md"
+  },
+  {
+   "id": "CRW-08",
+   "title": "Crawler traffic costs money or triggers load shedding",
+   "class": "crawl",
+   "modules": [],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "crawler_summary"
+   ],
+   "check_kind": "port",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "CRW-08.md"
+  },
+  {
+   "id": "GEO-01",
+   "title": "AI referral visits fall with no known cause",
+   "class": "geo",
+   "modules": [],
+   "stages": [
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "analytics",
+    "crawler_logs"
+   ],
+   "check_kind": "port",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "GEO-01.md"
+  },
+  {
+   "id": "GEO-02",
+   "title": "The brand is rarely or never named for the prompt panel",
+   "class": "geo",
+   "modules": [],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "ai_panel"
+   ],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "GEO-02.md"
+  },
+  {
+   "id": "GEO-03",
+   "title": "The assistant listing is pending or blocked, or usage is not linked to sign-ups",
+   "class": "geo",
+   "modules": [
+    "assistant-surface"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth"
+   ],
+   "needs": [
+    "assistant_usage"
+   ],
+   "check_kind": "port",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "GEO-03.md"
+  },
+  {
+   "id": "GEO-04",
+   "title": "Extra structured data or llms.txt treated as an AI visibility lever",
+   "class": "geo",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "manual",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "GEO-04.md"
+  },
+  {
+   "id": "GEO-05",
+   "title": "No explicit decision per AI bot class",
+   "class": "geo",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "crawler_logs"
+   ],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "GEO-05.md"
+  },
+  {
+   "id": "IDX-01",
+   "title": "Templated page family dropped from the index",
+   "class": "indexation",
+   "modules": [
+    "programmatic"
+   ],
+   "stages": [
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "url_inspection",
+    "index_totals"
+   ],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "IDX-01.md"
+  },
+  {
+   "id": "IDX-02",
+   "title": "Index signals disagree about one URL",
+   "class": "indexation",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "index_policy"
+   ],
+   "check_kind": "port",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "IDX-02.md"
+  },
+  {
+   "id": "IDX-03",
+   "title": "Backend errors turn pages into noindex or errors",
+   "class": "indexation",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "manual",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "IDX-03.md"
+  },
+  {
+   "id": "IDX-04",
+   "title": "Pages with demand are missing from sitemaps and hubs",
+   "class": "indexation",
+   "modules": [],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "search_performance"
+   ],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "IDX-04.md"
+  },
+  {
+   "id": "IDX-05",
+   "title": "Sitemap files fail, are slow or swing in size",
+   "class": "indexation",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 3,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "IDX-05.md"
+  },
+  {
+   "id": "IDX-06",
+   "title": "Canonical or grouping logic fails silently at the edge",
+   "class": "indexation",
+   "modules": [
+    "edge"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "IDX-06.md"
+  },
+  {
+   "id": "IDX-07",
+   "title": "Facet or parameter URLs form a crawl trap",
+   "class": "indexation",
+   "modules": [],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "crawler_summary"
+   ],
+   "check_kind": "port",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "IDX-07.md"
+  },
+  {
+   "id": "IDX-08",
+   "title": "Rate-limited build ships empty or 404 pages",
+   "class": "indexation",
+   "modules": [
+    "programmatic"
+   ],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "IDX-08.md"
+  },
+  {
+   "id": "IDX-09",
+   "title": "A template family goes out in full at once",
+   "class": "indexation",
+   "modules": [
+    "programmatic"
+   ],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "url_inspection"
+   ],
+   "check_kind": "script",
+   "seen_on": 3,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "IDX-09.md"
+  },
+  {
+   "id": "IDX-10",
+   "title": "Sitemap lastmod is uniform or moves without a change",
+   "class": "indexation",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "IDX-10.md"
+  },
+  {
+   "id": "LCH-01",
+   "title": "A closed site is open, or opens when its address setting is missing",
+   "class": "launch",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "LCH-01.md"
+  },
+  {
+   "id": "LCH-02",
+   "title": "A domain or URL move is documented in two ways",
+   "class": "launch",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "LCH-02.md"
+  },
+  {
+   "id": "LCH-03",
+   "title": "A new site has no search history",
+   "class": "launch",
+   "modules": [],
+   "stages": [
+    "prelaunch"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "LCH-03.md"
+  },
+  {
+   "id": "LOC-01",
+   "title": "hreflang lists missing locales or disagrees with the canonical",
+   "class": "locales",
+   "modules": [
+    "locales"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "LOC-01.md"
+  },
+  {
+   "id": "LOC-02",
+   "title": "Translated chrome wraps single-language data",
+   "class": "locales",
+   "modules": [
+    "locales"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "LOC-02.md"
+  },
+  {
+   "id": "MSR-01",
+   "title": "Scraper queries inflate impressions",
+   "class": "measurement",
+   "modules": [],
+   "stages": [
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "search_performance"
+   ],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "MSR-01.md"
+  },
+  {
+   "id": "MSR-02",
+   "title": "Console exports truncate, drop a day or export missing as zero",
+   "class": "measurement",
+   "modules": [],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "search_performance"
+   ],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "MSR-02.md"
+  },
+  {
+   "id": "MSR-03",
+   "title": "Console data lags by several days",
+   "class": "measurement",
+   "modules": [],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "search_performance"
+   ],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "MSR-03.md"
+  },
+  {
+   "id": "MSR-04",
+   "title": "An update, seasonal window or deploy coincides with a change",
+   "class": "measurement",
+   "modules": [],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "search_performance",
+    "algorithm_updates"
+   ],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "MSR-04.md"
+  },
+  {
+   "id": "MSR-05",
+   "title": "A console or tool is signed out or uses another account",
+   "class": "measurement",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "MSR-05.md"
+  },
+  {
+   "id": "MSR-06",
+   "title": "A stored scheduled prompt carries old rules",
+   "class": "process",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "manual",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "MSR-06.md"
+  },
+  {
+   "id": "MSR-07",
+   "title": "Scripted team runs skew usage numbers",
+   "class": "measurement",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "analytics",
+    "outcomes"
+   ],
+   "check_kind": "port",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "MSR-07.md"
+  },
+  {
+   "id": "PRC-01",
+   "title": "An autonomous loop exceeds the engine floor",
+   "class": "process",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "PRC-01.md"
+  },
+  {
+   "id": "PRC-02",
+   "title": "Several daily jobs make overlapping small changes",
+   "class": "process",
+   "modules": [],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "PRC-02.md"
+  },
+  {
+   "id": "PRC-03",
+   "title": "The scheduled run cannot start",
+   "class": "process",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "PRC-03.md"
+  },
+  {
+   "id": "PRC-04",
+   "title": "Documents disagree with the code or with each other",
+   "class": "process",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 3,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "PRC-04.md"
+  },
+  {
+   "id": "PRC-05",
+   "title": "SEO checks exist and no pipeline runs them",
+   "class": "process",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "live_check"
+   ],
+   "check_kind": "script",
+   "seen_on": 3,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "PRC-05.md"
+  },
+  {
+   "id": "PRC-06",
+   "title": "Recipes or scripts copied between products drift apart",
+   "class": "process",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "PRC-06.md"
+  },
+  {
+   "id": "PRV-01",
+   "title": "Names of private persons in indexable pages or slugs",
+   "class": "privacy",
+   "modules": [
+    "programmatic"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "index_policy"
+   ],
+   "check_kind": "manual",
+   "seen_on": 2,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "PRV-01.md"
+  },
+  {
+   "id": "PRV-02",
+   "title": "Withdrawn or unavailable records answer with the wrong status",
+   "class": "privacy",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "index_policy"
+   ],
+   "check_kind": "port",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "PRV-02.md"
+  },
+  {
+   "id": "TRU-01",
+   "title": "Few linking domains and drafts never sent",
+   "class": "trust",
+   "modules": [
+    "offsite"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "links"
+   ],
+   "check_kind": "manual",
+   "seen_on": 3,
+   "status": "active",
+   "last_verified": "2026-12-30",
+   "file": "TRU-01.md"
+  }
+ ]
+}

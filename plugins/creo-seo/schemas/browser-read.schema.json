@@ -1,0 +1,213 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "browser-read record (reference/console-recipes/browser-read-record.md)",
+  "type": "object",
+  "x-unknown": "warn",
+  "required": [
+    "capability",
+    "console",
+    "report",
+    "property",
+    "filters",
+    "date_range",
+    "timezone",
+    "retrieved_at",
+    "data_through",
+    "method",
+    "rows_seen",
+    "rows_reported",
+    "truncated",
+    "not_read",
+    "state",
+    "status",
+    "signed_in",
+    "totals",
+    "rows",
+    "second_reading"
+  ],
+  "properties": {
+    "capability": {
+      "type": "string",
+      "minLength": 1
+    },
+    "console": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report": {
+      "type": "string",
+      "minLength": 1
+    },
+    "property": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "filters": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "date_range": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "to": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          }
+        }
+      ]
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "retrieved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data_through": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "method": {
+      "enum": [
+        "page text",
+        "embedded series",
+        "table cells",
+        "screenshot",
+        "export file"
+      ]
+    },
+    "rows_seen": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "rows_reported": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "truncated": {
+      "enum": [
+        true,
+        false,
+        "unknown"
+      ]
+    },
+    "not_read": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "state": {
+      "enum": [
+        "measured",
+        "sampled",
+        "estimated",
+        "not_read",
+        "unavailable"
+      ]
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "partial",
+        "unavailable"
+      ]
+    },
+    "signed_in": {
+      "type": "boolean"
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "second_reading": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "retrieved_at",
+            "totals"
+          ],
+          "properties": {
+            "retrieved_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "totals": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "explicit_none": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

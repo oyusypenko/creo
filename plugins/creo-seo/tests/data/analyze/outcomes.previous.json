@@ -1,0 +1,9 @@
+{"port": "outcomes", "spec": 1, "status": "ok", "reason": null, "source": "sample data", "access": "command", "generated_at": "2026-12-28T08:00:00Z", "data_through": "2026-11-29", "window": {"from": "2026-11-02", "to": "2026-11-29"}, "caveats": [], "rows": [
+{"period": "2026-11-02", "channel": "organic_search", "family": "parts", "sessions": 2000, "signup": 100, "paid": 10},
+{"period": "2026-11-02", "channel": "ai_assistant", "family": "parts", "sessions": 80, "signup": 0, "paid": 0},
+{"period": "2026-11-02", "channel": "organic_search", "family": "guides", "sessions": 200, "signup": 10, "paid": 1},
+{"period": "2026-11-02", "channel": "ai_assistant", "family": "guides", "sessions": 30, "signup": 2, "paid": 0},
+{"period": "2026-11-02", "channel": "organic_search", "family": "categories", "sessions": 100, "signup": 4, "paid": 0},
+{"period": "2026-11-02", "channel": "ai_assistant", "family": "categories", "sessions": 0, "signup": 0, "paid": 0},
+{"period": "2026-11-02", "channel": "organic_search", "family": "brands", "sessions": 50, "signup": 0, "paid": 0}
+]}
