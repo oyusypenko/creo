@@ -1,0 +1,19 @@
+{
+ "indexed": {
+  "inspectionResultLink": "https://example.com/x",
+  "indexStatusResult": {
+   "verdict": "PASS",
+   "coverageState": "Submitted and indexed",
+   "robotsTxtState": "ALLOWED",
+   "lastCrawlTime": "2027-01-02T10:00:00Z",
+   "googleCanonical": "https://www.example.org/",
+   "userCanonical": "https://www.example.org/"
+  }
+ },
+ "excluded": {
+  "indexStatusResult": {
+   "verdict": "NEUTRAL",
+   "coverageState": "Crawled - currently not indexed"
+  }
+ }
+}

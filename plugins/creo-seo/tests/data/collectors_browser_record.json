@@ -1,0 +1,35 @@
+{
+ "capability": "search_performance",
+ "console": "google-search-console",
+ "report": "Performance, by page",
+ "property": "sc-domain:example.com",
+ "filters": "search type web",
+ "date_range": {
+  "from": "2027-01-01",
+  "to": "2027-01-07"
+ },
+ "timezone": "unknown",
+ "retrieved_at": "2027-01-11T08:00:00Z",
+ "data_through": "2027-01-07",
+ "method": "table cells",
+ "rows_seen": 2,
+ "rows_reported": 2,
+ "truncated": false,
+ "not_read": [],
+ "state": "measured",
+ "status": "ok",
+ "signed_in": true,
+ "totals": {
+  "clicks": 41,
+  "impressions": 2300
+ },
+ "rows": [
+  {
+   "breakdown": "page",
+   "page": "https://www.example.com/",
+   "clicks": 30,
+   "impressions": 900
+  }
+ ],
+ "second_reading": null
+}

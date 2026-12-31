@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Front matter of one outbox lesson",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "catalog_id",
+    "class",
+    "modules",
+    "stage",
+    "evidence_level",
+    "change_ids",
+    "date"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "new_entry",
+        "entry_change",
+        "recipe_fix",
+        "rule_check_date"
+      ]
+    },
+    "catalog_id": {
+      "type": "string",
+      "pattern": "^([A-Z]{3}-\\d{2}|new)$"
+    },
+    "class": {
+      "type": "string",
+      "enum": [
+        "indexation",
+        "crawl",
+        "content",
+        "trust",
+        "measurement",
+        "geo",
+        "locales",
+        "launch",
+        "privacy",
+        "attribution",
+        "process"
+      ]
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "programmatic",
+          "locales",
+          "gated-content",
+          "edge",
+          "assistant-surface",
+          "offsite",
+          "claims",
+          "prelaunch"
+        ]
+      }
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "prelaunch",
+        "launch",
+        "growth",
+        "recovery"
+      ]
+    },
+    "evidence_level": {
+      "type": "string",
+      "enum": [
+        "controlled",
+        "before-after",
+        "check"
+      ]
+    },
+    "change_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "promoted_as": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}-\\d{2}$"
+    }
+  }
+}

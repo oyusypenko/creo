@@ -2,7 +2,7 @@
 
 ## Overview
 
-Creo follows a 3-layer architecture: **orchestration** (main skill), **specialization** (sub-skills), and **execution** (subagents). Optional extensions add tool-backed capabilities.
+Creo follows a 3-layer architecture: **orchestration** (main skill), **specialization** (sub-skills), and **execution** (subagents). Optional extensions add tool-backed capabilities. SEO and GEO work is a separate plugin, `creo-seo`, described below.
 
 ## Layers
 
@@ -12,13 +12,12 @@ The entry point for all `/creo` commands. Routes requests to the appropriate sub
 
 ### Layer 2: Sub-Skills (`skills/creo-*/SKILL.md`)
 
-14 specialized skills, each handling a specific domain. Contains detailed instructions, command routing, and references to on-demand knowledge files.
+12 specialized skills, each handling a specific domain. Contains detailed instructions, command routing, and references to on-demand knowledge files.
 
 | Domain | Skills |
 |--------|--------|
 | Design & UX | design-review, design-implement, ux-internal, ux-competitor |
 | Content & Marketing | content, image-prompt |
-| SEO | seo |
 | DevOps | devops, pipeline |
 | Testing | test |
 | Performance | perf |
@@ -26,14 +25,35 @@ The entry point for all `/creo` commands. Routes requests to the appropriate sub
 
 ### Layer 3: Subagents (`agents/creo-*.md`)
 
-14 lightweight agents optimized for parallel execution. Spawned by orchestrator skills via Task tool with `context: fork`.
+12 lightweight agents optimized for parallel execution. Spawned by orchestrator skills via Task tool with `context: fork`.
 
 | Skill Spawns | Subagents |
 |-------------|-----------|
 | creo-devops | creo-github-cli, creo-cloudflare-cli, creo-railway-cli, creo-stripe-cli |
 | creo-test | creo-unit-test, creo-e2e-test |
-| creo-marketing-site | creo-design-review, creo-content, creo-seo, creo-ux-competitor |
+| creo-marketing-site | creo-design-review, creo-content, creo-ux-competitor (SEO steps use the `creo-seo` workflows) |
 | creo-perf | creo-perf-audit (measure-only; the fix loop runs in the main context) |
+
+## SEO and GEO engine (`plugins/creo-seo/`)
+
+The full `creo` plugin depends on it. It has three layers: the engine (this
+plugin), one contract per product (`.creo/seo.toml` with its adapters and
+project files), and a private portfolio view outside every repository.
+
+| Part | Holds |
+|------|-------|
+| `skills/` | Nine workflows: setup, doctor, audit, geo, strategy, weekly, console, content, portfolio |
+| `agents/` | seo-explorer, seo-auditor, geo-analyst, seo-writer |
+| `scripts/creo_seo.py` | One command line for every check, reading, ledger and approval; the scripts hold the rules |
+| `reference/`, `schemas/`, `templates/` | Search-engine rules, issue catalog, JSON Schemas, files `setup` copies |
+| `docs/` | Specifications: project contract, statistics panel, issue catalog |
+| `migrations/` | One script per layout or contract change |
+| `fixtures/`, `tests/`, `evals/` | Sample projects, the pytest suite and eval cases |
+
+`plugins/creo-seo-guard/` is an optional pre-tool hook on connector tools.
+Design: [SEO-GEO-PLAN.md](SEO-GEO-PLAN.md). Commands:
+[plugins/creo-seo/COMMANDS.md](../plugins/creo-seo/COMMANDS.md). The script
+installers do not carry this plugin.
 
 ## Extensions
 
@@ -44,15 +64,13 @@ Self-contained packages that add tool-backed capabilities. Each extension provid
 - Tool code (Python or Node.js)
 - Optionally: automation scripts (`scripts/`), copy-into-project templates (`templates/`), reference docs (`references/`, `docs/`)
 
-The gsc-analyzer extension additionally powers the creo-seo skill's operations mode (`/creo seo onboard`, `autofix`, `weekly`, `semantic-core`): the skill holds the generic playbooks (`skills/creo-seo/references/`), the extension holds the executable scripts. Skills degrade gracefully when the extension is absent.
-
 The perf-harness extension is the executable half of the creo-perf skill: the skill holds the protocol and playbooks (`skills/creo-perf/references/`), the extension holds the capture scripts and the templates that `/creo perf init` copies into a project's `.claude/skills/creo-perf/`. Without the extension the skill falls back to the manual measurement protocol.
 
 Extensions install to `~/.claude/skills/creo-{extension}/` and `~/.claude/agents/creo-{extension}.md`.
 
 ## Reference Files
 
-12 on-demand knowledge files in `creo/references/`. Loaded only when needed by skills -- not at startup. Each under 200 lines.
+11 on-demand knowledge files in `creo/references/`. Loaded only when needed by skills -- not at startup. Each under 200 lines.
 
 ## Installation Layout
 
@@ -65,7 +83,6 @@ Extensions install to `~/.claude/skills/creo-{extension}/` and `~/.claude/agents
 │   ├── ...                      # (10 more sub-skills)
 │   ├── creo-image-generation/   # Extension (if installed)
 │   ├── creo-i18n/               # Extension (if installed)
-│   ├── creo-gsc/                # Extension (if installed)
 │   └── creo-perf-harness/       # Extension (if installed)
 └── agents/
     ├── creo-design-review.md    # Subagent
@@ -73,7 +90,6 @@ Extensions install to `~/.claude/skills/creo-{extension}/` and `~/.claude/agents
     ├── ...                      # (10 more subagents)
     ├── creo-image-generation.md # Extension agent (if installed)
     ├── creo-i18n.md             # Extension agent (if installed)
-    └── creo-gsc.md              # Extension agent (if installed)
 ```
 
 ## Project Configuration
@@ -88,7 +104,7 @@ Per-skill extension files let you teach any Creo skill about your project's doma
 
 **Loading:** Every skill and subagent reads `.claude/project-config.md`, resolves `{project_id}`, then loads the matching extension file if it exists. The extension is consulted before any work begins.
 
-**Covered skills and subagents:**
+**Covered skills and subagents** (the `creo-seo` plugin is not covered; it reads the project contract and its local rules file):
 
 | Skill/Agent | Extension path |
 |-------------|----------------|
@@ -98,7 +114,6 @@ Per-skill extension files let you teach any Creo skill about your project's doma
 | creo-ux-competitor | `.claude/skills/creo-ux-competitor/creo-ux-competitor-{project_id}.md` |
 | creo-content | `.claude/skills/creo-content/creo-content-{project_id}.md` |
 | creo-image-prompt | `.claude/skills/creo-image-prompt/creo-image-prompt-{project_id}.md` |
-| creo-seo | `.claude/skills/creo-seo/creo-seo-{project_id}.md` |
 | creo-devops | `.claude/skills/creo-devops/creo-devops-{project_id}.md` |
 | creo-pipeline | `.claude/skills/creo-pipeline/creo-pipeline-{project_id}.md` |
 | creo-test | `.claude/skills/creo-test/creo-test-{project_id}.md` |

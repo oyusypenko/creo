@@ -1,0 +1,44 @@
+{
+ "report": "families",
+ "spec": 1,
+ "query": {
+  "by": [
+   "family"
+  ],
+  "attribution": "first_touch"
+ },
+ "columns": [
+  "family",
+  "listed",
+  "intended_index",
+  "intended_noindex"
+ ],
+ "rows": [
+  [
+   "guides",
+   3,
+   3,
+   0
+  ],
+  [
+   "parts",
+   900,
+   400,
+   500
+  ]
+ ],
+ "meta": {
+  "generated_at": "2026-12-28T09:00:00Z",
+  "timezone": "UTC",
+  "data_through": "2026-12-27",
+  "partial_periods": [],
+  "filters_applied": {
+   "known_bots": true,
+   "internal": true,
+   "test_accounts": true
+  },
+  "consent_basis": "observed_only",
+  "suppressed_cells": 0,
+  "warnings": []
+ }
+}

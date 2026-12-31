@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "algorithm_updates reading row",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "start": {
+      "type": "string",
+      "format": "date"
+    },
+    "end": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "kind": {
+      "enum": [
+        "ranking",
+        "incident"
+      ]
+    }
+  },
+  "required": [
+    "name",
+    "start",
+    "kind"
+  ],
+  "x-unknown": "warn"
+}

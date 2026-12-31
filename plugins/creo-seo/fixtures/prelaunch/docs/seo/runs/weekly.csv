@@ -1,0 +1,7 @@
+run_date,engine_version,stage,google_data_date,bing_data_date,run_state,google_clicks_7d,google_impressions_7d,google_ai_clicks_7d,google_ai_impressions_7d,google_indexed,google_manual_actions,google_security_issues,bing_clicks_7d,bing_impressions_7d,bing_indexed,bing_ai_citations_7d,sessions_ai_7d,sessions_organic_7d,conversions_7d,conversions_ai_7d,conversions_organic_7d,linking_domains,listings_live,alarms,change,change_state,last_change_verdict,change_id,not_read,notes,listed.plants,listed.tools,listed.home,indexed_sample.plants,indexed_sample.tools,indexed_sample.home
+2026-11-23,2.0.0,prelaunch,,,full,,,,,,,,,,,,,,,,,,,,none,,,,,,600,3,1,,,
+2026-11-30,2.0.0,prelaunch,,,full,,,,,,,,,,,,,,,,,,,,none,,,,,,600,3,1,,,
+2026-12-07,2.0.0,prelaunch,,,full,,,,,,,,,,,,,,,,,,,,none,,,,,,600,3,1,,,
+2026-12-14,2.0.0,prelaunch,,,full,,,,,,,,,,,,,,,,,,,,none,,,,,,600,3,1,,,
+2026-12-21,2.0.0,prelaunch,,,full,,,,,,,,,,,,,,,,,,,,Plant page titles,proposed,,CH-001,,,600,3,1,,,
+2026-12-28,2.0.0,prelaunch,,,full,,,,,,,,,,,,,,,,,,,,none,,CH-001:worked,,,,600,3,1,,,

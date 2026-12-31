@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Creo SEO pointer file (.creo/pointer.toml)",
+  "type": "object",
+  "x-unknown": "warn",
+  "properties": {
+    "contract": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "contract"
+  ]
+}

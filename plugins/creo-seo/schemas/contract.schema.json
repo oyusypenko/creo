@@ -1,0 +1,1269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Creo SEO project contract, schema 1",
+  "type": "object",
+  "x-unknown": "warn",
+  "properties": {
+    "schema": {
+      "type": "integer"
+    },
+    "engine": {
+      "type": "string",
+      "minLength": 1
+    },
+    "site": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://[^/\\s]+",
+          "x-pattern-hint": "an http or https URL"
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*\\.)?[A-Za-z0-9.-]+$",
+            "x-pattern-hint": "a host name without scheme, port or path"
+          },
+          "minItems": 1
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "prelaunch",
+            "launch",
+            "growth",
+            "recovery"
+          ]
+        },
+        "locales": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "x-pattern-hint": "a locale code such as en or pt-BR"
+          }
+        },
+        "default_locale": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+          "x-pattern-hint": "a locale code such as en or pt-BR"
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "programmatic",
+              "locales",
+              "gated-content",
+              "edge",
+              "assistant-surface",
+              "offsite",
+              "claims",
+              "prelaunch"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "url",
+        "hosts",
+        "stage"
+      ]
+    },
+    "repo": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "base_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "integrate": {
+          "type": "string",
+          "enum": [
+            "pr",
+            "command"
+          ]
+        },
+        "pr_target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch_pattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pr_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit_attribution": {
+          "type": "boolean"
+        },
+        "doc_commit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commands": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "worktree_new": {
+              "type": "string",
+              "minLength": 1
+            },
+            "worktree_reuse": {
+              "type": "string",
+              "minLength": 1
+            },
+            "local_up": {
+              "type": "string",
+              "minLength": 1
+            },
+            "local_url": {
+              "type": "string",
+              "minLength": 1
+            },
+            "local_down": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verify": {
+              "type": "string",
+              "minLength": 1
+            },
+            "land": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "required": [
+        "base_branch"
+      ]
+    },
+    "paths": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "plan": {
+          "type": "string",
+          "minLength": 1
+        },
+        "history": {
+          "type": "string",
+          "minLength": 1
+        },
+        "as_built": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_record": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runs_dir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "facts": {
+          "type": "string",
+          "minLength": 1
+        },
+        "local_rules": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvals": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ledgers_dir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_panel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drafts_dir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upstream_outbox": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product_context": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    "families": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "x-unknown": "warn",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "x-pattern-hint": "letters, digits, '-' and '_' only"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "record",
+              "listing",
+              "hub",
+              "content",
+              "tool",
+              "static"
+            ]
+          },
+          "pattern": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sitemap": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locales": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+              "x-pattern-hint": "a locale code such as en or pt-BR"
+            }
+          },
+          "conversion_page": {
+            "type": "boolean"
+          },
+          "min_listed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hold_weeks": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ]
+      }
+    },
+    "sources": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "search_performance": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "api",
+                "mcp",
+                "browser",
+                "csv",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "search_ai_performance": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "api",
+                "browser",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "index_totals": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "browser",
+                "csv",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "url_inspection": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "api",
+                "browser",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "sitemaps_status": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "api",
+                "browser",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "bing_performance": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "api",
+                "browser",
+                "csv",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "bing_ai_performance": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "browser",
+                "csv",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "links": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "api",
+                "browser",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "crawler_logs": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "command",
+                "mcp",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "analytics": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "stats",
+                "command",
+                "mcp",
+                "api",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "outcomes": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "stats",
+                "command",
+                "csv",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "assistant_usage": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "stats",
+                "command",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "ai_panel": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "browser",
+                "provider",
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "command": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "algorithm_updates": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1
+            },
+            "site": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credentials_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "sample_per_family": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "brand_terms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "indexnow": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "access": {
+              "type": "string",
+              "enum": [
+                "api",
+                "none"
+              ]
+            },
+            "key_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            },
+            "key_location": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "web_vitals": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "access": {
+              "type": "string",
+              "enum": [
+                "api",
+                "none"
+              ]
+            },
+            "key_env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "x-pattern-hint": "the name of an environment variable, not a value"
+            }
+          },
+          "required": [
+            "access"
+          ]
+        }
+      }
+    },
+    "adapters": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "family_counts": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "live_check": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcomes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "crawler_summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assistant_usage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "changed_urls": {
+          "type": "string",
+          "minLength": 1
+        },
+        "analytics": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "spec": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endpoint": {
+          "type": "string",
+          "format": "uri"
+        },
+        "token_env": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "x-pattern-hint": "the name of an environment variable, not a value"
+        }
+      },
+      "required": [
+        "spec",
+        "endpoint",
+        "token_env"
+      ]
+    },
+    "funnel": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "primary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "x-unknown": "warn",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "window_days": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        }
+      },
+      "required": [
+        "primary",
+        "steps"
+      ]
+    },
+    "policy": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "changes_per_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hold_weeks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "template_batch_first": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "template_batch_next": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "template_stop_below_indexed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "noindex_lookback_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "request_indexing_per_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "paid_api": {
+          "type": "string",
+          "enum": [
+            "ask",
+            "never",
+            "capped"
+          ]
+        },
+        "domain_review": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "no_fetch_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verdict_min_effect": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ai_crawlers": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "training": {
+              "type": "string",
+              "enum": [
+                "allow",
+                "block"
+              ]
+            },
+            "search": {
+              "type": "string",
+              "enum": [
+                "allow",
+                "block"
+              ]
+            },
+            "user_triggered": {
+              "type": "string",
+              "enum": [
+                "allow",
+                "block"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "disabled": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "x-unknown": "warn",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "id",
+              "reason",
+              "date"
+            ]
+          }
+        }
+      }
+    },
+    "alarms": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "indexed_drop_week": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "sitemap_move": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ai_sessions_drop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ai_zero_click_min_impressions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "crawler_5xx_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "conversions_drop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "runner": {
+          "type": "string",
+          "enum": [
+            "desktop",
+            "actions",
+            "cloud"
+          ]
+        },
+        "cron": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "paused_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paused_date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "site",
+    "repo",
+    "paths"
+  ]
+}

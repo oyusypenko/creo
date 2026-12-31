@@ -1,0 +1,64 @@
+# Invented sample: a directory that has not opened to crawlers yet.
+schema = 1
+engine = ">=2.0, <3.0"
+
+[site]
+name = "greenhouse-sample"
+url = "https://www.example.test"
+hosts = ["www.example.test"]
+stage = "prelaunch"
+locales = ["en", "de"]
+default_locale = "en"
+modules = ["prelaunch", "programmatic", "locales"]
+
+[repo]
+base_branch = "main"
+integrate = "command"
+release_branch = "release"
+branch_pattern = "seo/week-{date}"
+
+[repo.commands]
+land = "scripts/land.sh {branch}"
+local_url = "http://127.0.0.1:8080"
+
+[paths]
+plan = "docs/seo/PLAN.md"
+history = "docs/seo/HISTORY.md"
+as_built = "docs/seo/README.md"
+run_record = "docs/seo/runs/weekly.csv"
+runs_dir = "docs/seo/runs"
+facts = "docs/seo/facts.md"
+local_rules = "docs/seo/rules.md"
+approvals = "docs/seo/approvals.toml"
+ledgers_dir = "docs/seo/ledgers"
+
+[[families]]
+id = "plants"
+kind = "record"
+pattern = "^/(de/)?plants/[^/]+/$"
+sitemap = "/sitemap-plants.xml"
+locales = ["en", "de"]
+
+[[families]]
+id = "tools"
+kind = "tool"
+pattern = "^/(de/)?tools/[^/]+/$"
+sitemap = "/sitemap-pages.xml"
+locales = ["en", "de"]
+conversion_page = true
+
+[[families]]
+id = "home"
+kind = "static"
+pattern = "^/(de/)?$"
+sitemap = "/sitemap-pages.xml"
+locales = ["en", "de"]
+
+[adapters]
+family_counts = "python3 scripts/seo/family_counts.py"
+index_policy = "python3 scripts/seo/index_policy.py"
+live_check = "python3 scripts/seo/live_check.py"
+
+[policy]
+no_fetch_file = "config/no-fetch.txt"
+paid_api = "never"

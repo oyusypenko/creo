@@ -4,13 +4,13 @@
     "name": "oyusypenko",
     "url": "https://github.com/oyusypenko"
   },
-  "description": "Creo -- AI-powered design, UX, content, SEO, DevOps, testing, and performance toolkit for Claude Code",
+  "description": "Creo -- design, UX, content, DevOps, testing, and performance toolkit for Claude Code, plus the creo-seo SEO and GEO engine",
   "plugins": [
     {
       "name": "creo",
       "displayName": "Creo",
       "source": "./",
-      "description": "14 sub-skills and 14 parallel subagents covering design review (WCAG, Nielsen's heuristics), UX analysis, marketing content (JTBD), SEO + GEO auditing, DevOps, CI/CD pipelines, test orchestration, full-stack performance optimization with measured proof, and marketing site creation.",
+      "description": "12 skills plus the /creo orchestrator and 12 subagents: design review (WCAG, Nielsen's heuristics), UX analysis, marketing content (JTBD), DevOps, CI/CD pipelines, test orchestration, performance optimization with measured proof, and marketing site creation. Depends on creo-seo for SEO and GEO.",
       "author": {
         "name": "oyusypenko",
         "url": "https://github.com/oyusypenko"
@@ -20,7 +20,6 @@
       "keywords": [
         "design-review",
         "ux",
-        "seo",
         "marketing",
         "content",
         "devops",
@@ -28,6 +27,46 @@
         "testing",
         "performance",
         "accessibility"
+      ]
+    },
+    {
+      "name": "creo-seo",
+      "displayName": "Creo SEO",
+      "source": "./plugins/creo-seo",
+      "description": "SEO and GEO engine for any site: nine workflows over one project contract -- setup, doctor, audit, AI search, strategy, weekly run, console actions under dated approvals, content gate, and a multi-project board. Needs Python 3.11 or newer.",
+      "author": {
+        "name": "oyusypenko",
+        "url": "https://github.com/oyusypenko"
+      },
+      "homepage": "https://github.com/oyusypenko/creo",
+      "license": "MIT",
+      "keywords": [
+        "seo",
+        "geo",
+        "ai-search",
+        "search-console",
+        "bing-webmaster",
+        "indexnow",
+        "structured-data",
+        "content-quality"
+      ]
+    },
+    {
+      "name": "creo-seo-guard",
+      "displayName": "Creo SEO Guard",
+      "source": "./plugins/creo-seo-guard",
+      "description": "Optional guard hook for projects with an SEO contract: denies connector calls that remove URLs or change users, properties or verification, and asks before unapproved console writes.",
+      "author": {
+        "name": "oyusypenko",
+        "url": "https://github.com/oyusypenko"
+      },
+      "homepage": "https://github.com/oyusypenko/creo",
+      "license": "MIT",
+      "keywords": [
+        "seo",
+        "guard",
+        "hooks",
+        "approvals"
       ]
     }
   ]

@@ -1,0 +1,53 @@
+{
+ "report": "crawlers",
+ "spec": 1,
+ "query": {
+  "by": [
+   "bot",
+   "purpose",
+   "verification",
+   "status_class"
+  ],
+  "attribution": "first_touch",
+  "from": "2026-12-21",
+  "to": "2026-12-27",
+  "grain": "week"
+ },
+ "columns": [
+  "bot",
+  "purpose",
+  "verification",
+  "status_class",
+  "hits"
+ ],
+ "rows": [
+  [
+   "ExampleBot",
+   "search",
+   "ip_verified",
+   "2xx",
+   1200
+  ],
+  [
+   "ExampleBot",
+   "search",
+   "ip_verified",
+   "5xx",
+   3
+  ]
+ ],
+ "meta": {
+  "generated_at": "2026-12-28T09:00:00Z",
+  "timezone": "UTC",
+  "data_through": "2026-12-27",
+  "partial_periods": [],
+  "filters_applied": {
+   "known_bots": true,
+   "internal": true,
+   "test_accounts": true
+  },
+  "consent_basis": "observed_only",
+  "suppressed_cells": 0,
+  "warnings": []
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "spec": 1,
+ "query": {
+  "from": "2026-12-21",
+  "to": "2026-12-27"
+ },
+ "annotations": [
+  {
+   "at": "2026-12-22",
+   "type": "deploy",
+   "label": "release 12",
+   "source": "ci",
+   "url": null
+  }
+ ]
+}

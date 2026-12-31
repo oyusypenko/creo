@@ -1,0 +1,47 @@
+{
+ "report": "assistant",
+ "spec": 1,
+ "query": {
+  "by": [
+   "day"
+  ],
+  "attribution": "first_touch",
+  "from": "2026-12-21",
+  "to": "2026-12-27",
+  "grain": "day"
+ },
+ "columns": [
+  "day",
+  "calls",
+  "errors",
+  "accounts",
+  "signups_after_connect",
+  "duration_p50_ms",
+  "duration_p95_ms"
+ ],
+ "rows": [
+  [
+   "2026-12-21",
+   40,
+   1,
+   12,
+   0,
+   120,
+   900
+  ]
+ ],
+ "meta": {
+  "generated_at": "2026-12-28T09:00:00Z",
+  "timezone": "UTC",
+  "data_through": "2026-12-27",
+  "partial_periods": [],
+  "filters_applied": {
+   "known_bots": true,
+   "internal": true,
+   "test_accounts": true
+  },
+  "consent_basis": "observed_only",
+  "suppressed_cells": 0,
+  "warnings": []
+ }
+}

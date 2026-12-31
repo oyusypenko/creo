@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "One raw answer of the prompt panel",
+  "type": "object",
+  "required": ["panel_version", "prompt_id", "run_n", "engine", "model", "at", "web_search", "answer_text", "cited_urls"],
+  "x-unknown": "warn",
+  "properties": {
+    "panel_version": {"type": ["integer", "string"]},
+    "prompt_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"},
+    "run_n": {"type": "integer", "minimum": 1},
+    "engine": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "model": {"type": "string", "minLength": 1},
+    "at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}"},
+    "web_search": {"enum": ["yes", "no", "unknown"]},
+    "answer_text": {"type": "string"},
+    "cited_urls": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "state": {"enum": ["sampled", "not_read"]},
+    "reason": {"type": ["string", "null"]},
+    "route": {"enum": ["browser", "provider"]},
+    "locale": {"type": ["string", "null"]},
+    "location": {"type": ["string", "null"]},
+    "personalization": {"enum": ["off", "on", "unknown"]}
+  }
+}

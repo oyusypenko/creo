@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /account/
+
+Sitemap: https://www.example.org/sitemap.xml

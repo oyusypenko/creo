@@ -1,0 +1,13 @@
+# Listing tracker. Keep it next to the prompt panel as listings.toml.
+# States: proposed, submitted_by_owner, live, rejected. The owner submits every
+# listing; the engine only drafts.
+
+# review_interval_days = 30    # optional: flag a listing unchanged for longer
+
+[[listing]]
+name = "Example assistant directory"
+url = "https://directory.example.com/"
+kind = "assistant_directory"   # assistant_directory, directory, list, review, community
+state = "proposed"
+date = 2026-01-15              # date of the last state change
+# blocker = "needs the owner's business verification"

@@ -1,0 +1,66 @@
+{
+  "note": "Editorial list only: phrases are listed with their lines and counted per category. No count passes or fails a file, and no study is claimed to link them to search or citation results.",
+  "categories": {
+    "openers": [
+      "in today's (?:digital |modern |fast-paced )?world",
+      "let's dive (?:in|into)"
+    ],
+    "filler": [
+      "when it comes to",
+      "at the end of the day",
+      "the fact of the matter is"
+    ],
+    "transitions": [
+      "furthermore",
+      "moreover",
+      "additionally"
+    ],
+    "buzzwords": [
+      "leverag(?:e|es|ed|ing)",
+      "utiliz(?:e|es|ed|ing)",
+      "synergy",
+      "holistic",
+      "robust",
+      "seamless(?:ly)?",
+      "paradigm(?: shift)?",
+      "game[- ]chang(?:er|ing)",
+      "unlock the power",
+      "take it to the next level",
+      "journey",
+      "landscape"
+    ],
+    "hedges": [
+      "it'?s important to note",
+      "it is important to note",
+      "it'?s worth mentioning",
+      "it is worth mentioning"
+    ],
+    "closers": [
+      "in conclusion",
+      "to sum up"
+    ],
+    "vague_quantifiers": [
+      "many",
+      "some",
+      "various",
+      "numerous",
+      "often",
+      "sometimes",
+      "usually",
+      "typically",
+      "significant(?:ly)?",
+      "substantial(?:ly)?"
+    ],
+    "empty_emphasis": [
+      "great",
+      "very",
+      "quite",
+      "rather",
+      "effective",
+      "important",
+      "essential",
+      "powerful",
+      "advanced"
+    ]
+  }
+}

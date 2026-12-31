@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  AI-powered design, UX, content, DevOps, testing, and performance toolkit for <a href="https://claude.com/claude-code">Claude Code</a>.
+  AI-powered design, UX, content, SEO, DevOps, testing, and performance toolkit for <a href="https://claude.com/claude-code">Claude Code</a>.
   <br />
-  14 specialized skills, 14 parallel subagents, and 4 optional extensions.
+  12 skills and 12 subagents, 3 optional extensions, and the <code>creo-seo</code> SEO and GEO engine.
 </p>
 
 <p align="center">
@@ -21,10 +21,10 @@
 
 **Without Creo:** You manually check responsive layouts, accessibility, SEO tags, write marketing copy, configure CI/CD, and set up tests -- each requiring different tools and expertise.
 
-**With Creo:** One toolkit handles all of it. Run `/creo design-review` and get a full responsive + WCAG + heuristic audit. Run `/creo seo` for a complete SEO analysis. Run `/creo marketing-site full` to orchestrate an entire marketing site build with content, SEO, design review, localization, and QA -- all in parallel.
+**With Creo:** One toolkit handles all of it. Run `/creo design-review` and get a full responsive + WCAG + heuristic audit. Run `/creo-seo:audit` for a technical SEO audit. Run `/creo marketing-site full` to orchestrate an entire marketing site build with content, SEO, design review, localization, and QA -- all in parallel.
 
-- Zero dependencies -- pure markdown, one-liner install
-- 14 skills run as parallel subagents for speed
+- The core toolkit is pure markdown with no dependencies; the SEO engine needs Python 3.11 or newer
+- Subagents run in parallel for speed
 - Works with Claude Code, compatible with Codex, Cursor, and Gemini CLI
 
 ## Features
@@ -34,7 +34,7 @@
 - **UX Analysis** -- Analyze your own app flows (internal) or competitor websites (external)
 - **Marketing Content** -- JTBD framework, customer pain points, i18n-ready JSON output
 - **Image Prompts** -- Generate optimized prompts for DALL-E 3, Midjourney, Stable Diffusion XL
-- **SEO Audit** -- Technical SEO, meta tags, structured data, sitemap, content optimization
+- **SEO and GEO** -- The `creo-seo` plugin: audits, AI search, strategy, a weekly run and console actions under approvals
 - **DevOps** -- GitHub, Cloudflare, Railway, Stripe CLI operations via specialized subagents
 - **CI/CD Pipelines** -- GitHub Actions workflow creation, debugging, optimization
 - **Testing** -- Unit (Vitest/Jest) and E2E (Playwright) test orchestration
@@ -60,7 +60,23 @@ claude plugin marketplace add oyusypenko/creo
 claude plugin install creo@creo
 ```
 
-All skills and subagents install together and stay updatable via `/plugin marketplace update creo`.
+All skills and subagents install together, with the `creo-seo` plugin as a dependency, and stay updatable via `/plugin marketplace update creo`.
+
+### SEO and GEO: the creo-seo plugin
+
+The SEO engine is its own plugin in the same marketplace. Installing `creo`
+brings it; to install it alone:
+
+```bash
+claude plugin marketplace add oyusypenko/creo
+claude plugin install creo-seo@creo --scope user
+```
+
+It offers nine workflows, `/creo-seo:setup`, `doctor`, `audit`, `geo`,
+`strategy`, `weekly`, `console`, `content` and `portfolio`, over one contract
+file per project. The script installers below do not carry it. See
+[plugins/creo-seo/README.md](plugins/creo-seo/README.md) and the
+[command reference](plugins/creo-seo/COMMANDS.md).
 
 ### Install in Codex (OpenAI)
 
@@ -106,22 +122,19 @@ cd creo
 claude                                          # Start Claude Code
 /creo design-review http://localhost:3000       # Review a page
 /creo content landing                           # Generate landing page copy
-/creo seo init                                  # (SEO: run this FIRST on any Next.js project)
-/creo seo audit https://example.com             # SEO audit (run after init)
+/creo-seo:setup                                 # SEO: create the project contract first
+/creo-seo:audit                                 # SEO audit
 /creo test unit                                 # Run unit tests
 /creo marketing-site full                       # Build full marketing site
 ```
 
-### SEO: required first-run sequence
+### SEO: the first ten minutes
 
-The `creo-seo` agent is Next.js-opinionated and works best when it has a cached project profile. Run these two commands in order on any new project:
+1. `/creo-seo:setup` -- detects the project and creates `.creo/seo.toml`; existing SEO files are mapped where they are.
+2. `/creo-seo:doctor` -- checks the contract and prints what the project can and cannot do yet.
+3. `/creo-seo:audit` -- reads the site and reports findings.
 
-1. **`/creo seo init`** — scans the codebase once and writes `.claude/skills/creo-seo/creo-seo-{project_id}.md` with the page inventory, detected stack (App Router vs Pages, i18n locales, SEO libraries), existing schema types, business-type hypothesis, and detected gaps. All subsequent SEO commands load this profile for context, skipping redundant scans.
-2. **`/creo seo audit <url>`** — runs the full 7-phase audit end-to-end (technical SEO, content quality with AI-pattern detection, build validation, live Core Web Vitals, AI search / citability / llms.txt / 14-crawler access, schema deprecation sweep, composite scoring) and writes a markdown + JSON report to `.claude/reports/seo/`.
-
-Re-run `/creo seo init --refresh` when you change router type, upgrade Next.js major version, add/remove locales, or modify `next.config.*` or `package.json` significantly.
-
-For content-only deep dives (E-E-A-T, humanity score, citability rewrites, internal-linking audit), use `/creo seo-content audit <url>`.
+A project that used the old `creo-seo` skill runs `/creo-seo:setup` too; see the [changelog](CHANGELOG.md).
 
 ## Updating
 
@@ -205,8 +218,6 @@ Teach any Creo skill about your project's domain, conventions, and file paths wi
     │   └── creo-design-review-my-project.md              # Design tokens, component rules
     ├── creo-pipeline/
     │   └── creo-pipeline-my-project.md                   # CI/CD ports, services, deploy targets
-    ├── creo-seo/
-    │   └── creo-seo-my-project.md                        # Keyword strategy, sitemap paths
     ├── creo-ai-generation/
     │   └── creo-ai-generation-my-project.md              # Zod schemas, prompts, queue names
     ├── creo-perf/                                        # scaffolded by /creo perf init
@@ -230,7 +241,7 @@ Teach any Creo skill about your project's domain, conventions, and file paths wi
 
 **Why it matters:**
 
-Upstream Creo skills stay generic and reusable across any codebase. Your project-specific knowledge lives in your repo, survives Creo updates, and stays version-controlled alongside the code it describes. The same pattern works for all 14 skills plus DevOps subagents (GitHub/Cloudflare/Railway/Stripe CLI).
+Upstream Creo skills stay generic and reusable across any codebase. Your project-specific knowledge lives in your repo, survives Creo updates, and stays version-controlled alongside the code it describes. The same pattern works for every Creo skill plus the DevOps subagents (GitHub/Cloudflare/Railway/Stripe CLI). The `creo-seo` plugin does not use it: it reads the project contract.
 
 ## Compatibility
 
@@ -250,12 +261,13 @@ Creo skills use the standard SKILL.md format, making them compatible with:
 | `/creo ux-competitor <url>` | Analyze competitor websites |
 | `/creo content <page-type>` | Generate marketing copy (JTBD, pain points) |
 | `/creo image-prompt <context>` | Generate image prompts for AI models |
-| `/creo seo <url>` | SEO audit & optimization |
 | `/creo devops <command>` | Infrastructure (GitHub/Cloudflare/Railway/Stripe) |
 | `/creo pipeline <command>` | CI/CD pipeline specialist (GitHub Actions) |
 | `/creo test <command>` | Test orchestration (unit + E2E) |
 | `/creo marketing-site <command>` | Full marketing site creation (7-stage) |
 | `/creo ai-generation <command>` | AI generation pipeline expertise |
+| `/creo perf <command>` | Performance optimization with measured proof |
+| `/creo-seo:<workflow>` | SEO and GEO (plugin `creo-seo`) |
 
 ## Standalone Skills
 
@@ -263,7 +275,7 @@ Need just one skill? Each is available as a standalone install under [creo-kit](
 
 | Skill | Repository | Install |
 |-------|------------|---------|
-| **SEO Audit** | [claude-seo-audit](https://github.com/creo-kit/claude-seo-audit) | `curl -fsSL https://raw.githubusercontent.com/creo-kit/claude-seo-audit/main/install.sh \| bash` |
+| **SEO and GEO** | `creo-seo` plugin in this repository ([plugins/creo-seo](plugins/creo-seo)) | `claude plugin install creo-seo@creo` (after `claude plugin marketplace add oyusypenko/creo`) |
 | **Design Review** | [claude-design-review](https://github.com/creo-kit/claude-design-review) | `curl -fsSL https://raw.githubusercontent.com/creo-kit/claude-design-review/main/install.sh \| bash` |
 | **Design Implement** | [claude-design-implement](https://github.com/creo-kit/claude-design-implement) | `curl -fsSL https://raw.githubusercontent.com/creo-kit/claude-design-implement/main/install.sh \| bash` |
 | **UX Audit** | [claude-ux-audit](https://github.com/creo-kit/claude-ux-audit) | `curl -fsSL https://raw.githubusercontent.com/creo-kit/claude-ux-audit/main/install.sh \| bash` |
@@ -276,7 +288,7 @@ Need just one skill? Each is available as a standalone install under [creo-kit](
 | **Marketing Site** | [claude-marketing-site](https://github.com/creo-kit/claude-marketing-site) | `curl -fsSL https://raw.githubusercontent.com/creo-kit/claude-marketing-site/main/install.sh \| bash` |
 | **AI Generation** | [claude-ai-generation](https://github.com/creo-kit/claude-ai-generation) | `curl -fsSL https://raw.githubusercontent.com/creo-kit/claude-ai-generation/main/install.sh \| bash` |
 
-> Install the full Creo toolkit to get all 14 skills at once, or pick individual ones above.
+> Install the full Creo toolkit to get all the skills at once, or pick individual ones above.
 
 ## Optional Extensions
 
@@ -286,7 +298,6 @@ Extensions add tool-backed capabilities. Each is self-contained with its own ins
 |-----------|-------------|--------------|
 | **image-generation** | DALL-E 3 & ComfyUI image generation | Node.js 18+, OPENAI_API_KEY |
 | **i18n-translator** | Batch JSON translation (39+ languages) | Python 3, LM Studio |
-| **gsc-analyzer** | Google Search Console analysis (15+ analyzers) | Python 3, Google service account |
 | **perf-harness** | Deterministic performance benchmark harness for `/creo perf` (scenario captures, Lighthouse, schema/platform audits, workload discovery, dashboard) | bash, curl, python3, node; Chrome for Lighthouse; Docker for containerised DBs; Playwright optional |
 
 ### Install an extension
@@ -295,14 +306,12 @@ Extensions add tool-backed capabilities. Each is self-contained with its own ins
 # After cloning the repo:
 ./extensions/image-generation/install.sh
 ./extensions/i18n-translator/install.sh
-./extensions/gsc-analyzer/install.sh
 ./extensions/perf-harness/install.sh
 ```
 
 Extension commands become available after install:
 - `/creo image-generation generate` -- Generate marketing images
 - `/creo i18n translate en uk,pl,de` -- Batch translate locales
-- `/creo gsc full-seo https://example.com` -- Full GSC analysis
 - `/creo perf init` then `/creo perf baseline` -- Scaffold the project harness and capture an immutable baseline
 
 ## Architecture
@@ -310,13 +319,14 @@ Extension commands become available after install:
 ```
 creo/
 ├── creo/SKILL.md                  # Main orchestrator (entry point)
-├── creo/references/               # 12 on-demand knowledge files
-├── skills/                        # 14 sub-skills
-├── agents/                        # 14 parallel subagents
-├── extensions/                    # 4 optional extensions
+├── creo/references/               # 11 on-demand knowledge files
+├── skills/                        # 12 sub-skills
+├── agents/                        # 12 parallel subagents
+├── plugins/creo-seo/              # SEO and GEO engine: skills, agents, scripts, tests
+├── plugins/creo-seo-guard/        # Optional guard hook for connector writes
+├── extensions/                    # 3 optional extensions
 │   ├── image-generation/          # Node.js (DALL-E 3, ComfyUI)
 │   ├── i18n-translator/           # Python (LM Studio)
-│   ├── gsc-analyzer/              # Python (Google Search Console)
 │   └── perf-harness/              # bash/python/node (benchmark harness)
 ├── install.sh / install.ps1       # One-liner installers
 └── uninstall.sh / uninstall.ps1   # Clean removal
@@ -326,6 +336,7 @@ creo/
 
 - [Claude Code](https://claude.com/claude-code) CLI
 - Git (for installation)
+- Python 3.11 or newer for the `creo-seo` plugin
 - Extensions have additional requirements (see extension READMEs)
 
 ## Uninstall
@@ -341,6 +352,7 @@ Extensions must be uninstalled separately via their own uninstall scripts.
 - [Architecture](docs/ARCHITECTURE.md) -- System design overview
 - [Commands](docs/COMMANDS.md) -- Full command reference
 - [Installation](docs/INSTALLATION.md) -- Detailed install guide
+- [SEO engine](plugins/creo-seo/README.md) -- Plugin overview and its [specifications](plugins/creo-seo/docs/)
 
 ## Contributing
 

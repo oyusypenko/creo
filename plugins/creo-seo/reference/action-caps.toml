@@ -1,0 +1,35 @@
+# Built-in caps on external actions, checked against the console-actions ledger
+# before an action is allowed. An approval may only tighten them.
+# (PROJECT-CONTRACT.md section 7; docs/SEO-GEO-PLAN.md, write-action tiers.)
+#
+#   per_target_days  days that must pass before the same target repeats
+#                    (1 = once per target per day)
+#   per_run          actions per run date; "policy.<key>" reads the effective value
+#   per_day          actions per calendar day, all targets
+#   per_month        actions per calendar month, all targets
+
+["console.sitemap.submit"]
+per_target_days = 1
+
+["console.sitemap.delete_stale"]
+per_target_days = 1
+
+["console.request_indexing"]
+per_run = "policy.request_indexing_per_run"
+per_target_days = 30
+
+["console.validate_fix"]
+per_target_days = 28
+
+["console.bing.submit_url"]
+per_day = 10
+per_target_days = 1
+
+["console.bing.recheck"]
+per_target_days = 28
+
+["indexnow.ping"]
+per_target_days = 1
+
+["panel.run"]
+per_month = 1

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Owner approvals file (PROJECT-CONTRACT section 7)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "approval": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/approval"
+      }
+    }
+  },
+  "$defs": {
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "date",
+        "by",
+        "action",
+        "limit",
+        "conditions",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conditions": {
+          "type": "string"
+        },
+        "expires": {
+          "type": "string",
+          "format": "date"
+        },
+        "supersedes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_per_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_per_day": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_per_month": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

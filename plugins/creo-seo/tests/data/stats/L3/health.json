@@ -1,0 +1,41 @@
+{
+ "sources": [
+  {
+   "id": "database",
+   "status": "ok",
+   "last_success_at": "2026-12-28T08:00:00Z",
+   "data_through": "2026-12-27",
+   "expected_lag": "1d",
+   "last_error_code": null
+  }
+ ],
+ "coverage": {
+  "signups_matched_to_session": {
+   "numerator": 90,
+   "denominator": 100
+  },
+  "signups_with_first_touch": {
+   "numerator": 92,
+   "denominator": 100
+  },
+  "signups_with_landing_path": {
+   "numerator": 88,
+   "denominator": 100
+  },
+  "paid_linked_to_signup": {
+   "numerator": 20,
+   "denominator": 20
+  },
+  "signups_with_self_reported": {
+   "numerator": 40,
+   "denominator": 100
+  }
+ },
+ "tracking": [
+  {
+   "event": "signed_up",
+   "last_seen_at": "2026-12-28T07:00:00Z"
+  }
+ ],
+ "deploys": []
+}

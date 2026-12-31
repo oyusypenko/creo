@@ -1,0 +1,17 @@
+# Standing owner approvals. One [[approval]] record per grant. A broad "go
+# ahead" is not an approval. Without a record the engine asks.
+#
+# Grantable actions: console.sitemap.submit, console.sitemap.delete_stale,
+# console.request_indexing, console.validate_fix, console.bing.submit_url,
+# console.bing.recheck, indexnow.ping, panel.run, paid.api_call
+#
+# [[approval]]
+# id = "A-2026-01-15-1"
+# date = 2026-01-15
+# by = "owner"
+# action = "console.sitemap.submit"
+# limit = "once per sitemap per day"
+# conditions = "only sitemaps listed in the sitemap index"
+# expires = 2026-12-31             # optional
+# supersedes = []
+# source = "where the owner said this, with the date"

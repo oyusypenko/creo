@@ -1,3 +1,5 @@
+The SEO engine lives in the `creo-seo` plugin (`/creo-seo:setup`, `/creo-seo:audit`, `/creo-seo:content`).
+
 # SEO & i18n Implementation Checklist
 
 ## Pre-Development Checklist
@@ -12,7 +14,6 @@
 ### Schema Markup Implementation
 - [ ] **Organization schema** - Homepage with contact info
 - [ ] **Product/Service schema** - Relevant content schemas
-- [ ] **FAQ schema** - Automatic generation from FAQ data
 - [ ] **Breadcrumb schema** - Navigation structure
 
 ### Internationalization Setup
@@ -40,7 +41,6 @@
 
 #### Schema Markup (when applicable)
 - [ ] **Product pages**: Product schema with pricing
-- [ ] **FAQ sections**: Structured Q&A data for featured snippets
 - [ ] **Tool pages**: SoftwareApplication schema
 - [ ] **Article pages**: Article schema with author and publisher
 
@@ -60,7 +60,7 @@
 - [ ] **Local keywords**: Market-appropriate terms per locale
 
 #### Performance Testing
-- [ ] **Core Web Vitals**: LCP, FID, CLS within thresholds
+- [ ] **Core Web Vitals**: LCP, INP, CLS within thresholds
 - [ ] **Page speed**: Mobile and desktop scores > 90
 - [ ] **Mobile usability**: Responsive design verified
 

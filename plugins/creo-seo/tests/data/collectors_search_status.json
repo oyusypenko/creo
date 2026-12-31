@@ -1,0 +1,37 @@
+[
+ {
+  "id": "a1",
+  "begin": "2027-01-03T12:00:00+00:00",
+  "external_desc": "January 2027 core update",
+  "service_name": "Ranking",
+  "updates": [
+   {
+    "text": "Rollout started."
+   }
+  ]
+ },
+ {
+  "id": "a2",
+  "begin": "2026-11-02T00:00:00+00:00",
+  "end": "2026-11-20T00:00:00+00:00",
+  "external_desc": "November 2026 spam update",
+  "service_name": "Ranking",
+  "updates": [
+   {
+    "text": "Completed."
+   }
+  ]
+ },
+ {
+  "id": "a3",
+  "begin": "2027-01-05T00:00:00+00:00",
+  "end": "2027-01-06T00:00:00+00:00",
+  "external_desc": "Indexing delay",
+  "service_name": "Indexing",
+  "updates": [
+   {
+    "text": "Resolved."
+   }
+  ]
+ }
+]

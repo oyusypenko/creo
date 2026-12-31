@@ -1,0 +1,76 @@
+{
+ "spec": 1,
+ "level": "L3",
+ "product": "sample",
+ "timezone": "UTC",
+ "currency": "USD",
+ "reports": {
+  "funnel": [
+   "channel",
+   "ai_source",
+   "family",
+   "locale"
+  ],
+  "landing": [
+   "path",
+   "channel"
+  ],
+  "revenue": [
+   "channel",
+   "family"
+  ],
+  "families": [
+   "family",
+   "locale"
+  ],
+  "crawlers": [
+   "bot",
+   "purpose",
+   "verification",
+   "status_class"
+  ],
+  "assistant": [
+   "day",
+   "client",
+   "tool"
+  ]
+ },
+ "funnel": {
+  "steps": [
+   {
+    "id": "visit"
+   },
+   {
+    "id": "signup",
+    "event": "signed_up",
+    "source": "database"
+   },
+   {
+    "id": "trial",
+    "event": "trial_started",
+    "source": "database"
+   },
+   {
+    "id": "paid",
+    "event": "first_payment",
+    "source": "database"
+   }
+  ],
+  "primary": "signup",
+  "activation": null
+ },
+ "families": [
+  "guides",
+  "parts"
+ ],
+ "locales": [
+  "en"
+ ],
+ "channel_ruleset": "1.0.0",
+ "unique_scope": "daily_hash",
+ "engaged_rule": "two page views or 10 seconds",
+ "lookback_days": 90,
+ "min_group": 5,
+ "tracking_since": "2026-09-01",
+ "mcp_semconv_version": "1.0.0"
+}

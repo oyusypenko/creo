@@ -1,0 +1,14 @@
+{
+ "note": "Panel engine ids: the crawler operator as named in crawler-matrix.json, and the capability of its first-party exposure reading (null when there is none).",
+ "engines": [
+  {"id": "chatgpt", "operator": "OpenAI", "exposure": null},
+  {"id": "claude", "operator": "Anthropic", "exposure": null},
+  {"id": "perplexity", "operator": "Perplexity", "exposure": null},
+  {"id": "gemini", "operator": "Google", "exposure": null},
+  {"id": "google", "operator": "Google", "exposure": "search_ai_performance"},
+  {"id": "copilot", "operator": "Microsoft", "exposure": "bing_ai_performance"},
+  {"id": "bing", "operator": "Microsoft", "exposure": "bing_ai_performance"},
+  {"id": "mistral", "operator": "Mistral", "exposure": null},
+  {"id": "meta", "operator": "Meta", "exposure": null}
+ ]
+}

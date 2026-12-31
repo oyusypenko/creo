@@ -1,0 +1,29 @@
+{
+ "port": "outcomes",
+ "spec": 1,
+ "status": "ok",
+ "reason": null,
+ "source": "sample command",
+ "access": "command",
+ "generated_at": "2026-12-28T09:00:00Z",
+ "data_through": "2026-12-27",
+ "window": {
+  "from": "2026-12-21",
+  "to": "2026-12-27"
+ },
+ "caveats": [],
+ "rows": [
+  {
+   "period": "2026-12-21",
+   "channel": "organic_search",
+   "sessions": 96,
+   "signup": 8
+  },
+  {
+   "period": "2026-12-21",
+   "channel": "ai_assistant",
+   "sessions": 41,
+   "signup": 6
+  }
+ ]
+}

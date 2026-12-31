@@ -1,0 +1,21 @@
+# Standing owner approvals for this sample project.
+
+[[approval]]
+id = "A-2026-12-07-1"
+date = 2026-12-07
+by = "owner"
+action = "console.sitemap.submit"
+limit = "once per sitemap per day"
+conditions = "only sitemaps listed in the sitemap index"
+supersedes = []
+source = "plan, 2026-12-07"
+
+[[approval]]
+id = "A-2026-12-07-2"
+date = 2026-12-07
+by = "owner"
+action = "console.request_indexing"
+limit = "5 per run"
+conditions = "hand-written pages only"
+supersedes = []
+source = "plan, 2026-12-07"

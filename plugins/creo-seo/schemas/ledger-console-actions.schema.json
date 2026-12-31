@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One line of console-actions.jsonl (PROJECT-CONTRACT section 8)",
+  "type": "object",
+  "x-unknown": "warn",
+  "required": [
+    "at",
+    "action",
+    "target",
+    "result"
+  ],
+  "properties": {
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "result": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approval": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "run_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

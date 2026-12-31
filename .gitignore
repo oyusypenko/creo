@@ -46,3 +46,10 @@ node_modules/
 
 # Generated reports
 .claude/
+
+# Research output and private per-project notes (never part of the toolkit)
+reports/
+research_notes/
+
+# SEO plugin eval output
+plugins/creo-seo/evals/results/

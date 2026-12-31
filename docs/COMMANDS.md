@@ -28,30 +28,22 @@
 | `/creo image-prompt feature` | Generate feature illustration prompts |
 | `/creo image-prompt batch` | Batch generate prompts for all pages |
 
-### SEO
+### SEO and GEO (plugin `creo-seo`)
 
 | Command | Description |
 |---------|-------------|
-| `/creo seo onboard <url>` | Full lifecycle: audit, plan, guided GSC setup, monitoring, cadence |
-| `/creo seo plan <url>` | Audit + prioritized implementation plan (DEV/YOU tagged) |
-| `/creo seo init` | Scan codebase, cache project profile |
-| `/creo seo audit <url>` | Full 7-phase SEO + GEO audit |
-| `/creo seo audit --brief <url>` | Fast audit (technical + build + live + scoring) |
-| `/creo seo technical <url>` | Technical SEO checks |
-| `/creo seo content <url>` | Content quality analysis |
-| `/creo seo schema <url>` | Structured data validation |
-| `/creo seo sitemap` | Sitemap audit + generation recommendations |
-| `/creo seo citability <url>` | Passage-level AI citability score |
-| `/creo seo llms-txt [--generate]` | Validate or generate /llms.txt |
-| `/creo seo crawlers [--fix]` | AI crawler robots.txt audit |
-| `/creo seo compare <old> <new>` | Delta between two prior audits |
-| `/creo seo autofix [--dry-run]` | Closed-loop GSC remediation (allowlist + ledger + verify) |
-| `/creo seo triage <bucket>` | Triage a GSC coverage bucket (expected vs concern) |
-| `/creo seo semantic-core` | Focused query core with noise filter and P0-P3 priorities |
-| `/creo seo freshness` | Freshness-signal divergence + year-staleness audit |
-| `/creo seo offpage` | Off-page authority plan + trust-killer sweep |
-| `/creo seo weekly [--setup]` | Weekly rank/LLM-citability snapshot (read or scaffold) |
-| `/creo seo page-rules` | Generate project-scoped page-creation SEO rules |
+| `/creo-seo:setup` | Create the project contract, or adopt existing SEO files where they are |
+| `/creo-seo:doctor` | Validate the contract; capability matrix and conformance level |
+| `/creo-seo:audit` | Technical and on-page audit per page family |
+| `/creo-seo:geo` | AI search: agent access, exposure, prompt panel, listings |
+| `/creo-seo:strategy` | Funnel, query map, ranked queue |
+| `/creo-seo:weekly` | The recurring measure, diagnose, change, report run |
+| `/creo-seo:console` | Search Console, Bing and IndexNow actions under approvals |
+| `/creo-seo:content` | Briefs, drafts and the content gate |
+| `/creo-seo:portfolio` | Private board across several projects |
+
+The scripts behind them are listed in the
+[script reference](../plugins/creo-seo/COMMANDS.md).
 
 ### DevOps
 
@@ -129,22 +121,6 @@ Available after installing the corresponding extension.
 | `/creo i18n translate <src> <targets>` | Batch translate JSON locales |
 | `/creo i18n validate` | Validate translation structure |
 | `/creo i18n status` | Check translation coverage |
-
-### GSC Analyzer (requires extension)
-
-| Command | Description |
-|---------|-------------|
-| `/creo gsc list-sites` | List GSC properties |
-| `/creo gsc inspect <url>` | Inspect URL in GSC |
-| `/creo gsc analytics` | Search analytics report |
-| `/creo gsc full-seo <url>` | Full page SEO analysis |
-| `/creo gsc site-audit <url>` | Site-wide audit (up to 500 pages) |
-| `/creo gsc security <url>` | Security headers check |
-| `/creo gsc schema <url>` | Schema markup validation |
-| `/creo gsc hreflang <url>` | Hreflang tag validation |
-| `/creo gsc ui-export` | Export GSC Page-Indexing drilldown CSVs (UI-only data) |
-| `/creo gsc validate-fix` | Trigger GSC "Validate Fix" for issue classes (UI-only action) |
-| `/creo gsc open [<surface>]` | Open a GSC report in the user's browser and operate it (browser-first) |
 
 ### Perf Harness (requires extension)
 

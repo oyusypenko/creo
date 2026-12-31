@@ -24,12 +24,33 @@ claude plugin marketplace add oyusypenko/creo
 claude plugin install creo@creo
 ```
 
-This installs the orchestrator, all sub-skills, and all subagents in one step.
+This installs the orchestrator, all sub-skills, all subagents and, as a
+dependency, the `creo-seo` plugin.
 Update later with `/plugin marketplace update creo`. Uninstall with
-`claude plugin uninstall creo`.
+`claude plugin uninstall creo`
+(and `claude plugin uninstall creo-seo` if you want the SEO engine gone too).
 
 Do not combine the plugin install with the script install below -- pick one,
 otherwise skills appear twice.
+
+### SEO and GEO plugin
+
+`creo-seo` is installed with `creo`, or on its own:
+
+```bash
+claude plugin marketplace add oyusypenko/creo
+claude plugin install creo-seo@creo --scope user
+```
+
+- One user-scope install serves every project; each project has its own
+  contract, `.creo/seo.toml`.
+- Skills are invoked as `/creo-seo:<workflow>`; start with `/creo-seo:setup`.
+- It needs Python 3.11 or newer. API clients are optional, for sources
+  declared with `access = "api"`: `pip install -r plugins/creo-seo/scripts/requirements.txt`.
+- The script install below does not carry it.
+- Optional guard hook: `claude plugin install creo-seo-guard@creo`.
+
+Details: [plugins/creo-seo/README.md](../plugins/creo-seo/README.md).
 
 ## Codex Installation
 
@@ -48,7 +69,8 @@ codex plugin marketplace add oyusypenko/creo
 ```
 
 Subagents (`agents/*.md`) are Claude Code-specific and are not installed in
-Codex; the skills cover the same workflows.
+Codex; the skills cover the same workflows. The `creo-seo` skills call scripts
+through the Claude Code plugin root; their use in Codex has not been tested.
 
 ## Script Installation (alternative)
 
@@ -111,17 +133,6 @@ cd creo
 ./extensions/i18n-translator/install.sh
 ```
 
-### GSC Analyzer
-
-Adds Google Search Console analysis with 15+ analyzers.
-
-**Requirements:** Python 3, Google service account JSON key (for GSC API)
-
-```bash
-cd creo
-./extensions/gsc-analyzer/install.sh
-```
-
 ### Perf Harness
 
 Requires bash, curl, python3, node; Chrome for Lighthouse; Docker when the database is containerised. Playwright (in the frontend project) is optional for browser interaction probes.
@@ -146,7 +157,6 @@ curl -fsSL https://raw.githubusercontent.com/oyusypenko/creo/main/uninstall.sh |
 cd creo
 ./extensions/image-generation/uninstall.sh
 ./extensions/i18n-translator/uninstall.sh
-./extensions/gsc-analyzer/uninstall.sh
 ./extensions/perf-harness/uninstall.sh
 ```
 
@@ -158,7 +168,7 @@ Restart Claude Code after installation. Skills are loaded at startup.
 
 ### Extension install fails
 
-Check that prerequisites are met (Node.js, Python, etc.). Extension install scripts check for Creo core first -- install core before extensions.
+Check that prerequisites are met (Node.js, Python, etc.). The image-generation, i18n-translator, and perf-harness install scripts check for Creo core at `~/.claude/skills/creo` first -- run the script install of core before them.
 
 ### Permission denied on install scripts
 

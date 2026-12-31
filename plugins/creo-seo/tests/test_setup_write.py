@@ -1,0 +1,97 @@
+"""setup write (fresh mode) and setup schedule-template."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+
+import pytest
+
+from conftest import run_cli
+from creo_seo import doctor, setup_adopt, setup_write
+from creo_seo.resolver import resolve
+
+ANSWERS = {"name": "fresh-sample", "url": "https://www.example.com", "hosts": ["www.example.com"],
+           "stage": "launch"}
+
+
+def failures(root):
+    return [f"{c.id}: {c.message}" for c in doctor.run(resolve(cwd=root)) if c.status == "fail"]
+
+
+def files_of(root):
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+
+
+def test_fresh_project_passes_doctor(tmp_path):
+    created = setup_write.write(tmp_path, setup_write.load_answers(ANSWERS), date(2026, 1, 5))
+    assert len(created) == 10 and len(files_of(tmp_path)) == 10
+    assert failures(tmp_path) == []
+    assert "## 2026-01-05" in (tmp_path / "docs/seo/HISTORY.md").read_text()
+
+
+def test_every_answer_reaches_the_contract(tmp_path):
+    answers = {**ANSWERS, "stage": "prelaunch", "locales": ["de", "fr"], "modules": ["programmatic", "locales"],
+               "families": [{"id": "items", "kind": "record", "pattern": r"^/items/[^/]+/?$"}],
+               "base_branch": "dev", "integrate": "command", "land_command": "true {branch}",
+               "docs_folder": "handbook/search"}
+    setup_write.write(tmp_path, setup_write.load_answers(answers))
+    contract = resolve(cwd=tmp_path).contract
+    assert contract.locales == ["de", "fr"] and contract.families[0].pattern == r"^/items/[^/]+/?$"
+    assert contract.repo["base_branch"] == "dev" and contract.repo["commands"]["land"] == "true {branch}"
+    assert contract.data["paths"]["runs_dir"] == "handbook/search/runs"
+    assert contract.source("search_performance") is None
+    assert failures(tmp_path) == []
+
+
+def test_refuses_to_overwrite_and_writes_nothing(tmp_path):
+    existing = tmp_path / "docs/seo/facts.md"
+    existing.parent.mkdir(parents=True)
+    existing.write_text("mine\n")
+    with pytest.raises(setup_adopt.Refused):
+        setup_write.write(tmp_path, setup_write.load_answers(ANSWERS))
+    assert files_of(tmp_path) == ["docs/seo/facts.md"] and existing.read_text() == "mine\n"
+
+
+@pytest.mark.parametrize("change", [
+    {"docs_folder": "../elsewhere"}, {"docs_folder": "/abs"}, {"hosts": "www.example.com"},
+    {"colour": "blue"}, {"name": "two\nlines"}, {"stage": "other"}, {"modules": ["programmatic"]},
+    {"integrate": "command"},
+])
+def test_bad_answers_write_nothing(tmp_path, change):
+    root = tmp_path / "project"
+    root.mkdir()
+    with pytest.raises(setup_write.AnswersError):
+        setup_write.write(root, setup_write.load_answers({**ANSWERS, **change}))
+    assert files_of(tmp_path) == []
+
+
+def test_command_line(tmp_path):
+    (tmp_path / "answers.json").write_text(json.dumps(ANSWERS))
+    root = tmp_path / "project"
+    root.mkdir()
+    args = ["--json", "setup", "write", str(root), "--answers", str(tmp_path / "answers.json")]
+    code, out, err = run_cli(args)
+    assert code == 0, err
+    assert len(json.loads(out)["created"]) == 10
+    assert run_cli(args)[0] == 1
+
+
+def test_schedule_templates(tmp_path):
+    code, out, err = run_cli(["setup", "schedule-template", "--runner", "desktop"], cwd=tmp_path)
+    assert code == 0, err
+    body = out.split("---\n", 2)[2].strip()
+    first, *_, last = body.splitlines()
+    assert "unattended" in first and "weekly start --unattended" in first
+    assert "export " not in body
+    assert last == "/creo-seo:weekly --contract .creo/seo.toml"
+    code, out, _ = run_cli(["setup", "schedule-template", "--runner", "actions"], cwd=tmp_path)
+    assert code == 0
+    commands = [line for line in out.splitlines() if not line.lstrip().startswith("#")]
+    text = "\n".join(commands)
+    assert 'CREO_SEO_CONTRACT: ".creo/seo.toml"' in text and "contents: read" in text
+    for forbidden in ("git commit", "git push", "create-pull-request", "claude", "secrets.", ": write"):
+        assert forbidden not in text.lower()
+    assert '  CREO_SEO_UNATTENDED: "1"' in text
+    assert " doctor --contract" in text and " site verify --contract" in text
+    assert list(tmp_path.iterdir()) == []

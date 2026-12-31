@@ -1,0 +1,57 @@
+{
+ "report": "revenue",
+ "spec": 1,
+ "query": {
+  "by": [
+   "channel"
+  ],
+  "attribution": "first_touch",
+  "from": "2026-12-21",
+  "to": "2026-12-27",
+  "grain": "week"
+ },
+ "columns": [
+  "period",
+  "channel",
+  "new_mrr",
+  "revenue",
+  "paying_accounts"
+ ],
+ "rows": [
+  [
+   "2026-12-21",
+   "ai_assistant",
+   9000,
+   12000,
+   6
+  ],
+  [
+   "2026-12-21",
+   "direct",
+   "suppressed",
+   "suppressed",
+   "suppressed"
+  ],
+  [
+   "2026-12-21",
+   "email",
+   "suppressed",
+   "suppressed",
+   "suppressed"
+  ]
+ ],
+ "meta": {
+  "generated_at": "2026-12-28T09:00:00Z",
+  "timezone": "UTC",
+  "data_through": "2026-12-27",
+  "partial_periods": [],
+  "filters_applied": {
+   "known_bots": true,
+   "internal": true,
+   "test_accounts": true
+  },
+  "consent_basis": "observed_only",
+  "suppressed_cells": 6,
+  "warnings": []
+ }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "search_performance reading row",
+  "type": "object",
+  "properties": {
+    "breakdown": {
+      "enum": [
+        "date",
+        "page",
+        "query",
+        "branded",
+        "non_branded",
+        "hour"
+      ]
+    },
+    "date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "hour": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "page": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "query": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "clicks": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "impressions": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "ctr": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "position": {
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "x-unknown": "warn"
+}

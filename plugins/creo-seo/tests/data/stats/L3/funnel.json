@@ -1,0 +1,69 @@
+{
+ "report": "funnel",
+ "spec": 1,
+ "query": {
+  "by": [
+   "channel"
+  ],
+  "attribution": "first_touch",
+  "from": "2026-12-21",
+  "to": "2026-12-27",
+  "grain": "week"
+ },
+ "columns": [
+  "period",
+  "channel",
+  "sessions",
+  "engaged_sessions",
+  "visitors",
+  "signup",
+  "trial",
+  "paid"
+ ],
+ "rows": [
+  [
+   "2026-12-21",
+   "ai_assistant",
+   412,
+   260,
+   371,
+   12,
+   "suppressed",
+   0
+  ],
+  [
+   "2026-12-21",
+   "organic_search",
+   96,
+   51,
+   90,
+   8,
+   "suppressed",
+   null
+  ],
+  [
+   "2026-12-21",
+   "direct",
+   200,
+   120,
+   180,
+   6,
+   5,
+   0
+  ]
+ ],
+ "meta": {
+  "generated_at": "2026-12-28T09:00:00Z",
+  "timezone": "UTC",
+  "data_through": "2026-12-27",
+  "partial_periods": [],
+  "filters_applied": {
+   "known_bots": true,
+   "internal": true,
+   "test_accounts": true
+  },
+  "consent_basis": "observed_only",
+  "suppressed_cells": 2,
+  "warnings": []
+ }
+}

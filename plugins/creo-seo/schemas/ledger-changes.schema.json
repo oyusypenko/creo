@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One line of changes.jsonl (PROJECT-CONTRACT section 8)",
+  "type": "object",
+  "x-unknown": "warn",
+  "required": [
+    "id",
+    "opened",
+    "family",
+    "statement",
+    "metric",
+    "predicted",
+    "grade_on",
+    "hold_until"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "opened": {
+      "type": "string",
+      "format": "date"
+    },
+    "family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metric": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseline": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "predicted": {
+      "type": "object",
+      "required": [
+        "direction"
+      ],
+      "properties": {
+        "direction": {
+          "enum": [
+            "up",
+            "down",
+            "hold"
+          ]
+        },
+        "low": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "high": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "grade_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "control": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "control_baseline": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "evidence": {
+      "enum": [
+        "controlled",
+        "before-after",
+        "check"
+      ]
+    },
+    "pr": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "live": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "hold_until": {
+      "type": "string",
+      "format": "date"
+    },
+    "verdict": {
+      "enum": [
+        "worked",
+        "no effect",
+        "worse",
+        "inconclusive",
+        null
+      ]
+    },
+    "verdict_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "observed": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "control_observed": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "confounders": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "state": {
+      "enum": [
+        "withdrawn"
+      ]
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "withdrawn_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "withdrawn_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "grade_on_chosen": {
+      "type": "boolean"
+    },
+    "addresses": {
+      "type": "string",
+      "minLength": 1
+    },
+    "threshold": {
+      "type": "number",
+      "minimum": 0
+    },
+    "threshold_source": {
+      "enum": [
+        "swing",
+        "verdict_min_effect"
+      ]
+    },
+    "passed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "owner_decision": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "family",
+        "date",
+        "note"
+      ],
+      "properties": {
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

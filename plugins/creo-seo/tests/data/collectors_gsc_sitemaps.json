@@ -1,0 +1,17 @@
+[
+ {
+  "path": "https://www.example.org/sitemap.xml",
+  "lastSubmitted": "2027-01-01T00:00:00Z",
+  "lastDownloaded": "2027-01-02T00:00:00Z",
+  "isPending": false,
+  "errors": "0",
+  "warnings": "2",
+  "contents": [
+   {
+    "type": "web",
+    "submitted": "14",
+    "indexed": "0"
+   }
+  ]
+ }
+]

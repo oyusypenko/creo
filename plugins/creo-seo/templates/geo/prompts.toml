@@ -1,0 +1,17 @@
+# Prompt panel (contract role prompt_panel). The plan's proposal is 30 to 50
+# buyer prompts, several runs each. Raise `version` on any change to the
+# prompts, engines or brand terms: runs of different versions are not compared.
+
+version = 1
+brand_terms = ["Example Product"]          # names and aliases of the product
+competitors = []                           # names counted when the brand is absent
+engines = ["chatgpt", "perplexity"]        # chatgpt, claude, perplexity, gemini, copilot, mistral, meta
+runs_per_prompt = 3
+web_search = "on"                          # the mode each answer is read in
+
+[[prompts]]
+id = "p01"
+text = "What tools help a small team keep a parts catalogue?"   # as a buyer would ask it; no brand name
+intent = "category"                        # for example category, comparison, problem, alternative
+family = "guides"                          # the contract family whose page should answer it
+# runs = 5                                 # optional: this prompt only

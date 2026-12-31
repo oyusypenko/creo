@@ -1,0 +1,3 @@
+# Closed until launch.
+User-agent: *
+Disallow: /

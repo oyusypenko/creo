@@ -1,0 +1,8 @@
+[[approval]]
+id = "A-2026-11-01-1"
+date = 2026-11-01
+by = "owner"
+action = "indexnow.ping"
+limit = "once per url per day"
+conditions = "changed URLs only"
+source = "roadmap, 2026-11-01"

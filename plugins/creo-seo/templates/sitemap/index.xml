@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sitemap index. One entry per child file. lastmod is the newest lastmod inside that child. -->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://www.example.com/sitemap-pages.xml</loc>
+    <lastmod>2026-01-15</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.example.com/sitemap-records-1.xml</loc>
+    <lastmod>2026-01-12</lastmod>
+  </sitemap>
+</sitemapindex>

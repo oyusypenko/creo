@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "statistics panel: GET <endpoint>/annotations",
+  "type": "object",
+  "required": [
+    "spec",
+    "query",
+    "annotations"
+  ],
+  "x-unknown": "warn",
+  "properties": {
+    "spec": {
+      "type": "integer",
+      "const": 1
+    },
+    "query": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "x-unknown": "warn",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "type",
+          "label",
+          "source"
+        ],
+        "x-unknown": "warn",
+        "properties": {
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "enum": [
+              "deploy",
+              "release",
+              "content",
+              "tracking_change",
+              "algorithm_update",
+              "incident",
+              "seo_change"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
