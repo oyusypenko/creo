@@ -8,8 +8,6 @@
     "opened",
     "family",
     "statement",
-    "metric",
-    "predicted",
     "grade_on",
     "hold_until"
   ],
@@ -117,6 +115,8 @@
         "no effect",
         "worse",
         "inconclusive",
+        "verified",
+        "failed",
         null
       ]
     },
@@ -210,6 +210,78 @@
           "minLength": 1
         }
       }
+    },
+    "class": {
+      "enum": [
+        "experiment",
+        "fix"
+      ]
+    },
+    "families": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "check": {
+      "type": "string",
+      "minLength": 1
     }
-  }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "metric",
+        "predicted"
+      ],
+      "properties": {
+        "class": {
+          "const": "experiment"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "predicted": {
+          "type": "object"
+        },
+        "verdict": {
+          "enum": [
+            "worked",
+            "no effect",
+            "worse",
+            "inconclusive",
+            null
+          ]
+        }
+      }
+    },
+    {
+      "required": [
+        "class",
+        "items",
+        "check"
+      ],
+      "properties": {
+        "class": {
+          "const": "fix"
+        },
+        "verdict": {
+          "enum": [
+            "verified",
+            "failed",
+            null
+          ]
+        }
+      }
+    }
+  ]
 }

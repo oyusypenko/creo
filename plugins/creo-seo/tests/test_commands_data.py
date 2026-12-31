@@ -104,7 +104,7 @@ def test_exclude_days_and_plan(copy_fixture, env):
                         "--reason", "scraper traffic", *DAY, "--json")
     assert code == 0 and json.loads(out)["days"][0]["added"] == "2027-01-11"
     code, out, _ = call(project, env, "plan", "--json")
-    assert code == 0 and len(json.loads(out)["capabilities"]) == 14
+    assert code == 0 and len(json.loads(out)["capabilities"]) == 15
 
 
 def test_no_secret_reaches_any_output(copy_fixture, env, tmp_path):

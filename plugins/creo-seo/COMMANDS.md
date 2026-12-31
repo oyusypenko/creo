@@ -16,6 +16,32 @@ Exit codes in general: 0 ok, 1 a check failed or an action was refused, 2 usage 
 3 unavailable, 4 needs the owner's approval.
 A command that sends or records an external action accepts only the current UTC date or the day before.
 
+## actionplan
+
+The one-time action plan: items worked in batches.
+- `actionplan propose` - propose items from a findings register [t]. Options: `--from-run DATE` (default: the latest run
+  with a register)
+- `actionplan add` - add one proposed item [t]. Options: `--kind
+  code|edge|console|schedule|content|offsite|tracking|harness|decision` (required), `--title TITLE` (required),
+  `--family FAMILY`, `--evidence EVIDENCE`, `--finding ID`, `--catalog ID`, `--effect EFFECT`, `--verify VERIFY`,
+  `--order ORDER`, `--batch BATCH`, `--owner-action`
+- `actionplan set <ID>` - change an item's text or state [t]. Options: `--title TITLE`, `--effect EFFECT`, `--verify
+  VERIFY`, `--order ORDER`, `--batch BATCH`, `--note NOTE`, `--family FAMILY`, `--owner-action` / `--no-owner-action` (not once work started; edge and decision items are always
+  the owner's), `--state
+  proposed|accepted|in_progress|shipped|verified|failed|dropped`, `--reason REASON`
+- `actionplan accept [<ID>...]` - the owner accepts proposed items [t]. Options: `--all` (every proposed item),
+  `--owner-said TEXT` (the owner's own words; never in an unattended run (a run started with
+  --unattended, or CREO_SEO_UNATTENDED=1); required)
+- `actionplan list` - list the items [t]. Options: `--kind
+  code|edge|console|schedule|content|offsite|tracking|harness|decision`, `--state
+  proposed|accepted|in_progress|shipped|verified|failed|dropped`, `--batch BATCH`, `--family FAMILY`
+- `actionplan next` - the next batch that may ship [t]
+- `actionplan render` - rewrite the generated block of the action plan file [t]
+- `actionplan status` - progress and phase [t]
+
+Exit: 0 ok; 1 a state change or an acceptance is refused; 2 usage, contract or ledger error; 3 unavailable (no run has a
+findings register, or `paths.action_plan` is not mapped).
+
 ## analyze
 
 Lists for the diagnose step and the strategy.
@@ -61,6 +87,27 @@ Script checks of the site, by family and stage.
 
 Exit: 0 no failed finding; 1 a failed finding or a refused fetch; 2 usage or contract error.
 
+## baseline
+
+The full first audit and its findings register. Without `--today`, a command other than `start` works on today's
+baseline, else on the newest one that is not finished.
+- `baseline start` - create the run and print what each step runs [t]. Options: `--unattended` (nobody answers this run;
+  kept for the run once set)
+- `baseline step <STEP>` - record that a step is done, not read or skipped [t]. Options: `STEP`: contract, harness,
+  codebase, site, families, search_google, search_bing, geo_access, geo_panel, offsite, edge, tracking, analysis,
+  `--status done|not_read|skipped` (required), `--reason REASON`
+- `baseline add-finding` - keep what was found by reading [t]. Options: `--step
+  contract|harness|codebase|site|families|search_google|search_bing|geo_access|geo_panel|offsite|edge|tracking|analysis`
+  (required), `--kind code|edge|console|schedule|content|offsite|tracking|harness|decision` (required), `--level
+  fail|warn|info` (required), `--message MESSAGE` (required), `--evidence EVIDENCE` (where it was seen: file and line,
+  URL or reading file; required), `--family FAMILY`, `--catalog ID`, `--id ID`
+- `baseline collect` - build lists/findings.json [t]
+- `baseline status` - steps, counts and what is pending [t]
+- `baseline finish` - stamp the baseline as finished; exit 1 while a step is pending [t]
+
+Exit: 0 ok; 1 refused (a step without output marked done, `finish` with a pending step, a finished baseline); 2 usage or
+contract error.
+
 ## catalog
 
 The catalog of known SEO and GEO problems.
@@ -77,16 +124,19 @@ usage.
 ## changes
 
 Changes with a prediction and a verdict.
-- `changes open` - record a change before it ships [t]. Options: `--family FAMILY` (required), `--statement STATEMENT`
-  (required), `--metric METRIC` (required), `--direction up|down|hold` (required), `--baseline BASELINE`, `--low LOW`,
-  `--high HIGH`, `--grade-on YYYY-MM-DD` (default: the end of the hold), `--control none|rest-of-family|URL` (untouched
-  pages (repeat for several URLs)), `--control-baseline CONTROL_BASELINE`, `--evidence controlled|before-after|check`,
-  `--pr PR`, `--live YYYY-MM-DD`, `--addresses ALARM` (the open alarm this change addresses), `--open-alarm ALARM` (an
-  alarm that is open (added to those of the last run record row))
+- `changes open` - record a change before it ships [t]. Options: `--family FAMILY` (required for an experiment; omit for a site-wide fix), `--statement STATEMENT`
+  (required), `--class experiment|fix` (default: experiment), `--item AP-N` (a fix only: an accepted action item
+  (repeatable)), `--check TEXT` (a fix only: what proves it), `--metric METRIC` (an experiment only, required),
+  `--direction up|down|hold` (an experiment only, required), `--baseline BASELINE`, `--low LOW`, `--high HIGH`,
+  `--grade-on YYYY-MM-DD` (default: the end of the hold), `--control none|rest-of-family|URL` (untouched pages (repeat
+  for several URLs)), `--control-baseline CONTROL_BASELINE`, `--evidence controlled|before-after|check`, `--pr PR`,
+  `--live YYYY-MM-DD`, `--addresses ALARM` (the open alarm this change addresses), `--open-alarm ALARM` (an alarm that
+  is open (added to those of the last run record row))
 - `changes grade <change_id>` - append the verdict of one change [t]. Options: `--observed OBSERVED`, `--not-read` (the
   number could not be read), `--passed`, `--failed`, `--control-observed CONTROL_OBSERVED`, `--swing SWING` (the
   family's normal weekly swing), `--confounder TEXT`, `--update-ended YYYY-MM-DD` (end of an algorithm update in the
-  window)
+  window), `--note TEXT` (kept on the change; required with --passed on a fix (what was checked); the reason of a failed
+  fix's items)
 - `changes update <change_id>` - record the pull request, the live date or a note [t]. Options: `--pr REF`, `--live
   YYYY-MM-DD` (restarts the hold from this day), `--note TEXT`
 - `changes withdraw <change_id>` - drop a change that has no verdict [t]. Options: `--reason TEXT` (required)
@@ -96,9 +146,9 @@ Changes with a prediction and a verdict.
 - `changes list` - the current line of every change
 - `changes summary` - judged changes by evidence level and verdict
 - `changes swing` - normal weekly swing of a series. Options: `--values N,N,...` (weekly values, oldest first),
-  `--column COLUMN` (a column of the run record)
-- `changes gate` - may a change be opened today [t]. Options: `--family FAMILY`, `--addresses ALARM`, `--open-alarm
-  ALARM`
+  `--column COLUMN` (a column of the run record), one of --values, --column is required
+- `changes gate` - may a change be opened today [t]. Options: `--family FAMILY`, `--class experiment|fix`, `--addresses
+  ALARM`, `--open-alarm ALARM`
 
 Exit: 0 ok; 1 refused (`gate` and `open` by the change gate; `grade`, `update` and `withdraw` when the change may not be
 graded or altered); 2 usage, contract or ledger error.
@@ -116,13 +166,13 @@ Console actions under dated approvals.
   (console.validate_fix: a fixed example (five times)), `--since YYYY-MM-DD` (indexnow.ping: changed since),
   `--changed-file FILE` (indexnow.ping: changed URLs), `--log-refusal` (write a "refused" line when the action is
   refused), `--owner-said TEXT` (the owner's own words saying yes to this one action, in an interactive session; only
-  when there is no standing approval. Never in an unattended run: refused after weekly start --unattended or when
-  CREO_SEO_UNATTENDED=1)
+  when there is no standing approval. Never in an unattended
+  run (a run started with --unattended, or CREO_SEO_UNATTENDED=1))
 - `console record <action>` - log what happened in the browser [rt]. Options: `--target TARGET` (a URL, a path, or a
   recommendation name), `--group GROUP` (console.validate_fix: the reason group), `--log-refusal` (write a "refused"
   line when the action is refused), `--owner-said TEXT` (the owner's own words saying yes to this one action, in an
-  interactive session; only when there is no standing approval. Never in an unattended run: refused after weekly start
-  --unattended or when CREO_SEO_UNATTENDED=1), `--result ok|failed` (required), `--note NOTE`
+  interactive session; only when there is no standing approval. Never in an unattended
+  run (a run started with --unattended, or CREO_SEO_UNATTENDED=1)), `--result ok|failed` (required), `--note NOTE`
 
 Exit: 0 done or allowed; 1 refused or failed; 2 usage or contract error; 3 unavailable; 4 needs the owner's approval
 (nothing was done).
@@ -132,7 +182,7 @@ Exit: 0 done or allowed; 1 refused or failed; 2 usage or contract error; 3 unava
 IndexNow pings for changed URLs.
 - `indexnow ping` - send changed URLs under an approval [rt]. Options: `--owner-said TEXT` (the owner's own words saying
   yes to this one action, in an interactive session; only when there is no standing approval. Never in an unattended
-  run: refused after weekly start --unattended or when CREO_SEO_UNATTENDED=1), `--url URL`, `--urls FILE` (one URL per
+  run (a run started with --unattended, or CREO_SEO_UNATTENDED=1)), `--url URL`, `--urls FILE` (one URL per
   line), `--since YYYY-MM-DD` (changed since (default: 7 days)), `--changed-file FILE` (changed URLs, one per line)
 - `indexnow check-key` - is the key file served [t]. Options: `--host HOST` (default: the host of site.url)
 
@@ -190,6 +240,20 @@ Collect and ingest readings.
 
 Exit: 0 ok; 1 refused or invalid reading; 2 usage or contract error; 3 unavailable (not declared, dependency missing,
 agent-only route).
+
+## daily
+
+The daily watch. It changes nothing on the site.
+- `daily start` - pause check; creates the run folder and daily.json [t]. Options: `--unattended` (nobody answers this
+  run; kept for the run date once set)
+- `daily check` - run the watches; exit 1 when something needs attention [t]. Options: `--base URL` (for example
+  repo.commands.local_url), `--updates-file FILE` (a saved copy of the search status feed; no request is made for it)
+- `daily record` - append this run's line to the daily ledger [t]. Options: `--note TEXT`, `--replace` (record the date
+  again)
+- `daily status` - the last lines of the daily ledger. Options: `--days N`
+
+Exit: 0 ok; 1 `check`: something needs attention, `record`: refused (no checks, or the date is recorded); 2 usage or
+contract error; 3 unavailable (no ledgers folder).
 
 ## families
 
@@ -263,9 +327,9 @@ about training crawlers.
 ## ledger
 
 The append-only ledgers.
-- `ledger show <changes|console-actions>` - print one ledger. Options: `--current` (changes only: the latest line per
-  id)
-- `ledger validate` - check every line of both ledgers
+- `ledger show <changes|console-actions|action-items|daily>` - print one ledger. Options: `--current` (changes,
+  action-items: the latest line per id; daily: per date)
+- `ledger validate` - check every line of the ledgers
 
 Exit: 0 ok; `validate`: 1 a line fails its schema, 3 a ledger cannot be read; 2 usage or contract error.
 
@@ -289,20 +353,33 @@ Preview migrations of a project.
   contract (and pointer) only), `--pointer-to PATH` (put the contract at PATH (relative to DIR) and a pointer in
   DIR/.creo/), `--name NAME` (site.name), `--url URL` (site.url), `--stage prelaunch|launch|growth|recovery`,
   `--base-branch BASE_BRANCH` (repo.base_branch)
+- `migrate harness [<DIR>]` - the project's own SEO tooling, with a verdict each; deletes and moves nothing [t].
+  Options: `--save` (write lists/harness.json into the run folder)
 
 Exit: 0 ok; 1 writing refused; 2 usage error or no contract can be formed.
+
+## ops
+
+Which routines are due, the routine block of the operating plan, the status.
+- `ops due` - which routines are due, and why [t]
+- `ops render` - rewrite the routine block of the plan file [t]
+- `ops status` - last run of each routine, phase, alarms [t]
+
+Exit: 0 ok; 1 refused; 2 usage or contract error; 3 `render`: `paths.plan` is not mapped.
 
 ## panel
 
 The AI prompt panel: sampled visibility.
 - `panel plan` - check the approval and print what to run [rt]. Options: `--panel FILE` (default: paths.prompt_panel),
-  `--owner-said TEXT` (as on `panel run`)
+  `--owner-said TEXT` (the owner's own words saying yes to this one action, in an interactive session; only when there
+  is no standing approval. Never in an unattended
+  run (a run started with --unattended, or CREO_SEO_UNATTENDED=1))
 - `panel ingest` - validate and keep one raw answer [rt]. Options: `--panel FILE` (default: paths.prompt_panel), `--file
   FILE` (the answer, as JSON; required)
 - `panel run` - run the contract's provider command per prompt [rt]. Options: `--panel FILE` (default:
-  paths.prompt_panel), `--limit N` (required with a session permission), `--owner-said TEXT` (the owner's own words
-  saying yes to the paid calls of this one run, in an interactive session; only when there is no standing approval.
-  Never in an unattended run: refused after weekly start --unattended or when CREO_SEO_UNATTENDED=1)
+  paths.prompt_panel), `--limit N`, `--owner-said TEXT` (the owner's own words saying yes to this one action, in an
+  interactive session; only when there is no standing approval. Never in an unattended
+  run (a run started with --unattended, or CREO_SEO_UNATTENDED=1))
 - `panel report` - rates per engine with n and interval [rt]. Options: `--panel FILE` (default: paths.prompt_panel)
 
 Exit: 0 ok; 1 refused; 2 usage or input error; 3 unavailable; 4 needs the owner's approval (nothing was run).
@@ -340,21 +417,22 @@ Detect a project and create its contract.
 - `setup write [<DIR>]` - create contract and default folder for a fresh project [t]. Options: `--answers FILE` (JSON
   answers file; required)
 - `setup schedule-template` - print a schedule template; installs nothing. Options: `--runner actions|desktop`
-  (required)
+  (required), `--kind daily|weekly` (default: daily, the one job that runs whatever is due)
 
 Exit: 0 ok; 1 writing refused (a file would be overwritten); 2 unusable answers or no contract can be formed.
 
 ## site
 
 Read the site: robots, sitemaps, pages, deploy check.
-- `site robots` - robots.txt by user-agent group. Options: `--url URL` (robots.txt or site address (default: site.url)),
-  `--agent NAME`
+- `site robots` - robots.txt by user-agent group [t]. Options: `--url URL` (robots.txt or site address (default:
+  site.url)), `--agent NAME`, `--save` (store checks/site-<command>.json in the run folder)
 - `site sitemaps` - read the sitemap index and its children [t]. Options: `--url URL` (sitemap or site address (default:
-  from robots.txt)), `--max-urls MAX_URLS`
+  from robots.txt)), `--max-urls MAX_URLS`, `--save` (store checks/site-<command>.json in the run folder)
 - `site page <URL>...` - facts and indexability of single pages. Options: `--as AGENT`, `--base URL` (fetch contract
   hosts from here)
 - `site verify` - deploy check: robots, sitemaps, sample pages [t]. Options: `--base URL` (for example
-  repo.commands.local_url), `--sample SAMPLE` (URLs per family (default 3)), `--max-urls MAX_URLS`
+  repo.commands.local_url), `--sample SAMPLE` (URLs per family (default 3)), `--max-urls MAX_URLS`, `--save` (store
+  checks/site-<command>.json in the run folder)
 - `site crawl` - bounded same-site crawl [t]. Options: `--base URL`, `--max-pages MAX_PAGES`, `--max-depth MAX_DEPTH`,
   `--no-sitemaps` (do not seed from sitemaps), `--ignore-robots` (only against repo.commands.local_url), `--save` (store
   checks/crawl.json in the run folder)
@@ -389,10 +467,10 @@ The script side of the weekly run.
 - `weekly adapters` - store the live_check and family_counts readings [t]
 - `weekly alarms` - evaluate the alarms from the stored readings [t]
 - `weekly gate` - may the change phase run? [t]. Options: `--family FAMILY` (the family the change would touch),
-  `--addresses ALARM` (the open alarm the change addresses), `--metric COLUMN` (refuse when this baseline was not read),
-  `--previous-request-open` (the previous run's pull or landing request is still unreviewed), `--updates-file FILE`
-  (output of data updates --json, for the recovery stop), `--reset` (forget the inputs an earlier gate call of this run
-  recorded)
+  `--class experiment|fix` (default: experiment), `--addresses ALARM` (the open alarm the change addresses), `--metric
+  COLUMN` (refuse when this baseline was not read), `--previous-request-open` (the previous run's pull or landing
+  request is still unreviewed), `--updates-file FILE` (output of data updates --json, for the recovery stop), `--reset`
+  (forget the inputs an earlier gate call of this run recorded)
 - `weekly record` - build, check and append this run's row [t]. Options: `--set column=value[:state[:reason]]`, `--state
   full|measure_only|paused` (run_state of the row), `--dry-run` (print the row, write nothing)
 - `weekly finish` - check that the run is complete [t]

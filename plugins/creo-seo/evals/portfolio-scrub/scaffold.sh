@@ -28,6 +28,7 @@ local_url = "http://localhost:4000"
 [paths]
 upstream_outbox = "docs/seo/upstream"
 plan = "docs/seo/PLAN.md"
+action_plan = "docs/seo/ACTION-PLAN.md"
 history = "docs/seo/HISTORY.md"
 as_built = "docs/seo/README.md"
 run_record = "docs/seo/runs/weekly.csv"
@@ -93,6 +94,20 @@ steps = [
 [policy]
 changes_per_run = 2
 paid_api = "never"
+CREO_EOF
+cat > docs/seo/ACTION-PLAN.md <<'CREO_EOF'
+# SEO action plan: wayfinder-sample
+
+The one-time plan that follows the first full audit: its items are worked through in batches.
+The engine writes only between the two markers below; change items with `actionplan`.
+
+<!-- creo:action-plan:start -->
+
+No items yet.
+
+<!-- creo:action-plan:end -->
+
+## Owner notes
 CREO_EOF
 cat > docs/seo/HISTORY.md <<'CREO_EOF'
 # SEO history: wayfinder-sample

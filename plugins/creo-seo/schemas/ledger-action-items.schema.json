@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One line of action-items.jsonl (the action plan; latest line per id wins)",
+  "type": "object",
+  "x-unknown": "warn",
+  "required": [
+    "id",
+    "at",
+    "kind",
+    "title",
+    "state",
+    "owner_action"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^AP-[0-9]+$",
+      "x-pattern-hint": "an id such as AP-12"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "code",
+        "edge",
+        "console",
+        "schedule",
+        "content",
+        "offsite",
+        "tracking",
+        "harness",
+        "decision"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "family": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "catalog_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "key": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "effect": {
+      "type": "string"
+    },
+    "verify": {
+      "type": "string"
+    },
+    "order": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "batch": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "accepted",
+        "in_progress",
+        "shipped",
+        "verified",
+        "failed",
+        "dropped"
+      ]
+    },
+    "owner_action": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    },
+    "source_run": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "change_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

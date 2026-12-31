@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "baseline.json: the state of one baseline run",
+  "type": "object",
+  "x-unknown": "warn",
+  "required": [
+    "run_date",
+    "engine_version",
+    "unattended",
+    "previous_baseline",
+    "steps"
+  ],
+  "properties": {
+    "run_date": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unattended": {
+      "type": "boolean"
+    },
+    "previous_baseline": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "doctor": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "steps": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "needs",
+          "declared",
+          "reason"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "pending",
+              "done",
+              "not_read",
+              "skipped"
+            ]
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "declared": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "auto": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

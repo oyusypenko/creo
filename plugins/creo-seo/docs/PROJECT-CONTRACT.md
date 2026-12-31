@@ -1,8 +1,10 @@
 # Creo SEO project contract
 
-Status: schema 1, implemented in `plugins/creo-seo` (see the status section of
-the implementation plan (`docs/seo-geo/IMPLEMENTATION-PLAN.md` in the Creo repository)). Part of the
-SEO + GEO plan (`docs/SEO-GEO-PLAN.md` in the Creo repository).
+Status: schema 1, implemented in `plugins/creo-seo`, engine 2.1.0 (see the status
+section of the implementation plan, `docs/seo-geo/IMPLEMENTATION-PLAN.md` in the
+Creo repository). Part of the SEO + GEO plan (`docs/SEO-GEO-PLAN.md` in the Creo
+repository). Everything added in 2.1.0 is optional: a 2.0 contract stays valid and
+nothing has to be migrated.
 
 The contract is the only thing the Creo SEO engine knows about a product. It
 is one file in the product's application repository, plus the files and
@@ -36,7 +38,7 @@ shared tooling can call any of them the same way.
 
 ```toml
 schema = 1
-engine = ">=2.0, <3.0"             # engine versions this contract was written for
+engine = ">=2.1, <3.0"             # this example uses keys added in 2.1
 
 [site]
 name = "example"
@@ -67,7 +69,8 @@ verify = "npm run verify"
 # land = "bin/land {branch}"       # only with integrate = "command"
 
 [paths]
-plan = "docs/seo/PLAN.md"
+plan = "docs/seo/PLAN.md"            # the operating plan (recurring)
+action_plan = "docs/seo/ACTION-PLAN.md"  # the one-time action plan
 history = "docs/seo/HISTORY.md"
 as_built = "docs/seo/README.md"
 run_record = "docs/seo/runs/weekly.csv"
@@ -159,6 +162,10 @@ access = "browser"                 # browser | provider | none; "provider" also 
 access = "api"
 key_env = "CRUX_API_KEY"
 
+[sources.edge_config]              # what the CDN or edge is set to do; read, never changed
+access = "export"                  # mcp | export | browser | none
+provider = "example CDN"           # free text, never interpreted
+
 [adapters]
 family_counts = "node scripts/seo/family-counts.mjs"
 index_policy = "node scripts/seo/index-policy.mjs"
@@ -196,6 +203,15 @@ paid_api = "ask"                   # ask | never | capped
 domain_review = ["agents/domain-expert"]   # who must agree before a family rule changes
 no_fetch_file = "config/no-fetch.txt"      # domains the engine must never request
 verdict_min_effect = 0.10          # smallest move a verdict counts when no weekly swing is known
+fixes_per_batch = 10               # may only be lower than the default
+fix_scope = "family"               # family | site
+fix_settle_days = 14               # may only be higher than the default
+
+[cadence]
+daily = true
+weekly_day = "mon"                 # mon .. sun
+panel_days = 28
+baseline_days = 90
 
 [policy.ai_crawlers]                # the owner's choice; there is no default
 training = "block"                 # allow | block
@@ -241,6 +257,7 @@ paused = false                     # true stops every run; then paused_reason an
 | `[policy]` | No | Limits that tighten engine defaults, and the project's no-fetch list |
 | `[[checks.disabled]]` | No | Catalog checks switched off for this site, each with a reason and a date. A project can switch a check off; it cannot replace a workflow step |
 | `[alarms]` | No | Threshold overrides for alarms and for the weekly lists |
+| `[cadence]` | No | How often each routine is due (section 16) |
 | `[schedule]` | No | The recurring run, and the `paused` flag that stops it without deleting the schedule |
 
 Every key the schema knows. A key outside this list is a warning, not an
@@ -252,7 +269,7 @@ error. `*` marks a key required when its table is present.
 | `[site]` | `name`*, `url`*, `hosts`*, `stage`*, `locales`, `default_locale`, `modules` |
 | `[repo]` | `base_branch`*, `integrate`, `pr_target`, `release_branch`, `branch_pattern`, `pr_title`, `commit_attribution`, `doc_commit` |
 | `[repo.commands]` | `worktree_new`, `worktree_reuse`, `local_up`, `local_url` (a loopback URL), `local_down`, `verify`, `land` (required with `integrate = "command"`) |
-| `[paths]` | `plan`, `history`, `as_built`, `run_record`, `runs_dir`, `facts`, `local_rules`, `approvals`, `ledgers_dir`, `prompt_panel`, `drafts_dir`, `upstream_outbox`, `product_context` (one path or a list) |
+| `[paths]` | `plan`, `action_plan`, `history`, `as_built`, `run_record`, `runs_dir`, `facts`, `local_rules`, `approvals`, `ledgers_dir`, `prompt_panel`, `drafts_dir`, `upstream_outbox`, `product_context` (one path or a list) |
 | `[[families]]` | `id`*, `kind`*, `pattern`, `sitemap`, `locales`, `conversion_page`, `min_listed`, `hold_weeks` |
 | `[sources.<capability>]` | `access`*, `provider`, `property`, `site`, `credentials_env`, `sample_per_family`, `brand_terms`; `ai_panel` also `command` |
 | `[sources.indexnow]` | `access`*, `key_env`, `key_location` |
@@ -260,17 +277,34 @@ error. `*` marks a key required when its table is present.
 | `[adapters]` | `family_counts`, `index_policy`, `live_check`, `outcomes`, `crawler_summary`, `assistant_usage`, `changed_urls`, `analytics` |
 | `[stats]` | `spec`*, `endpoint`*, `token_env`* |
 | `[funnel]` | `primary`* (the id of one step), `steps`*, each with `id`*, `event`, `source`, `window_days` |
-| `[policy]` | `changes_per_run`, `hold_weeks`, `template_batch_first`, `template_batch_next`, `template_stop_below_indexed`, `noindex_lookback_days`, `request_indexing_per_run`, `paid_api`, `domain_review`, `no_fetch_file`, `verdict_min_effect` |
+| `[policy]` | `changes_per_run`, `hold_weeks`, `template_batch_first`, `template_batch_next`, `template_stop_below_indexed`, `noindex_lookback_days`, `request_indexing_per_run`, `paid_api`, `domain_review`, `no_fetch_file`, `verdict_min_effect`, `fixes_per_batch`, `fix_scope`, `fix_settle_days` |
 | `[policy.ai_crawlers]` | `training`, `search`, `user_triggered`, each `allow` or `block` |
 | `[[checks.disabled]]` | `id`*, `reason`*, `date`* |
 | `[alarms]` | `indexed_drop_week`, `sitemap_move`, `ai_sessions_drop`, `ai_zero_click_min_impressions`, `crawler_5xx_share`, `conversions_drop` |
+| `[cadence]` | `daily`, `weekly_day` (`mon` to `sun`), `panel_days`, `baseline_days` |
 | `[schedule]` | `runner`, `cron`, `task`, `paused`, `paused_reason`, `paused_date` |
 
+The role `plan` is the **operating plan** (recurring: goal, strategy, routine,
+experiment queue, what is needed from the owner). The role `action_plan` is the
+one-time **action plan**. Section 12 explains both.
+
 A `[policy]` value can only make the engine stricter where the direction
-matters: `hold_weeks` and `noindex_lookback_days` may only be larger than the
-default, `request_indexing_per_run` and the two batch sizes only smaller, and
-`changes_per_run` above 1 is honoured only in stage `growth`. A value outside
-its direction is replaced by the default and reported.
+matters. A value outside its direction is replaced by the default and reported.
+The defaults and directions are in `reference/defaults.toml`; `resolve` prints
+the effective `policy`, `alarms` and `cadence`.
+
+| Key | Default | A contract may |
+|---|---|---|
+| `hold_weeks` | 4 | only raise it |
+| `noindex_lookback_days` | 90 | only raise it |
+| `fix_settle_days` | 14 | only raise it |
+| `request_indexing_per_run` | 5 | only lower it |
+| `template_batch_first`, `template_batch_next` | 100 | only lower them |
+| `fixes_per_batch` | 10 | only lower it |
+| `changes_per_run` | 1 | go above 1 only in stage `growth` |
+| `fix_scope` | `family` | set `family` or `site` |
+| `template_stop_below_indexed`, `paid_api`, `verdict_min_effect` | 0.5, `ask`, 0.10 | set any valid value |
+| `[cadence]` `daily`, `weekly_day`, `panel_days`, `baseline_days` | true, `mon`, 28, 90 | set any valid value |
 
 While `[policy.ai_crawlers]` is absent, checks report that the owner has not
 chosen, and `geo robots` exits 4 unless `--training` is given.
@@ -302,8 +336,18 @@ reported as unavailable with the reason.
 | `assistant_usage` | Calls, errors and accounts on the product's assistant surface | stats, command |
 | `ai_panel` | Sampled answers for the prompt panel | browser, provider |
 | `algorithm_updates` | Search status feed | built in |
+| `edge_config` | What the CDN or edge in front of the site is set to do: bot rules, AI crawler setting, managed robots.txt, cache, redirects, challenges, HTML rewriting | mcp, export, browser |
 | `indexnow` | Changed-URL pings (a write, under approval) | api |
 | `web_vitals` | Core Web Vitals field data | api |
+
+The engine has no client for any edge provider. For `edge_config` the workflow
+writes a record (schema `schemas/readings/edge_config.schema.json`, recipe
+`reference/console-recipes/edge-config.md`) and stores it with
+`data ingest edge_config --file RECORD.json`; `data pull edge_config` exits 3 and
+points to the recipe. `audit run` then runs the edge check (also alone:
+`--checks edge`) when the capability is declared or the module `edge` is on; the
+catalog ids `EDG-01` to `EDG-03` are attached only with the module `edge`. A part
+missing from the record is `not_read`, never a pass.
 
 `access = "none"` is accepted by every source. `algorithm_updates` needs no
 source and accepts only `none`. `indexnow` and `web_vitals` are settings
@@ -320,6 +364,7 @@ Access modes:
 - `provider`: for `ai_panel` only, a paid provider called through the command the
   source names (`panel run` needs it), under the paid-API rules.
 - `command`: a project adapter that prints the port's JSON.
+- `export`: for `edge_config`, a configuration file or export the owner gives.
 - `stats`: the statistics panel endpoint.
 - `none`: declared absent, so the engine does not probe for it.
 
@@ -417,7 +462,8 @@ figures use the data date, not the run date, because both lag by days. A
 paused run writes a row with `run_state = paused` and the reason in `notes`;
 a run whose change phase was stopped writes `measure_only`. Predictions,
 controls and observed values stay in the changes ledger and are not repeated
-here.
+here. A fix batch adds no column; `weekly record` and `weekly status` report it
+in their output.
 
 ### Alarms
 
@@ -502,15 +548,20 @@ passes the words with `console do|record --owner-said "<words>"` or
 run: `panel plan|run --owner-said "<words>"`). It is refused in an unattended run, it
 never applies to a refusal (code 1: a floor action or a reached cap), and the
 ledger line records `approval: "session"` with the quoted words in `note`.
-An unattended run is marked by `weekly start --unattended` (kept in the run's
-`plan.json`) or by the environment variable `CREO_SEO_UNATTENDED=1`.
+An unattended run is marked by `weekly start --unattended`, `daily start
+--unattended` or `baseline start --unattended` (kept in that run's state file,
+and it withholds `--owner-said` for six hours from that start) or by the
+environment variable `CREO_SEO_UNATTENDED=1`. The same rule covers `actionplan
+accept`.
 
 The engine floor cannot be granted by any approval or permission: merging or
 releasing, pushing a protected branch, migrations and production writes, URL
 removals, property, user or verification changes, lowering a crawl rate,
 entering a credential or signing in, sending or submitting outreach and
-listings, deleting a live sitemap, and Indexing API calls for pages without
-eligible structured data.
+listings, deleting a live sitemap, Indexing API calls for pages without
+eligible structured data, and any change of CDN, DNS or firewall configuration
+(`floor.edge_config_write`: the plan describes the exact setting and the owner
+applies it).
 
 A config file does not enforce anything by itself. Caps and approvals are
 checked by engine scripts before an action and again by the optional guard
@@ -524,8 +575,10 @@ caller: caps and holds cannot be checked against a partly unknown ledger.
 
 | File | One line per | Fields |
 |---|---|---|
+| `action-items.jsonl` | Action-plan item, again on every change | `id` (`AP-n`), `at`, `kind`, `title`, `family`, `findings`, `catalog_ids`, `key`, `evidence`, `effect`, `verify`, `order`, `batch`, `state`, `owner_action`, `note`, `source_run`, `change_id`, `reason` |
+| `daily.jsonl` | Run date of the daily run | `date`, `at`, `state` (ok, attention, paused), `watches`, `attention`, `due`, `unattended`, `note` |
 | `console-actions.jsonl` | External action | `at`, `action`, `target`, `result`, `approval` (a record id or `session`), `run_date`, `note` |
-| `changes.jsonl` | Change, again on every update | `id`, `opened`, `family`, `statement`, `metric`, `baseline`, `predicted` (`direction` up, down or hold; `low` and `high` only when the baseline can carry a range), `grade_on`, `grade_on_chosen`, `control` (URLs, `rest-of-family` or `none`), `control_baseline`, `evidence` (controlled, before-after, check), `pr`, `live`, `hold_until`, `addresses` (the alarm), `note`, `verdict` (worked, no effect, worse, inconclusive), `verdict_date`, `observed`, `control_observed`, `confounders`, `threshold`, `threshold_source` (`swing` or `verdict_min_effect`), `passed`, `owner_decision`, `state`, `withdrawn_reason`, `withdrawn_date` |
+| `changes.jsonl` | Change, again on every update | `id`, `opened`, `family`, `statement`, `metric`, `baseline`, `predicted` (`direction` up, down or hold; `low` and `high` only when the baseline can carry a range), `grade_on`, `grade_on_chosen`, `control` (URLs, `rest-of-family` or `none`), `control_baseline`, `evidence` (controlled, before-after, check), `pr`, `live`, `hold_until`, `addresses` (the alarm), `note`, `verdict` (worked, no effect, worse, inconclusive; verified or failed for a fix), `verdict_date`, `observed`, `control_observed`, `confounders`, `class`, `families`, `items`, `check`, `threshold`, `threshold_source` (`swing` or `verdict_min_effect`), `passed`, `owner_decision`, `state`, `withdrawn_reason`, `withdrawn_date` |
 
 The actions ledger is what prevents a repeat, for example a second indexing
 request for one URL. A refused action may be logged with result `refused`; it
@@ -533,9 +586,12 @@ counts towards no cap. The changes ledger is what the diagnose phase reads to
 judge the last change and to apply the hold period per family.
 
 The files are append-only: an update, a verdict or a withdrawal is a new line
-with the same `id`, and the latest line for an id is the current one.
+with the same `id` (the same `date` in the daily ledger), and the latest line is
+the current one.
 
 ### Change states
+
+The rules below are for experiments, the default class. Fixes are in section 15.
 
 | State | When |
 |---|---|
@@ -563,7 +619,8 @@ swing (without a known swing it is "inconclusive", except for a predicted
 `prelaunch` and for changes with no search number, where the audit item or
 count passes or fails. When no swing is passed, `policy.verdict_min_effect` is
 the smallest move a verdict counts. `doctor` reports how many
-judged changes did what was expected, by evidence level.
+judged changes did what was expected, by evidence level. Fixes are counted
+apart, as verified or failed.
 
 ## 9. Local rules
 
@@ -593,7 +650,9 @@ assumed; `setup` lists what it finds.
 - `schema` changes only when a contract written for the old number would be misread. Within a number, fields are only added, and an unknown field is a warning, not an error.
 - A breaking change ships with a migration: `migrate status` lists what applies and `migrate propose` prints the diff, writing only with `--apply`.
 - Every workflow starts with the engine's resolver script. It finds the contract, validates it, compares `schema` and `engine` with the installed version, and prints the effective values and the list of files it loaded. On a broken contract it prints a diagnosis and the workflow stops; it does not fail in a way that hides the reason.
-- `doctor` checks: the file parses and matches the schema; every mapped path exists; every adapter command resolves and, with `--probe`, returns a valid envelope; the run record's standard columns are present; the approvals file and the ledgers parse; the installed engine supports the contract's schema. It also reports the pause state, changes past their grading date without a verdict, and how many judged changes did what was expected.
+- `doctor` checks: the file parses and matches the schema; every mapped path exists; every adapter command resolves and, with `--probe`, returns a valid envelope; the run record's standard columns are present; the approvals file and the ledgers parse; the installed engine supports the contract's schema. It also reports the pause state, changes past their grading date without a verdict, and how many judged changes did what was expected. With an action plan it also
+checks that the plan file exists, the items ledger validates and the rendered
+block is current (`actionplan render` if not), and reports the phase.
 - The weekly run starts with `doctor` and stops if it fails.
 - The engine's tests run its scripts against fixture projects, one per site type, so a contract field cannot change meaning unnoticed.
 
@@ -612,3 +671,179 @@ assumed; `setup` lists what it finds.
 - Personal data of any kind.
 - Product history and reasoning. They belong in the plan, history and local rules files.
 - Copies of engine recipes. If a recipe breaks, it is fixed in the engine.
+
+## 12. Two plans and two phases
+
+| | Action plan | Operating plan |
+|---|---|---|
+| Role | `action_plan` | `plan` |
+| Built from | A full first audit, the baseline | The strategy workflow and the declared cadence |
+| Holds | Items grouped by kind of work, worked in batches | Goal, strategy, routine, experiment queue, needs from the owner |
+| Ends | Yes, when every accepted item is verified or dropped | No |
+| Engine writes | The block between `<!-- creo:action-plan:start -->` and `<!-- creo:action-plan:end -->` (`actionplan render`) | The block between `<!-- creo:routine:start -->` and `<!-- creo:routine:end -->` (`ops render`) |
+
+Both renders leave the text outside their markers alone, append the block to a
+file that has no markers, exit 3 when the role is not mapped, and give the same
+bytes for the same input. A plan file with the 2.0 headings keeps working.
+
+A project is **preparing** while an accepted item is neither verified nor dropped
+(states `accepted`, `in_progress`, `shipped`, `failed`), and **operating**
+otherwise, also when there is no action plan. `ops due`, `doctor`,
+`actionplan status` and the portfolio board report the phase.
+
+## 13. Baseline and findings register
+
+A baseline is a run of its own in the run folder `<runs_dir>/<date>/` with the
+state file `baseline.json`. Steps, in order: `contract`, `harness`, `codebase`,
+`site`, `families`, `search_google`, `search_bing`, `geo_access`, `geo_panel`,
+`offsite`, `edge`, `tracking`, `analysis`. A step whose source is not declared
+starts as `not_read` with the reason.
+
+- `baseline step STEP --status done|not_read|skipped`: `not_read` and `skipped`
+  need `--reason`; `done` needs one of the step's output files (`contract` and
+  `codebase` excepted), and a failed reading does not count.
+- `baseline add-finding` records what was found by reading. `--evidence` must
+  name where it was seen (file and line, URL, or a reading file).
+- `migrate harness --save` lists the project's own SEO skills, scripts,
+  workflows and scheduled tasks, each with a verdict: `replace`, `adapter`,
+  `keep` or `review`. It deletes and moves nothing, and a file the contract names
+  is never `replace`.
+- `baseline collect` builds `lists/findings.json` (schema
+  `schemas/findings-register.schema.json`): the findings of the check files, the
+  harness review and the added findings, each once. An id is derived from the
+  catalog id or check, the family, the evidence and the message without its
+  changing values, so the same problem keeps its id from one baseline to the
+  next. A finding is `new` or `persisting`. An earlier finding is listed as
+  `resolved` only when what produced it was read again; otherwise it stays in
+  `unverified`. A source that was not read changes the step's status and is never
+  a finding.
+- `baseline finish` exits 1 while a step is `pending`; it collects once more and
+  stamps `finished_at`. Only a finished baseline counts as done.
+
+The kind of work of a finding comes from `reference/fix-kinds.toml`: by catalog
+id, then catalog family prefix, then check name, then step. `--kind` of an added
+finding wins. The kinds are `code`, `edge`, `console`, `schedule`, `content`,
+`offsite`, `tracking`, `harness` and `decision`.
+
+## 14. Action items
+
+`actionplan propose` reads the register of the latest run that has one (or
+`--from-run`) and adds `proposed` items: one per catalog id or check, family and
+kind. A finding already covered by an item that is not dropped creates nothing;
+the item gains the finding id. Info findings create no item. A verified item
+whose problem is reported again is listed in the output as `verified_again` and
+is not reopened. `actionplan add` writes one by hand; `set` changes its text,
+order, batch and state.
+
+`owner_action` marks what only the owner can do: every `edge` and `decision`
+item, console work on the never list, and anything added with `--owner-action`.
+The engine never starts such an item.
+
+| State | May move to |
+|---|---|
+| `proposed` | `accepted`, `dropped` |
+| `accepted` | `in_progress`, `dropped`, `verified` (owner items only) |
+| `in_progress` | `shipped`, `accepted` (a withdrawn fix), `failed` |
+| `shipped` | `verified`, `failed` |
+| `failed` | `accepted`, `dropped` |
+| `verified`, `dropped` | final |
+
+`dropped` and `failed` need a reason. Acceptance needs the owner's words:
+`actionplan accept (--all | ID...) --owner-said "<words>"`, refused in an
+unattended run; `actionplan set ID --state accepted` on a proposed or failed
+item exits 4. Marking an owner item `verified` needs `--note` saying what was checked and
+is also refused unattended.
+
+`actionplan next` gives the next fix batch: the accepted, non-owner items with
+the lowest `batch` number (items without one come last, by `order`), only those
+of the first item's family when `policy.fix_scope` is `family`, cut to
+`policy.fixes_per_batch`. Owner items are listed apart as waiting for the owner.
+
+## 15. Two classes of change
+
+An **experiment** (the default, what 2.0 called a change) has a metric, a
+predicted direction, a hold period and a verdict (section 8). A **fix** corrects
+something plainly broken and is verified by a check that passes or fails:
+
+```
+changes open --class fix --item AP-1 [--item AP-2 ...] --family F --statement S --check TEXT [--pr REF] [--live DATE]
+```
+
+A fix takes no metric, direction, baseline, control or evidence level. Every item
+must be `accepted` and not an owner item (a failed one is accepted again first);
+with `fix_scope = "family"` an item of another family is refused. Like an
+experiment it needs this run's `weekly gate` (`--class fix`).
+
+A fix is stopped by:
+
+- a paused schedule;
+- an open pull or landing request of the previous run;
+- any change, fix or experiment, past its grading date without a verdict;
+- an open alarm, unless `--addresses` names it;
+- an experiment that is not judged on a family the batch touches;
+- a second fix batch in the same run;
+- more items than `policy.fixes_per_batch`.
+
+A fix is not stopped by `changes_per_run`, the experiment holds, the recovery
+stop after ranking updates, an unread baseline, or "the same fix failed twice"
+(a failed item waits for the owner to accept it again).
+
+An experiment is stopped by:
+
+- a paused schedule;
+- an open pull or landing request of the previous run;
+- any change past its grading date;
+- the family's hold, or a change of the family that is not live yet;
+- a fix live on the family less than `policy.fix_settle_days` ago;
+- action items of the family `in_progress` or `shipped`;
+- the limit `changes_per_run` (experiments only), or a change of the family already today;
+- an open alarm, unless `--addresses` names it;
+- the same fix failed twice (owner decision needed);
+- in stage `recovery`, two ranking updates ended without a `worked` verdict;
+- an unread baseline value for its metric.
+
+One run may open one fix batch and one experiment, on different families.
+`analyze queue` holds a candidate whose family has open fix items or is inside
+the settle window.
+
+The items follow the change: open makes them `in_progress`; a live date
+(`changes update --live`) makes them `shipped`; `changes grade --passed --note
+"<what was checked>"` makes them `verified`; `--failed` makes them `failed`;
+`changes withdraw` returns them to `accepted`. A fix has no hold period and may
+be graded from the day it is live; its grading date is seven days after that. A
+fix with a live date cannot be withdrawn.
+
+## 16. Routines
+
+The routines are `daily`, `weekly`, `panel` (the AI prompt panel) and
+`baseline`. One scheduled job, the daily one, runs `ops due` and then whatever is
+due. A paused contract has nothing due.
+
+| Routine | Due when |
+|---|---|
+| `daily` | `cadence.daily` is true and the daily ledger has no line for today |
+| `weekly` | today is `cadence.weekly_day` and the run record has no row for today, or the newest row is 8 or more days old (late) |
+| `panel` | a panel is configured (`sources.ai_panel`, or the `prompt_panel` role) and the last report with answers is `cadence.panel_days` or more old, or there is none |
+| `baseline` | no finished baseline exists, or the last one is `cadence.baseline_days` or more old |
+
+The daily run watches and reports. It never opens a change, edits site code or
+performs a console action; pinging changed URLs is done by the workflow with
+`indexnow ping` under a standing approval.
+
+```
+daily start [--unattended]  ->  daily check  ->  daily record
+```
+
+`daily check` watches conversions (`stats watch`), the deploy check of `site
+verify`, ranking updates, experiments past their grading date and live fixes not
+yet verified. Each watch is `ok`, `attention`, `not_read` or `unavailable`; one
+that cannot run is never `ok`. The command exits 1 when something needs
+attention. `daily record` adds one line per date to `daily.jsonl` (`--replace`
+records a date again); `daily status` shows the last lines. A paused project is
+not requested at all and gets a `paused` line.
+
+`ops due` also gives the phase and the size of the next fix batch. `ops render`
+writes the routine table (routine, when, what it does, what it may do without the
+owner) from the declared capabilities, valid approvals and cadence. `ops status`
+shows the last date of each routine, the phase, action-plan progress and open
+alarms.

@@ -1,8 +1,10 @@
 # Report format
 
-One screen. The weekly, audit and geo workflows fill this skeleton. Keep the
+One screen. The weekly, audit, geo and baseline workflows fill this skeleton. Keep the
 order and the headings; write "nothing" or "not read: <reason>" rather than
-dropping a heading. The weekly run saves it as `<runs_dir>/<run date>/report.md`.
+dropping a heading. The weekly run saves it as `<runs_dir>/<run date>/report.md`; the baseline as
+`baseline-report.md` in its run folder; the daily run uses its own shape
+(below).
 
 ```
 # SEO report: <site name>, <run date> (<run state: full | measure only | paused>)
@@ -19,8 +21,14 @@ Engine <version>, stage <stage>. Data dates: Google <date>, Bing <date>.
   evidence <controlled | before-after | check>; observed <value> vs baseline
   <value> | no change due
 
+## Action plan
+- <phase>: <verified> of <accepted> accepted items verified; <n> waiting for the
+  owner | no action plan
+
 ## This run's change
-- <one-sentence statement>. Number: <metric>, direction <up|down|hold>.
+- Fix batch: <change id>, items <ids>, family <id>, pull request <link> | none,
+  because <reason>. Verified this run: <id> passed | failed: <what>
+- Experiment: <one-sentence statement>. Number: <metric>, direction <up|down|hold>.
   Graded on <date>. Family <id>. Controls: <URLs | rest of family | none>.
   Pull request: <link> | none, because <reason>
 - Earlier changes: <id>: <in review | went live <date> | withdrawn: <reason>>
@@ -36,6 +44,26 @@ Engine <version>, stage <stage>. Data dates: Google <date>, Bing <date>.
 
 ## Lessons proposed
 - <draft file in the upstream outbox> | none
+```
+
+## The daily shape
+
+Saved as `<run folder>/daily-report.md`. Short; only what has something to say
+under each heading, and "nothing" otherwise.
+
+```
+# SEO daily: <site name>, <date> (<ok | attention | paused>)
+
+## Needs attention
+- <finding id or catalog id>: <what> | nothing
+## Watches
+- conversions, deploy, search updates, changes due, fixes unverified: <state each, with reason when not read>
+## Due
+- <routine>: <reason> (ran | not run: <why>) | nothing
+## Phase
+- <phase>; next fix batch <n> items
+## Needs the owner
+- <action and exact step> | nothing
 ```
 
 ## Rules for filling it

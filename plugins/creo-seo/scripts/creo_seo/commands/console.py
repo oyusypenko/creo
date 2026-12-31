@@ -20,7 +20,7 @@ from ..resolver import resolve
 
 OWNER_SAID_HELP = ("the owner's own words saying yes to this one action, in an interactive "
                    "session; only when there is no standing approval. Never in an unattended "
-                   "run: refused after weekly start --unattended or when CREO_SEO_UNATTENDED=1")
+                   "run (a run started with --unattended, or CREO_SEO_UNATTENDED=1)")
 
 
 def register(subparsers) -> None:

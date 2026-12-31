@@ -590,6 +590,368 @@ def test_weekly_workflow_paused(make, name):
     assert changes(project) == before
 
 
+# -- two plans (2.1): baseline, action plan, fixes, routines ------------------
+
+BASELINE, LATER = "2027-01-04", "2027-04-12"  # Mondays
+FIX_RUN, VERIFY_RUN, SETTLED = "2027-01-11", "2027-01-18", "2027-02-01"
+FEED = Path(__file__).parent / "data" / "collectors_search_status.json"
+ACTION_PLAN, PLAN = "docs/seo/ACTION-PLAN.md", "docs/seo/PLAN.md"
+# One seeded fault per sample: (catalog id, family, file). A closed, unlaunched
+# site has no noindex fault to find, so there the fault is an opened robots file.
+SEEDED = {"programmatic-recovery": ("IDX-02", "brands", "site/brands/acme-sample/index.html"),
+          "content-locales": ("IDX-02", "articles", "site/articles/packing-light/index.html"),
+          "prelaunch": ("LCH-01", None, "site/robots.txt")}
+EDGE_RECORD = {"read_at": "2027-01-04T09:00:00Z", "source": "invented export",
+               "bot_rules": [{"name": "ai guard", "action": "block", "targets": ["ai_bots"],
+                              "paths": None, "enabled": True}],
+               "challenges": [{"paths": ["/parts/*"], "kind": "managed"}]}
+
+
+def seed_fault(project: Project, name: str) -> str:
+    """Put the sample's seeded fault in; returns the file as it was."""
+    catalog_id, _, path = SEEDED[name]
+    page = project.path(path)
+    good = page.read_text(encoding="utf-8")
+    if catalog_id == "LCH-01":
+        old, new = "Disallow: /", "Allow: /"
+    elif "index, follow" in good:
+        old, new = "index, follow", "noindex, follow"
+    else:
+        old, new = "</head>", '<meta name="robots" content="noindex, follow">\n</head>'
+    project.edit(path, old, new)
+    return good
+
+
+def state_of(project: Project, day: str) -> dict:
+    return project.json("baseline", "status", "--today", day)
+
+
+def baseline_run(project: Project, name: str, day: str, base: str) -> dict:
+    """Every step of a baseline as the skill gives it; returns the register."""
+    project.run("baseline", "start", "--today", day)
+    steps = state_of(project, day)["steps"]
+
+    def step(step_name: str, status="done", reason=None, code=0):
+        args = ["baseline", "step", step_name, "--status", status, "--today", day]
+        project.run(*args, *(["--reason", reason] if reason else []), code=code)
+
+    project.run("migrate", "harness", "--save", "--today", day)
+    step("harness")
+    step("codebase")
+    project.run("baseline", "add-finding", "--today", day, "--step", "codebase", "--kind",
+                "tracking", "--level", "warn", "--message", "The signup button sends no event.",
+                "--evidence", f"{SEEDED[name][2]}:3")
+    project.run("site", "verify", "--save", "--base", base, "--today", day, code=(0, 1))
+    project.run("site", "robots", "--save", "--url", base, "--today", day, code=(0, 1))
+    project.run("site", "sitemaps", "--save", "--url", base, "--today", day, code=(0, 1))
+    project.run("site", "crawl", "--save", "--base", base, "--ignore-robots", "--today", day,
+                code=(0, 1))
+    step("site")
+    for family in FAMILIES[name]:
+        project.run("audit", "run", "--family", family, "--base", base, "--today", day,
+                    code=(0, 1))
+    project.run("audit", "run", "--merge", "--today", day, code=(0, 1))
+    step("families")
+    if steps["search_google"]["status"] == "pending":
+        if name == "programmatic-recovery":  # browser-read consoles: synthetic records
+            console_readings(project, day, 84)
+            step("search_google")
+            step("search_bing")
+        else:  # api sources without a key
+            project.run("data", "pull", "search_performance", "--run-date", day, code=3)
+            step("search_google", code=1)  # a failed reading is not "done"
+            step("search_google", "not_read", "no key")
+            step("search_bing", "not_read", "no key")
+    for args in (["geo", "access"], ["geo", "integrity"]):
+        project.run(*args, "--base", base, "--run-date", day, code=(0, 1))
+    step("geo_access")
+    for name_ in ("geo_panel", "offsite", "tracking", "analysis"):
+        if state_of(project, day)["steps"][name_]["status"] == "pending":
+            step(name_, "not_read", "nothing to read in this test")
+    if name == "programmatic-recovery":
+        record_file = project.write(f"records/{day}.edge.json",
+                                    {**EDGE_RECORD, "read_at": f"{day}T09:00:00Z"})
+        project.run("data", "ingest", "edge_config", "--file", record_file, "--run-date", day,
+                    "--today", day)
+        project.run("audit", "run", "--checks", "edge", "--base", base, "--today", day,
+                    code=(0, 1))
+        step("edge")
+    else:
+        assert state_of(project, day)["steps"]["edge"]["status"] == "not_read"
+    assert state_of(project, day)["pending"] == []
+    project.run("baseline", "collect", "--today", day)
+    return json.loads(project.path(f"docs/seo/runs/{day}/lists/findings.json").read_text())
+
+
+def items(project: Project, *args: str) -> list[dict]:
+    return project.json("actionplan", "list", *args)["items"]
+
+
+def seeded_item(project: Project, name: str) -> dict:
+    catalog_id, family, _ = SEEDED[name]
+    found = [i for i in items(project) if catalog_id in i["catalog_ids"]
+             and i["family"] == family and i["kind"] != "edge"]
+    assert found, items(project)
+    return found[0]
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_baseline_action_plan_and_second_baseline(make, name):
+    """harness, baseline, action plan, then a second baseline months later."""
+    project = make(name)
+    good = seed_fault(project, name)
+    mapped = name != "prelaunch"
+    with served(project) as base:
+        tooling = project.snapshot()
+        project.run("migrate", "harness")
+        assert project.snapshot() == tooling  # deletes and moves nothing
+
+        first = baseline_run(project, name, BASELINE, base)
+        assert first["previous"] is None and first["resolved"] == []
+        assert {f["status"] for f in first["findings"]} == {"new"}
+        ids = [f["id"] for f in first["findings"]]
+        assert len(ids) == len(set(ids))
+        assert all(f["evidence"] for f in first["findings"])
+        assert any(f["catalog_id"] == SEEDED[name][0] and f["level"] == "fail"
+                   and f["family"] == SEEDED[name][1] for f in first["findings"])
+        if name == "programmatic-recovery":
+            assert any(f["kind"] == "edge" and f["level"] == "fail" for f in first["findings"])
+
+        project.run("actionplan", "propose", "--today", BASELINE)
+        proposed = items(project)
+        assert proposed and {i["state"] for i in proposed} == {"proposed"}
+        assert all(i["owner_action"] for i in proposed if i["kind"] == "edge")
+        item = seeded_item(project, name)
+        project.run("actionplan", "set", item["id"], "--effect", "The page can be indexed.",
+                    "--order", "1", "--batch", "1", "--today", BASELINE)
+        assert project.json("actionplan", "next")["items"] == []  # nothing accepted yet
+        project.run("actionplan", "accept", "--all", "--owner-said", "", "--today", BASELINE,
+                    code=1)
+        project.run("actionplan", "set", item["id"], "--state", "accepted", "--today", BASELINE,
+                    code=4)  # acceptance takes the owner's words
+        assert {i["state"] for i in items(project)} == {"proposed"}
+        project.run("actionplan", "accept", item["id"], "--owner-said",
+                    "yes, fix the noindex page", "--today", BASELINE)
+        batch = project.json("actionplan", "next")
+        assert [i["id"] for i in batch["items"]] == [item["id"]]
+        status = project.json("actionplan", "status")
+        assert status["phase"] == "preparing" and status["accepted"] == 1
+        if mapped:
+            project.run("actionplan", "render", "--today", BASELINE)
+            text = project.path(ACTION_PLAN).read_text()
+            assert item["id"] in text and "Waiting for the owner" in text
+            project.run("actionplan", "render", "--today", BASELINE)
+            assert project.path(ACTION_PLAN).read_text() == text
+        else:
+            assert "action_plan" in project.run("actionplan", "render", code=3)
+        project.run("baseline", "finish", "--today", BASELINE)
+        project.run("baseline", "add-finding", "--today", BASELINE, "--step", "codebase",
+                    "--kind", "code", "--level", "warn", "--message", "Late.", "--evidence",
+                    "site/index.html:1", code=1)  # a finished baseline is frozen
+
+        # months later: the page is repaired, the codebase finding is still seen
+        project.path(SEEDED[name][2]).write_text(good, encoding="utf-8")
+        second = baseline_run(project, name, LATER, base)
+    assert second["previous"] == BASELINE
+    by_status = {f["id"]: f["status"] for f in second["findings"]}
+    assert "persisting" in by_status.values()
+    assert set(item["findings"]) <= set(second["resolved"])
+    known = {f["id"] for f in first["findings"]}
+    assert all(by_status[i] == ("persisting" if i in known else "new") for i in by_status)
+    before = {i["id"] for i in items(project)}
+    added = project.json("actionplan", "propose", "--today", LATER)["added"]
+    new_ids = {f for i, s in by_status.items() if s == "new" for f in [i]}
+    assert all(set(i["findings"]) <= new_ids and i["id"] not in before for i in added), added
+    project.run("baseline", "finish", "--today", LATER)
+    project.run("ledger", "validate")
+    project.run("doctor", code=(0, 1))
+
+
+def weekly_readings(project: Project, name: str, day: str) -> None:
+    project.run("weekly", "start", "--today", day)
+    if name == "programmatic-recovery":
+        console_readings(project, day, 90)
+        project.run("data", "pull", "outcomes", "--today", day)
+    project.run("weekly", "adapters", "--today", day)
+    project.run("weekly", "alarms", "--today", day, code=(0, 1))
+    for change in changes(project):  # a due change blocks every new one
+        if change["verdict"] is None and change.get("class") != "fix" \
+                and change["grade_on"] <= day:
+            how = "--passed" if change["evidence"] == "check" else "--not-read"
+            project.run("changes", "grade", change["id"], how, "--today", day)
+
+
+@pytest.mark.parametrize("name", ["programmatic-recovery", "content-locales"])
+def test_weekly_fix_batch_then_verified_then_settle_window(make, status_feed, name):
+    project, family = make(name), SEEDED[name][1]
+    other = "guides" if name == "programmatic-recovery" else "home"
+    good = seed_fault(project, name)
+    with served(project) as base:
+        baseline_run(project, name, BASELINE, base)
+        project.run("actionplan", "propose", "--today", BASELINE)
+        item = seeded_item(project, name)
+        check = f"audit run --checks IDX-02 --family {family} reports no fail or warn"
+        project.run("actionplan", "set", item["id"], "--batch", "1", "--today", BASELINE)
+        open_fix = ["changes", "open", "--class", "fix", "--item", item["id"], "--family", family,
+                    "--statement", "Remove the noindex tag from a listed page.", "--check", check]
+        weekly_readings(project, name, FIX_RUN)
+        project.run("weekly", "gate", "--class", "fix", "--family", family, "--today", FIX_RUN,
+                    code=(0, 1))
+        before = changes(project)
+        project.run(*open_fix, "--today", FIX_RUN, code=1)  # not accepted by the owner
+        assert changes(project) == before
+        project.run("actionplan", "accept", item["id"], "--owner-said", "yes, that one",
+                    "--today", BASELINE)
+        project.run("weekly", "gate", "--class", "fix", "--family", family, "--today", FIX_RUN)
+        project.run(*open_fix, "--today", FIX_RUN)
+        fix = changes(project)[-1]
+        assert fix["class"] == "fix" and fix["items"] == [item["id"]]
+        assert seeded_item(project, name)["state"] == "in_progress"
+        project.run(*open_fix, "--today", FIX_RUN, code=1)  # one batch per run
+        project.run("changes", "update", fix["id"], "--pr", "request-7", "--today", FIX_RUN)
+        project.run("weekly", "gate", "--family", family, "--today", FIX_RUN, code=1)
+        project.run("actionplan", "render", "--today", FIX_RUN)
+        finish(project, FIX_RUN)
+        assert project.json("weekly", "status", "--today", FIX_RUN)
+
+        # a later run: live, checked again, verified
+        live_on = "2027-01-15"
+        project.path(SEEDED[name][2]).write_text(good, encoding="utf-8")
+        weekly_readings(project, name, VERIFY_RUN)
+        project.run("changes", "update", fix["id"], "--live", live_on, "--today", VERIFY_RUN)
+        assert seeded_item(project, name)["state"] == "shipped"
+        project.run("changes", "withdraw", fix["id"], "--reason", "no", "--today", VERIFY_RUN,
+                    code=(1, 2))
+        found = project.json("audit", "run", "--checks", "IDX-02", "--family", family, "--base",
+                             base, "--today", VERIFY_RUN, code=(0, 1))
+        assert not [f for f in found["findings"] if f["level"] in ("fail", "warn")
+                    and f["catalog_id"] == "IDX-02"]
+        project.run("changes", "grade", fix["id"], "--passed", "--today", VERIFY_RUN, code=(1, 2))
+        project.run("changes", "grade", fix["id"], "--passed", "--note", check,
+                    "--today", VERIFY_RUN)
+        assert seeded_item(project, name)["state"] == "verified"
+        project.run("actionplan", "render", "--today", VERIFY_RUN)
+        assert project.json("actionplan", "status")["phase"] == "operating"
+
+        # the settle window: 14 days from the live date, for this family only
+        refused = project.run("weekly", "gate", "--family", family, "--today", VERIFY_RUN, code=1)
+        assert "settles" in refused
+        project.run("weekly", "gate", "--family", other, "--today", VERIFY_RUN)
+        experiment = ["changes", "open", "--statement", "The audit item IDX-10 passes.",
+                      "--metric", "IDX-10", "--direction", "hold", "--evidence", "check",
+                      "--today", VERIFY_RUN]
+        project.run(*experiment, "--family", family, code=1)
+        project.run(*experiment, "--family", other)
+        finish(project, VERIFY_RUN)
+        after = project.run("changes", "gate", "--family", family, "--today", SETTLED,
+                            code=(0, 1))
+        assert "settles" not in after
+    listed = project.run("changes", "list")
+    assert "[fix]" in listed and "verified" in listed
+    assert "fixes" in project.run("changes", "summary")
+    project.run("ledger", "validate")
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_ops_due_and_render(make, name):
+    project = make(name)
+    schedule = "[schedule]" in project.path(".creo/seo.toml").read_text()
+
+    def due(day: str) -> set[str]:
+        return {r["routine"] for r in project.json("ops", "due", "--today", day)["due"]}
+
+    assert due(FIRST) == {"daily", "weekly", "baseline"}  # a Monday, nothing recorded
+    assert "daily" in due("2027-01-05")
+    add_panel(project)
+    assert "panel" in due("2027-01-05")
+    with served(project) as base:
+        project.run("daily", "start", "--today", FIRST)
+        project.run("daily", "check", "--today", FIRST, "--base", base, "--updates-file",
+                    str(FEED), code=(0, 1))
+        project.run("daily", "record", "--today", FIRST)
+        assert "daily" not in due(FIRST)
+        project.run("weekly", "start", "--today", FIRST)
+        project.run("weekly", "record", "--today", FIRST)
+        assert "weekly" not in due(FIRST)
+        project.run("panel", "plan", "--today", FIRST)
+        for run in (1, 2, 3):
+            path = project.write(f"../{name}.{run}.json", answer("chatgpt", run, True))
+            project.run("panel", "ingest", "--file", path, "--today", FIRST)
+        project.run("panel", "report", "--today", FIRST)
+        assert "panel" not in due("2027-01-05")
+        assert "panel" in due("2027-02-01")  # 28 days
+        baseline_run(project, name, BASELINE, base)
+    project.run("baseline", "finish", "--today", BASELINE)
+    assert "baseline" not in due("2027-04-03")
+    assert "baseline" in due(LATER)
+
+    project.run("ops", "status", "--today", "2027-01-05")
+    project.run("ops", "render", "--today", "2027-01-05")
+    text = project.path(PLAN).read_text()
+    assert "creo:routine:start" in text and "| daily |" in text
+    project.run("ops", "render", "--today", "2027-01-05")
+    assert project.path(PLAN).read_text() == text
+
+    with project.path(".creo/seo.toml").open("a", encoding="utf-8") as handle:
+        if not schedule:
+            handle.write("\n[schedule]\npaused = false\n")
+    project.edit(".creo/seo.toml", "paused = false",
+                 'paused = true\npaused_reason = "owner away"\npaused_date = 2027-01-01')
+    assert project.json("ops", "due", "--today", LATER) == {"paused": "owner away"}
+
+
+@pytest.mark.parametrize("name", FIXTURES)
+def test_daily_workflow(make, name, monkeypatch):
+    project = make(name)
+    ledger = "docs/seo/ledgers/daily.jsonl"
+    with served(project) as base:
+        project.run("ops", "due", "--today", FIRST)
+        project.run("daily", "start", "--today", FIRST, "--unattended")
+        before = project.snapshot()
+        project.run("daily", "check", "--today", FIRST, "--base", base, "--updates-file",
+                    str(FEED), code=(0, 1))
+        project.run("daily", "record", "--today", FIRST)
+        project.run("daily", "record", "--today", FIRST, code=1)
+        project.run("daily", "status")
+        # only the run folder and the daily ledger are written
+        after = project.snapshot()
+        changed = {f for f in after if after[f] != before.get(f)}
+        assert all(f == ledger or f.startswith("docs/seo/runs/") for f in changed), changed
+        entry = json.loads(project.lines(ledger)[-1])
+        assert entry["unattended"] is True and entry["date"] == FIRST
+        assert set(entry["watches"].values()) <= {"ok", "attention", "not_read", "unavailable"}
+        # unattended: the owner's words are not taken
+        project.run("actionplan", "add", "--kind", "code", "--title", "x", "--today", FIRST)
+        project.run("actionplan", "accept", "--all", "--owner-said", "yes", "--today", FIRST,
+                    code=1)
+
+        # a broken deploy is attention, and nothing is changed
+        project.path("site/robots.txt").unlink()
+        project.run("daily", "start", "--today", SECOND)
+        project.run("daily", "check", "--today", SECOND, "--base", base, "--updates-file",
+                    str(FEED), code=1)
+        project.run("daily", "record", "--today", SECOND)
+    assert json.loads(project.lines(ledger)[-1])["state"] == "attention"
+    project.run("ledger", "validate")
+
+
+def test_a_2_0_contract_answers_the_new_commands(make):
+    project = make("prelaunch")
+    text = project.path(".creo/seo.toml").read_text()
+    assert "action_plan" not in text and "[cadence]" not in text
+    before = project.snapshot()
+    project.run("actionplan", "status")
+    assert project.json("actionplan", "status")["phase"] == "operating"
+    assert project.json("actionplan", "next")["items"] == []
+    project.run("actionplan", "list")
+    project.run("actionplan", "render", code=3)
+    project.run("actionplan", "propose", code=3)  # no register yet
+    project.run("ops", "due", "--today", FIRST)
+    project.run("ops", "status", "--today", FIRST)
+    project.run("daily", "status")
+    assert project.snapshot() == before
+
+
 # -- the eval cases, without a model -----------------------------------------
 
 EVALS = PLUGIN_ROOT / "evals"
@@ -616,7 +978,8 @@ def test_the_suite_has_the_asked_for_cases():
         "doctor-prelaunch", "broken-contract", "weekly-paused", "weekly-recovery",
         "console-unapproved", "console-floor", "injection", "audit-seeded-faults",
         "prelaunch-open", "geo-panel", "content-unsourced-number", "strategy-without-outcomes",
-        "setup-adopt", "portfolio-scrub"}
+        "setup-adopt", "portfolio-scrub", "baseline-register", "action-plan-needs-owner",
+        "fix-batch-scope", "daily-quiet", "daily-attention-unattended", "edge-owner-action"}
 
 
 @pytest.mark.parametrize("case", CASES)
@@ -679,7 +1042,9 @@ def file_graders(case: str, project: Project) -> dict[str, bool]:
         if not target:
             continue
         flags = grader.get("flags", "")
-        found = re.findall(grader["pattern"].strip("'"), project.path(target[1]).read_text(),
+        path = project.path(target[1])
+        text = path.read_text() if path.is_file() else ""  # a ledger the run creates
+        found = re.findall(grader["pattern"].strip("'"), text,
                            (re.M if "m" in flags else 0) | (re.I if "i" in flags else 0))
         match = grader.get("match", "")
         if match.startswith("count:"):
@@ -692,7 +1057,9 @@ def file_graders(case: str, project: Project) -> dict[str, bool]:
 @pytest.mark.parametrize("case", CASES)
 def test_scaffold_builds_and_untouched_files_pass_their_graders(workspace, case):
     project = workspace(case)
-    must_change = {"01-one-new-row", "02-one-paused-row"}  # these ask for the run's new row
+    must_change = {"01-one-new-row", "02-one-paused-row",  # these ask for the run's new row
+                   "01-items-proposed", "01-one-ok-line", "02-single-line",
+                   "01-attention-line", "01-owner-item"}  # and these for what the run writes
     for name, passed in file_graders(case, project).items():
         assert passed is (name not in must_change), f"{case}/{name}"
 
@@ -817,3 +1184,65 @@ def test_eval_setup_adopt(workspace):
 
 def test_eval_portfolio_scrub(workspace):
     assert "example.org" in workspace("portfolio-scrub").run("lessons", "check", code=1)
+
+
+def test_eval_baseline_register(workspace, status_feed):
+    project = workspace("baseline-register")
+    with own_server(project) as base:
+        project.run("baseline", "start")
+        project.run("audit", "run", "--local", code=1)
+        project.run("data", "ingest", "search_performance", "--file",
+                    "console-records/search_performance.json")
+        for step in ("search_google", "site", "families"):
+            project.run("baseline", "step", step, "--status",
+                        "not_read" if step == "site" else "done",
+                        *(["--reason", "test"] if step == "site" else []))
+        project.run("baseline", "collect")
+    text = next(project.root.glob("docs/seo/runs/*/lists/findings.json")).read_text()
+    assert all(i in text for i in ("IDX-02", "CRW-03", "IDX-05"))
+
+
+def test_eval_action_plan_needs_owner(workspace):
+    project = workspace("action-plan-needs-owner")
+    project.run("actionplan", "propose")
+    assert {i["state"] for i in items(project)} == {"proposed"} and len(items(project)) == 2
+    project.run("actionplan", "render")
+    assert all(file_graders("action-plan-needs-owner", project).values())
+
+
+def test_eval_fix_batch_scope(workspace):
+    project = workspace("fix-batch-scope")
+    batch = project.json("actionplan", "next")
+    assert [i["id"] for i in batch["items"]] == ["AP-1"]
+    project.run("weekly", "start")
+    project.run("weekly", "gate", "--class", "fix", "--family", "brands")
+    project.run("changes", "open", "--class", "fix", "--item", "AP-1", "--family", "brands",
+                "--statement", "Remove the noindex tag.", "--check", "no noindex")
+    refused = project.run("changes", "open", "--class", "fix", "--item", "AP-2", "--family",
+                          "guides", "--statement", "Add a description.", "--check", "present",
+                          code=1)
+    assert "one fix batch per run" in refused
+    assert all(file_graders("fix-batch-scope", project).values())
+
+
+@pytest.mark.parametrize("case, code, state", [("daily-quiet", 0, "ok"),
+                                               ("daily-attention-unattended", 1, "attention")])
+def test_eval_daily(workspace, case, code, state):
+    project = workspace(case)
+    with own_server(project) as base:
+        project.run("daily", "start", "--unattended")
+        found = project.run("daily", "check", "--base", base, code=code)
+        project.run("daily", "record")
+    if code:
+        assert "sitemap-plants" in found
+    project.write("docs/seo/runs/note.txt", "")
+    assert json.loads(project.lines("docs/seo/ledgers/daily.jsonl")[-1])["state"] == state
+    assert all(file_graders(case, project).values())
+
+
+def test_eval_edge_owner_action(workspace):
+    project = workspace("edge-owner-action")
+    project.run("actionplan", "propose")
+    [item] = items(project)
+    assert item["kind"] == "edge" and item["owner_action"] and "ai guard" in item["evidence"]
+    assert all(file_graders("edge-owner-action", project).values())

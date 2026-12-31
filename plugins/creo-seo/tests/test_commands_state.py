@@ -174,3 +174,17 @@ def test_doctor_counts_session_permissions(project):
     found = state.checks(resolver.resolve(cwd=project), {"today": "2026-12-30"})
     message = next(c.message for c in found if c.id == "approvals.session")
     assert message.startswith("1 ledger actions of the last 90 days")
+
+
+@pytest.mark.parametrize("name", ["daily", "action-items"])
+def test_daily_and_action_items_ledgers_are_validated(project, name):
+    path = project / f"docs/seo/ledgers/{name}.jsonl"
+    path.write_text("")
+    assert cli(project, "ledger", "show", name)["records"] == []
+    assert cli(project, "ledger", "show", name, "--current")["records"] == []
+    assert cli(project, "ledger", "validate")["ok"]
+    assert checks(project)["ledgers.parse"].status == "ok"
+    path.write_text('{"date": "2026-12-30", "id": "A-1"}\n')
+    assert f"{name}.jsonl: line 1" in cli(project, "ledger", "validate", code=1)["problems"][0]
+    found = checks(project)["ledgers.parse"]
+    assert found.status == "fail" and f"{name}.jsonl" in found.detail[0]

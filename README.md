@@ -34,7 +34,7 @@
 - **UX Analysis** -- Analyze your own app flows (internal) or competitor websites (external)
 - **Marketing Content** -- JTBD framework, customer pain points, i18n-ready JSON output
 - **Image Prompts** -- Generate optimized prompts for DALL-E 3, Midjourney, Stable Diffusion XL
-- **SEO and GEO** -- The `creo-seo` plugin: audits, AI search, strategy, a weekly run and console actions under approvals
+- **SEO and GEO** -- The `creo-seo` plugin: a baseline audit and action plan, audits, AI search, strategy, weekly and daily runs, console actions under approvals
 - **DevOps** -- GitHub, Cloudflare, Railway, Stripe CLI operations via specialized subagents
 - **CI/CD Pipelines** -- GitHub Actions workflow creation, debugging, optimization
 - **Testing** -- Unit (Vitest/Jest) and E2E (Playwright) test orchestration
@@ -72,9 +72,9 @@ claude plugin marketplace add oyusypenko/creo
 claude plugin install creo-seo@creo --scope user
 ```
 
-It offers nine workflows, `/creo-seo:setup`, `doctor`, `audit`, `geo`,
-`strategy`, `weekly`, `console`, `content` and `portfolio`, over one contract
-file per project. The script installers below do not carry it. See
+It offers eleven workflows, `/creo-seo:setup`, `doctor`, `baseline`, `audit`,
+`geo`, `strategy`, `weekly`, `daily`, `console`, `content` and `portfolio`,
+over one contract file per project. The script installers below do not carry it. See
 [plugins/creo-seo/README.md](plugins/creo-seo/README.md) and the
 [command reference](plugins/creo-seo/COMMANDS.md).
 
@@ -132,7 +132,9 @@ claude                                          # Start Claude Code
 
 1. `/creo-seo:setup` -- detects the project and creates `.creo/seo.toml`; existing SEO files are mapped where they are.
 2. `/creo-seo:doctor` -- checks the contract and prints what the project can and cannot do yet.
-3. `/creo-seo:audit` -- reads the site and reports findings.
+3. `/creo-seo:baseline` -- reads everything once into a findings register and proposes an action plan for you to confirm.
+
+After that, one daily scheduled job (`/creo-seo:daily`) runs whatever is due; see [two plans](plugins/creo-seo/README.md#two-plans).
 
 A project that used the old `creo-seo` skill runs `/creo-seo:setup` too; see the [changelog](CHANGELOG.md).
 

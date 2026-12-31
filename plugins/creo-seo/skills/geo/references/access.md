@@ -19,6 +19,15 @@
 For a closed or undeployed site add `--base <local_url>`; a closed site reports
 its own closed state as blocked crawlers.
 
+## The edge in front of the site
+
+When `sources.edge_config` is declared, the CDN may refuse or challenge an agent
+that robots.txt allows. Record what it is set to do with
+`${CLAUDE_PLUGIN_ROOT}/reference/console-recipes/edge-config.md` (change
+nothing), then `engine data ingest edge_config --file <record.json>` and
+`engine audit run --checks edge`. Findings are `EDG` entries; the owner applies
+the fix. Not readable: "edge: not read".
+
 ## The three classes and the owner's choice
 
 | Class | What it is | Who decides |

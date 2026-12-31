@@ -1,4 +1,4 @@
-# Engine defaults for [policy] and [alarms], with the direction in which a
+# Engine defaults for [policy], [alarms] and [cadence], with the direction in which a
 # contract may move each one:
 #   lower   the contract may only make the number smaller
 #   higher  the contract may only make it larger
@@ -44,6 +44,35 @@ direction = "free"
 
 [policy.verdict_min_effect]
 default = 0.10
+direction = "free"
+
+[policy.fixes_per_batch]
+default = 10
+direction = "lower"
+
+[policy.fix_scope]
+default = "family"
+direction = "free"
+
+# After a fix is live on a family, no experiment opens on it for this long.
+[policy.fix_settle_days]
+default = 14
+direction = "higher"
+
+[cadence.daily]
+default = true
+direction = "free"
+
+[cadence.weekly_day]
+default = "mon"
+direction = "free"
+
+[cadence.panel_days]
+default = 28
+direction = "free"
+
+[cadence.baseline_days]
+default = 90
 direction = "free"
 
 [alarms.indexed_drop_week]

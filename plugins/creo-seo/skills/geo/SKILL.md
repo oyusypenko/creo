@@ -59,7 +59,7 @@ order matters: what is blocked cannot be cited, so access comes first.
 
 | # | Part | Commands | Reference |
 |---|---|---|---|
-| 1 | Access | `geo access`, `geo robots`, `geo botlogs` | `references/access.md` |
+| 1 | Access | `geo access`, `geo robots`, `geo botlogs`, the edge check | `references/access.md` |
 | 2 | First-party exposure | `data plan`, `data pull` or `data ingest`, `analyze exposure`, `analyze ai-reads` | `references/exposure.md` |
 | 3 | Sampled visibility | `panel plan`, the panel run, `panel ingest`, `panel report` | `references/panel.md` |
 | 4 | Off-site | `geo listings` | `references/offsite-and-surface.md` |
@@ -75,6 +75,9 @@ every browser read stay in this conversation.
 
 A part that is unavailable (not declared, no file, no module) is one line in the
 report with what would enable it. Do not substitute another source.
+
+A full first audit (all of this plus the site, consoles and edge) is the
+baseline workflow (`/creo-seo:baseline`).
 
 ## Judgment
 

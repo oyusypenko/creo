@@ -41,6 +41,7 @@ COLUMNS: dict[str, tuple[str, ...]] = {
     "assistant_usage": ("assistant_calls_7d", "assistant_error_share"),
     "ai_panel": ("panel_mention_rate", "panel_n", "panel_version"),
     "algorithm_updates": (),
+    "edge_config": (),
 }
 
 

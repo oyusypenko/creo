@@ -55,7 +55,7 @@ or a git work tree): pick a place outside, do not move the file there by other
 means. Exit 2: no project is listed.
 
 Read the file and answer in the conversation: per product the stage, level,
-last run and state, open alarms, the last change and its verdict (with the
+phase with verified of accepted action items, last run and state, open alarms, the last change and its verdict (with the
 evidence level), at most three owner items, lessons waiting; then the entries
 open on two or more products, which are the engine's next priority. A last run
 older than about two weeks is worth saying. The numbers are those of the run

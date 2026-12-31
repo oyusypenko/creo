@@ -22,6 +22,10 @@ any product context files. A local rule wins over engine advice. Nothing wins
 over the never list: `${CLAUDE_PLUGIN_ROOT}/reference/never-list.md`. Working
 rules: `${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`.
 
+A full first audit that also reads the consoles, AI search and the edge into one
+register and builds the action plan is the baseline workflow
+(`/creo-seo:baseline`); this one is the quick read-only look.
+
 ## Rules for this run
 
 - The audit proposes and changes nothing: no file of the site or repository is
@@ -71,13 +75,18 @@ audited on a local run: read `references/stages.md` first and add its flags.
    or use Glob to find them). No content files: say not checked. Locale checks
    are part of `audit run` when the module `locales` is on.
 8. **Raw against rendered HTML.** Follow `references/rendered-html.md`.
-9. **Stage checklist.** Follow `references/stages.md` for `site.stage`, or for
+9. **Edge** (only when `sources.edge_config` is declared). If this run has no
+   edge record, follow `${CLAUDE_PLUGIN_ROOT}/reference/console-recipes/edge-config.md`
+   (change nothing), write it and `engine data ingest edge_config --file <record>`,
+   then `engine audit run --checks edge` (it leaves the merged audit file alone).
+   Not readable: "edge: not read". Findings are `EDG` entries.
+10. **Stage checklist.** Follow `references/stages.md` for `site.stage`, or for
    the move or opening the person named.
-10. **AI access and integrity.** `engine geo access` and `engine geo integrity`.
+11. **AI access and integrity.** `engine geo access` and `engine geo integrity`.
     The GEO scorecard reads both. Deeper GEO work is `/creo-seo:geo`.
-11. **Confirm absences.** Before reporting anything as missing on the site, fetch
+12. **Confirm absences.** Before reporting anything as missing on the site, fetch
     it a second time (`engine site page <URL>` or `engine fetch get <URL>`).
-12. **Scorecards.** `engine geo report`. It prints a search and a GEO scorecard
+13. **Scorecards.** `engine geo report`. It prints a search and a GEO scorecard
     from the files of this run. `not_run` rows stay visible with their reason.
 
 ## Judging the findings

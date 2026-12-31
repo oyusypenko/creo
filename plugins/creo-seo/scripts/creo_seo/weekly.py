@@ -18,6 +18,7 @@ LATE_AFTER_DAYS = 9
 # Adapter ports that are not capabilities: `data pull` does not read them.
 OWN_PORTS = ("family_counts", "live_check")
 CHANGE_FIELDS = ("family", "statement", "metric", "grade_on", "evidence", "hold_until")
+FIX_FIELDS = ("family", "statement", "check", "items", "grade_on", "hold_until")
 REPORT = "report.md"
 
 
@@ -64,7 +65,7 @@ def _reading_entry(contract: Contract, capability: str, source: dict | None) -> 
     pull = f"creo_seo.py data pull {capability}"
     if source is None and not built_in:
         how, use = "adapter", (f"declare sources.{capability} in the contract, then: {pull}")
-    elif access in ("browser", "mcp"):
+    elif access in ("browser", "mcp", "export"):
         how = "agent"
         use = (f"follow {sources.recipe_for(contract, capability) or sources.CONNECTED}, then: "
                f"creo_seo.py data ingest {capability} --file <record>")
@@ -143,8 +144,9 @@ def _due(resolved, today: str) -> list[dict]:
 def start(resolved, today: str, *, unattended: bool = False) -> dict:
     """Run doctor, look at the pause state and the record, write and return the plan.
 
-    ``unattended`` is sticky inside one run date: a later start without it never
-    clears it, so a forgotten flag cannot open a session permission.
+    A later start without ``unattended`` never clears the mark of this run date,
+    so a forgotten flag cannot open a session permission (runstore.unattended
+    says how long the mark counts).
     """
     contract = resolved.contract
     checks = doctor.run(resolved, extra={"today": today})
@@ -170,7 +172,7 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
         "run_state": "paused" if paused else "full",
         "paused_reason": reason,
         "repeat": today in dates,
-        "unattended": unattended or runstore.unattended(contract, today),
+        **runstore.unattended_mark(contract, today, "plan.json", unattended),
         "late_by_days": late,
         "previous_run": previous,
         "due": [] if paused else _due(resolved, today),
@@ -218,7 +220,8 @@ def check_alarms(resolved, today: str) -> dict:
 
 def gate(resolved, today: str, *, family: str | None = None, addresses: str | None = None,
          metric: str | None = None, previous_request_open: bool = False,
-         updates: list[dict] | None = None, reset: bool = False) -> dict:
+         updates: list[dict] | None = None, reset: bool = False,
+         change_class: str = "experiment") -> dict:
     """verdict.gate with this run's alarms, plus the automatic stops of the change phase.
 
     ``checks/gate.json`` also holds ``phase_allowed`` (the run as a whole) and
@@ -227,10 +230,14 @@ def gate(resolved, today: str, *, family: str | None = None, addresses: str | No
     The stops are sticky inside one run date: what an earlier call recorded in
     ``checks/gate.json`` under ``inputs`` still holds unless this call gives it
     again or passes ``reset``, so a forgotten flag cannot remove a stop.
+
+    The file answers for both classes of change (``fix`` holds the fix side);
+    ``change_class`` picks which one is returned. A fix is not stopped by the
+    recovery stop or an unread baseline.
     """
     contract = resolved.contract
     if is_paused(contract):
-        return {"change_allowed": False, "run_state": "paused",
+        return {"change_allowed": False, "run_state": "paused", "class": change_class,
                 "reasons": [f"schedule.paused: {contract.schedule.get('paused_reason')}"],
                 "open_alarms": []}
     from . import verdict
@@ -239,6 +246,10 @@ def gate(resolved, today: str, *, family: str | None = None, addresses: str | No
     previous_request_open = previous_request_open or bool(earlier.get("previous_request_open"))
     updates = earlier.get("updates") if updates is None else updates
     addresses = addresses or earlier.get("addresses")
+    fix = change_class == "fix"
+    fix_family = family if fix else None
+    if fix:
+        family, metric = None, None
     row, results, open_ids = _measure(resolved, today)
     runstore.save_json(contract, today, "checks/alarms.json",
                        {"run_date": today, "paused": False, "alarms": results, "open": open_ids})
@@ -252,6 +263,23 @@ def gate(resolved, today: str, *, family: str | None = None, addresses: str | No
     stops = []
     if previous_request_open:
         stops.append("the pull request or landing request of the previous run is still open")
+    fix_stops = list(stops)
+
+    def live_fix(name: str | None) -> dict:
+        found = verdict.gate(resolved, today=today, family=name, open_alarms=open_ids,
+                             addresses=addresses, change_class="fix")
+        reasons = found["reasons"] + fix_stops
+        if fix_stops:
+            found.update(change_allowed=False, reasons=reasons,
+                         run_state="paused" if found["run_state"] == "paused" else "measure_only")
+        return found
+
+    fix_phase = live_fix(None)["reasons"]
+    fix_families = {}
+    for item in contract.families:
+        found = live_fix(item.id)
+        fix_families[item.id] = {"change_allowed": found["change_allowed"],
+                                 "reasons": found["reasons"]}
     if metric:
         if metric not in row:
             raise run_record.RecordError(f"unknown metric column {metric!r}")
@@ -272,10 +300,19 @@ def gate(resolved, today: str, *, family: str | None = None, addresses: str | No
     answer.update(run_date=today, open_alarms=open_ids, phase_allowed=not phase,
                   phase_reasons=phase, families=families, recovery=recovery,
                   unread=sorted(run_record.parse_not_read(row.get("not_read", ""))),
+                  fix={"phase_allowed": not fix_phase, "phase_reasons": fix_phase,
+                       "families": fix_families},
                   inputs={"previous_request_open": previous_request_open, "updates": updates,
                           "addresses": addresses})
     runstore.save_json(contract, today, "checks/gate.json", answer)
-    return answer
+    if not fix:
+        return answer
+    found = live_fix(fix_family)
+    found["due"] = [c["id"] for c in found["due"]]
+    return {**found, "run_date": today, "open_alarms": open_ids,
+            "phase_allowed": not fix_phase, "phase_reasons": fix_phase,
+            "families": {name: {**entry, "stopped_metrics": []}
+                         for name, entry in fix_families.items()}}
 
 
 # -- record ------------------------------------------------------------------
@@ -331,12 +368,28 @@ def record(resolved, today: str, *, overrides: dict | None = None, state: str | 
     if not dry_run and not refused:
         run_record.append(path, row, contract)
     return {"row": row, "path": str(path), "refused": refused,
+            "fix_batch": fix_batch(contract, today),
             "written": not dry_run and not refused}
+
+
+def fix_batch(contract: Contract, today: str) -> dict | None:
+    """The fix batch opened in this run, for the output of record and status."""
+    if contract.role_path("ledgers_dir") is None:
+        return None
+    from . import verdict
+    for change in _opened_today(contract, today):
+        if verdict.is_fix(change):
+            return {"id": change["id"], "family": change.get("family"),
+                    "items": change.get("items", []), "state": verdict.state_of(change)}
+    return None
 
 
 # -- finish and status -------------------------------------------------------
 
 def _change_gaps(change: dict) -> list[str]:
+    from . import verdict
+    if verdict.is_fix(change):
+        return [name for name in FIX_FIELDS if not change.get(name)]
     gaps = [name for name in CHANGE_FIELDS if not change.get(name)]
     if not (change.get("predicted") or {}).get("direction"):
         gaps.append("predicted.direction")
@@ -388,6 +441,7 @@ def status(resolved, today: str) -> dict:
         if last else None,
         "row_today": _row_for(contract, today) is not None,
         "run_folder": str(folder),
+        "fix_batch": fix_batch(contract, today),
         "plan": (folder / "plan.json").is_file(),
         "readings": sorted(runstore.list_readings(contract, today)),
         "report": (folder / REPORT).is_file(),

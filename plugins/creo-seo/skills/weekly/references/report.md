@@ -25,7 +25,8 @@ Write `<run folder>/report.md` with the skeleton of
 | What changed in the numbers | This row against the previous measured row; data dates; "late by N days" if so |
 | Alarms | `checks/alarms.json`, plus findings by catalog id |
 | Last change verdict | `changes grade` of this run |
-| This run's change | The `changes open` record and the pull request link, or "none, because <gate reason>"; changes still in review, newly live or withdrawn (with reason) from `changes list` |
+| This run's change | The fix batch and the experiment: each `changes open` record with its pull request link, or "none, because <gate reason>"; changes still in review, newly live or withdrawn (with reason) from `changes list` |
+| Action plan | `actionplan status`: verified of accepted, batch shipped and verified or failed this run; "no action plan" without one |
 | Not read | The row's `not_read` and `data status`; unavailable sources named as unavailable |
 | Needs the owner | Refusals, exit 4 records to add, sign-ins, approvals, a stop condition, an unfinished change |
 | To confirm | Items added this run |
@@ -57,7 +58,7 @@ Nothing is sent: carrying a lesson to the engine is the owner's step.
 1. `CLI weekly finish`. Exit 1 lists what is missing (row, change fields,
    report). Fix it and run again. Do not end the run on exit 1 without saying
    what is left.
-2. Commit the run's files (run record, run folder, ledgers, plan and history
+2. Commit the run's files (run record, run folder, ledgers, both plan files and history
    notes) on the run's branch with `repo.doc_commit`, as the last step so
    nothing is left behind. Push that branch: an open request takes the new
    commit; otherwise open one (`repo.integrate = "command"`: run the land

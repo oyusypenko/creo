@@ -13,6 +13,7 @@ entry says `access = browser`, and label every number from it.
 | `ai-assistants.md` | One prompt of the prompt panel |
 | `console-actions.md` | The few clicks that change something |
 | `search-status.md` | Dating changes against Google updates |
+| `edge-config.md` | What the CDN or edge is set to do (capability `edge_config`) |
 
 ## Rules for every browser session
 

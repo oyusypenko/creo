@@ -163,7 +163,7 @@ def run_pull(args: argparse.Namespace) -> int:
     resolved = _resolved(args)
     contract, capability = resolved.contract, args.capability
     access = sources.declared_access(contract, capability)
-    if access in ("browser", "mcp"):
+    if access in ("browser", "mcp", "export"):
         sources.read(resolved, capability, start=date.min, end=date.min, run_date="", today="")
     run_date, today = _run_date(args)
     adapter = access in ("command", "stats", "csv")
@@ -211,6 +211,8 @@ def run_ingest(args: argparse.Namespace) -> int:
     capability = args.capability
     if capability not in collectors.COLUMNS:
         raise BadInput(f"unknown capability: {capability}")
+    if capability == "edge_config":
+        return _ingest_edge(args, resolved)
     access = (resolved.contract.source(capability) or {}).get("access")
     if access not in browser_read.ALLOWED_ACCESS:
         return _stop(args, 1, f"ingest refused: {capability} has declared access "
@@ -235,6 +237,22 @@ def run_ingest(args: argparse.Namespace) -> int:
         _say(f"status {env['status']}" + (f": {env['reason']}" if env.get("reason") else ""))
         _print_values(env)
     return 0
+
+
+def _ingest_edge(args: argparse.Namespace, resolved) -> int:
+    """The edge record has its own shape; see collectors/edge_config.py."""
+    from ..collectors import edge_config
+    access = (resolved.contract.source(edge_config.CAPABILITY) or {}).get("access")
+    if access not in edge_config.ALLOWED_ACCESS:
+        return _stop(args, 1, f"ingest refused: edge_config has declared access "
+                              f"{access or 'nothing'}, not mcp, browser or export")
+    record = _load_record(args.file)
+    unknown = edge_config.check_record(record)
+    run_date, _ = _run_date(args)
+    taken = _taken(resolved, args, run_date, edge_config.CAPABILITY)
+    if taken:
+        return _stop(args, 1, taken)
+    return _finish(resolved, args, run_date, edge_config.to_reading(record, access, unknown))
 
 
 def _state_of(env: dict) -> str:

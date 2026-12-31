@@ -43,10 +43,11 @@ def register(subparsers) -> None:
     command = add("robots", run_robots, "robots.txt by user-agent group")
     command.add_argument("--url", help="robots.txt or site address (default: site.url)")
     command.add_argument("--agent", action="append", default=[], metavar="NAME")
+    _save_options(command)
     command = add("sitemaps", run_sitemaps, "read the sitemap index and its children")
     command.add_argument("--url", help="sitemap or site address (default: from robots.txt)")
     command.add_argument("--max-urls", type=_positive, default=500_000)
-    command.add_argument("--today", type=_date)
+    _save_options(command)
     command = add("page", run_page, "facts and indexability of single pages")
     command.add_argument("urls", nargs="+", metavar="URL")
     command.add_argument("--as", dest="agent", metavar="AGENT")
@@ -55,7 +56,7 @@ def register(subparsers) -> None:
     command.add_argument("--base", metavar="URL", help="for example repo.commands.local_url")
     command.add_argument("--sample", type=_positive, default=3, help="URLs per family (default 3)")
     command.add_argument("--max-urls", type=_positive, default=500_000)
-    command.add_argument("--today", type=_date)
+    _save_options(command)
     command = add("crawl", run_crawl, "bounded same-site crawl")
     command.add_argument("--base", metavar="URL")
     command.add_argument("--max-pages", type=_positive, default=200)
@@ -75,6 +76,12 @@ def register(subparsers) -> None:
     command = add("structured-data", run_structured_data, "JSON-LD of the served HTML")
     command.add_argument("urls", nargs="+", metavar="URL")
     command.add_argument("--base", metavar="URL")
+
+
+def _save_options(command) -> None:
+    command.add_argument("--save", action="store_true",
+                         help="store checks/site-<command>.json in the run folder")
+    command.add_argument("--today", type=_date, help="date of the run (default: UTC today)")
 
 
 # -- shared -----------------------------------------------------------------
@@ -114,6 +121,8 @@ def _split_disabled(contract, findings: list[dict]) -> tuple[list[dict], list[di
 def _emit(args, contract, command: str, data: dict, findings: list[dict], lines: list[str]) -> int:
     """Print the result and return 1 when any finding has level "fail"."""
     findings, disabled = _split_disabled(contract, findings)
+    if getattr(args, "save", False):
+        _save_findings(contract, _today(args).isoformat(), command, findings)
     failed = any(f["level"] == "fail" for f in findings)
     if args.json:
         print(json.dumps({"command": f"site {command}", "ok": not failed, **data,
@@ -126,6 +135,25 @@ def _emit(args, contract, command: str, data: dict, findings: list[dict], lines:
             print(f"[{f['level']}] {f['id'] or '-'}{where}: {f['message']}")
         print("FAILED" if failed else "ok")
     return 1 if failed else 0
+
+
+def _save_findings(contract, run_date: str, command: str, findings: list[dict]) -> None:
+    """``checks/site-<command>.json``, in the shape the baseline and the board read."""
+    from .. import runstore
+    from ..checks import finding
+
+    name = f"site-{command}"
+    rows = [finding(name, f["level"], f["message"], url=f.get("url"), catalog=f.get("id"),
+                    state=f.get("state", "measured"), evidence=f.get("url") or "site check")
+            for f in findings]
+    runstore.save_json(contract, run_date, f"checks/{name}.json", {
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "findings": rows})
+
+
+def _not_read(message: str, url: str) -> dict:
+    """A request that got no answer: it fails the command and is no site finding."""
+    return {**_finding("fail", None, message, url), "state": "not_read"}
 
 
 # -- robots -----------------------------------------------------------------
@@ -187,7 +215,7 @@ def run_robots(args) -> int:
         response, _ = live.get(url, view)
     except (FetchRefused, FetchError) as exc:
         return _emit(args, contract, "robots", {"url": url},
-                     [_finding("fail", None, f"robots.txt could not be read: {exc}", url)], [])
+                     [_not_read(f"robots.txt could not be read: {exc}", url)], [])
     if response.status != 200:
         return _emit(args, contract, "robots", {"url": url, "status": response.status},
                      [_finding("fail", None, f"robots.txt answers {response.status}", url)], [])
@@ -579,7 +607,7 @@ def run_verify(args) -> int:
         else:
             findings.append(_finding("fail", None, f"robots.txt answers {response.status}", robots_url))
     except (FetchRefused, FetchError) as exc:
-        findings.append(_finding("fail", None, f"robots.txt could not be read: {exc}", robots_url))
+        findings.append(_not_read(f"robots.txt could not be read: {exc}", robots_url))
     roots = [view.public_origin + "/sitemap.xml"]
     if parsed:
         if parsed.sitemaps:

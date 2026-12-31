@@ -71,8 +71,8 @@ refused.
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" setup write --answers <file>
 ```
 
-- Exit 0: it lists the files it created (contract, plan, history, as-built,
-  facts, local rules, approvals, two ledgers, run record).
+- Exit 0: it lists the files it created (contract, operating plan, action
+  plan, history, as-built, facts, local rules, approvals, ledgers, run record).
 - Exit 1: a file already exists. Nothing was written. Do not delete it; switch
   to adopt mode or ask for another `docs_folder`.
 - Exit 2: the answers do not form a valid contract; fix what it names.
@@ -83,5 +83,25 @@ With confirmed values only, edit the contract: `product_context`,
 `prompt_panel`, `drafts_dir`, `upstream_outbox` (create each folder or file
 you map, from `${CLAUDE_PLUGIN_ROOT}/templates/`), `[repo.commands]` (`verify`,
 `local_up`, `local_url`, `local_down`, worktree commands) from the project's
-own scripts, and `[repo].commit_attribution` as the project's rules say. Then
-continue with data sources in `SKILL.md`.
+own scripts, and `[repo].commit_attribution` as the project's rules say.
+
+Keys of the two plans, all optional (the template shows them commented):
+
+```toml
+[paths]
+action_plan = "docs/seo/ACTION-PLAN.md"   # the one-time fixes; `plan` is the operating plan
+
+[policy]
+fixes_per_batch = 10        # may only be lowered
+fix_scope = "family"        # one batch, one page family; "site" for any
+fix_settle_days = 14        # no experiment on a family this long after a fix
+
+[cadence]
+daily = true
+weekly_day = "mon"
+panel_days = 28
+baseline_days = 90
+```
+
+A missing `[cadence]` means these defaults. Without `action_plan` there is no
+action plan. Then continue with data sources in `SKILL.md`.

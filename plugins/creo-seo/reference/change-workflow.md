@@ -3,6 +3,14 @@
 How a code or content change reaches the site. All values come from the
 contract's `[repo]` section; `resolve` shows them.
 
+A **fix** (items of the action plan) follows the same way, with two
+differences: the record is `changes open --class fix --item <AP id> ...
+--check "<what proves it>"` (no metric), and it may hold several items of one
+family. A later run verifies it: once live, `changes update <id> --live <date>`,
+run each item's check, then `changes grade <id> --passed --note "<what was
+checked>"` or `--failed --note "<what still fails>"`, then `actionplan render`.
+A fix with a live date is not withdrawn: grade it.
+
 ## Before the first edit
 
 1. Choose the branch first, because the ledger line and the run's files are
@@ -21,7 +29,8 @@ contract's `[repo]` section; `resolve` shows them.
 
 ## The change
 
-- One change, as small as tests it. No second family.
+- One change, as small as tests it; a fix batch is the items of one change. No
+  second family (with `fix_scope = "family"`).
 - A robots.txt, noindex or canonical change says so in the first line of the
   pull request, as a warning; it is never made by autofix.
 - No unconfirmed fact enters a page. Use `content add-to-confirm` instead.

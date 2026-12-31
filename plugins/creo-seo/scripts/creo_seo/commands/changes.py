@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from .. import ledgers, verdict
+from .. import actionplan, ledgers, verdict
 from ..resolver import resolve
 
 
@@ -32,10 +32,16 @@ def register(subparsers) -> None:
         return item
 
     item = command("open", _open, "record a change before it ships")
-    item.add_argument("--family", required=True)
+    item.add_argument("--family", help="required for an experiment; omit for a site-wide fix")
     item.add_argument("--statement", required=True)
-    item.add_argument("--metric", required=True)
-    item.add_argument("--direction", required=True, choices=verdict.DIRECTIONS)
+    item.add_argument("--class", dest="change_class", choices=verdict.CLASSES,
+                      default="experiment", help="default: experiment")
+    item.add_argument("--item", action="append", default=[], metavar="AP-N",
+                      help="a fix only: an accepted action item (repeatable)")
+    item.add_argument("--check", metavar="TEXT", help="a fix only: what proves it")
+    item.add_argument("--metric", help="an experiment only, required")
+    item.add_argument("--direction", choices=verdict.DIRECTIONS,
+                      help="an experiment only, required")
     item.add_argument("--baseline", type=_number)
     item.add_argument("--low", type=_number)
     item.add_argument("--high", type=_number)
@@ -62,6 +68,9 @@ def register(subparsers) -> None:
     item.add_argument("--confounder", action="append", default=[], metavar="TEXT")
     item.add_argument("--update-ended", metavar="YYYY-MM-DD",
                       help="end of an algorithm update in the window")
+    item.add_argument("--note", metavar="TEXT",
+                      help="kept on the change; required with --passed on a fix (what was "
+                           "checked); the reason of a failed fix's items")
 
     item = command("update", _update, "record the pull request, the live date or a note")
     item.add_argument("change_id")
@@ -87,6 +96,8 @@ def register(subparsers) -> None:
 
     command("gate", _gate, "may a change be opened today").add_argument("--family")
     gate = commands.choices["gate"]
+    gate.add_argument("--class", dest="change_class", choices=verdict.CLASSES,
+                      default="experiment")
     gate.add_argument("--addresses", metavar="ALARM")
     gate.add_argument("--open-alarm", action="append", default=[], metavar="ALARM")
 
@@ -100,7 +111,7 @@ def _run(func, args) -> int:
         return func(resolved, args)
     except verdict.GateRefused as exc:
         return _failed(args, exc.code, exc.reasons)
-    except ledgers.LedgerError as exc:
+    except (ledgers.LedgerError, actionplan.ActionPlanError) as exc:
         return _failed(args, exc.code, [str(exc)])
     except ValueError as exc:  # ChangeError, or a run record or run store that is unusable
         return _failed(args, 2, [str(exc)])
@@ -127,7 +138,11 @@ def _line(change: dict) -> str:
         state = f"withdrawn ({change.get('withdrawn_reason')})"
     elif state is None:
         state = f"{verdict.state_of(change)}, open, grade on {change.get('grade_on')}"
-    return f"{change['id']} {change.get('family')}: {state} - {change.get('statement')}"
+    text = (f"{change['id']} {change.get('family')} [{verdict.class_of(change)}]: {state} - "
+            f"{change.get('statement')}")
+    if verdict.is_fix(change):
+        text += f" (items {', '.join(change.get('items', []))})"
+    return text
 
 
 def _run_record(contract) -> list[dict]:
@@ -164,7 +179,34 @@ def _open_alarms(resolved, today: str, named: list[str]) -> list[str]:
     return list(dict.fromkeys([*named, *recorded]))
 
 
+EXPERIMENT_ONLY = ("metric", "direction", "baseline", "low", "high", "grade_on", "control",
+                   "control_baseline", "evidence")
+
+
+def _flags(names) -> str:
+    return ", ".join("--" + name.replace("_", "-") for name in names)
+
+
+def _open_fix(resolved, args) -> int:
+    extra = [name for name in EXPERIMENT_ONLY if getattr(args, name) is not None]
+    if extra:
+        raise verdict.ChangeError(f"a fix has no prediction: drop {_flags(extra)}")
+    record = verdict.open_fix(
+        resolved, family=args.family, statement=args.statement, check=args.check,
+        items=args.item, today=args.today, pr=args.pr, live=args.live, addresses=args.addresses,
+        open_alarms=_open_alarms(resolved, args.today, args.open_alarm))
+    _show(args, {"ok": True, "change": record}, [_line(record)])
+    return 0
+
+
 def _open(resolved, args) -> int:
+    if args.change_class == "fix":
+        return _open_fix(resolved, args)
+    if args.item or args.check is not None:
+        raise verdict.ChangeError("--item and --check belong to --class fix")
+    missing = [name for name in ("family", "metric", "direction") if getattr(args, name) is None]
+    if missing:
+        raise verdict.ChangeError(f"an experiment needs {_flags(missing)}")
     control = args.control or ["none"]
     record = verdict.open_change(
         resolved, family=args.family, statement=args.statement, metric=args.metric,
@@ -207,7 +249,7 @@ def _grade(resolved, args) -> int:
     record = verdict.grade(
         resolved, args.change_id, today=args.today, observed=args.observed,
         control_observed=args.control_observed, swing_value=args.swing, passed=args.passed,
-        confounders=args.confounder, update_ended=args.update_ended)
+        confounders=args.confounder, update_ended=args.update_ended, note=args.note)
     _show(args, {"ok": True, "change": record}, [_line(record)])
     return 0
 
@@ -220,7 +262,8 @@ def _due(resolved, args) -> int:
 
 
 def _list(resolved, args) -> int:
-    found = [{**c, "change_state": verdict.state_of(c)} for c in verdict.changes(resolved)]
+    found = [{**c, "class": verdict.class_of(c), "change_state": verdict.state_of(c)}
+             for c in verdict.changes(resolved)]
     _show(args, {"changes": found}, [_line(c) for c in found] or ["no changes"])
     return 0
 
@@ -230,6 +273,8 @@ def _summary(resolved, args) -> int:
     lines = [f"{data['judged']} judged"]
     for level, counts in data["by_evidence"].items():
         lines.append(f"{level}: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+    if "fixes" in data:
+        lines.append("fixes: " + ", ".join(f"{k} {v}" for k, v in data["fixes"].items()))
     _show(args, data, lines)
     return 0
 
@@ -263,8 +308,9 @@ def _gate(resolved, args) -> int:
     """Exit 0 when a change is allowed, 1 when not."""
     data = verdict.gate(resolved, today=args.today, family=args.family,
                         open_alarms=_open_alarms(resolved, args.today, args.open_alarm),
-                        addresses=args.addresses)
-    refused = verdict.weekly_gate_reasons(resolved, args.today, args.family)
+                        addresses=args.addresses, change_class=args.change_class)
+    refused = verdict.weekly_gate_reasons(resolved, args.today, args.family,
+                                          change_class=args.change_class)
     if refused:
         data.update(change_allowed=False, reasons=data["reasons"] + refused,
                     run_state="paused" if data["run_state"] == "paused" else "measure_only")

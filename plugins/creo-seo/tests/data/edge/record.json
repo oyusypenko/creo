@@ -1,0 +1,27 @@
+{
+  "read_at": "2026-12-30T09:00:00Z",
+  "source": "invented dashboard read",
+  "bot_rules": [
+    {"name": "ai guard", "action": "block", "targets": ["ai_bots"], "paths": null, "enabled": true},
+    {"name": "api guard", "action": "challenge", "targets": "all_bots", "paths": ["/api/*"], "enabled": true},
+    {"name": "old rule", "action": "block", "targets": "all_bots", "paths": null, "enabled": false}
+  ],
+  "ai_crawlers": {"setting": "per_crawler", "per_crawler": {"Googlebot": "challenge"}},
+  "managed_robots": {"enabled": false, "text": null},
+  "cache_rules": [{"paths": ["/parts/*"], "html_ttl_seconds": 172800}],
+  "redirect_rules": [
+    {"from": "http://www.example.com/*", "to": "https://www.example.com/*", "status": 301},
+    {"from": "example.com/*", "to": "https://www.example.com/*", "status": 301},
+    {"from": "/parts/*", "to": "https://other.example.org/parts/", "status": 302},
+    {"from": "/old-page", "to": "/new-page", "status": 301}
+  ],
+  "challenges": [
+    {"paths": ["/parts/*"], "kind": "managed"},
+    {"paths": ["app.example.com/*"], "kind": "managed"},
+    {"paths": ["/search"], "kind": "script"}
+  ],
+  "html_changes": ["address obfuscation"],
+  "always_https": true,
+  "hsts": null,
+  "new_feature": {"on": true}
+}

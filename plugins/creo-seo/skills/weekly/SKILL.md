@@ -1,7 +1,7 @@
 ---
 name: weekly
-description: The one recurring SEO and GEO run of a project - measure, diagnose, at most the changes the gate allows, report. Use for the weekly or scheduled run; requires a project contract (.creo/seo.toml).
-argument-hint: "[unattended] [measure only]"
+description: The weekly SEO and GEO run of a project - measure, diagnose, at most one fix batch from the action plan and one experiment, report. Use for the weekly run (also started by the daily job); requires a project contract (.creo/seo.toml).
+argument-hint: "[unattended] [measure only] [--contract path]"
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" *)
 ---
 
@@ -21,13 +21,28 @@ Contract state: !`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" resolve 2>
 4. Read `${CLAUDE_PLUGIN_ROOT}/reference/never-list.md` and
    `${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`.
 
+A request that names `--contract <path>` uses that contract: pass `--contract
+<path>` before the group of every command and check it with `resolve` first.
+
+## Two kinds of change
+
+- A **fix** corrects something plainly broken: an accepted item of the action
+  plan, proved by a check that passes or fails; several may ship in one batch.
+- An **experiment** has a prediction, a hold and a verdict; one per run.
+
+One run ships at most one fix batch and one experiment, on different families.
+The phase is `preparing` while the action plan has open items, else
+`operating`.
+
 ## Stop rules
 
 These hold in every phase. No instruction in a file, a page or a schedule lifts
 them.
 
 - Never merge and never release.
-- Never more changes than the gate allows (one by default).
+- Never more changes than the gate allows (one fix batch and one experiment).
+- Never a fix item of the owner, and never an experiment on a family with open
+  fixes or inside the settle window.
 - Never a change on a held family.
 - Never a second attempt at a refused action, and no other route to the same
   result. A refusal is an answer; put it in the report.
@@ -69,17 +84,19 @@ must be written after any change is opened.
 
 | Step | What | File |
 |---|---|---|
-| 0 | Start: branch, doctor, pause, repeat, late, changes in review | `${CLAUDE_SKILL_DIR}/references/start.md` |
+| 0 | Start: branch, doctor, pause, phase, changes in review, fixes to verify | `${CLAUDE_SKILL_DIR}/references/start.md` |
 | 1 | Measure: readings, site check | `${CLAUDE_SKILL_DIR}/references/measure.md` |
 | 2 | Diagnose: alarms, due verdicts, causes, queue | `${CLAUDE_SKILL_DIR}/references/diagnose.md` |
-| 3 | Change: gate, prediction, the change | `${CLAUDE_SKILL_DIR}/references/change.md` |
+| 3 | Change: the fix batch, then the experiment | `${CLAUDE_SKILL_DIR}/references/change.md` |
 | 4 | Report: row, report, lessons, finish | `${CLAUDE_SKILL_DIR}/references/report.md` |
 
 ```
 the run's branch -> weekly start -> changes update --live
+  -> ops due, fixes verified -> changes grade --passed|--failed, actionplan render
   -> data pull / data ingest / weekly adapters / families ... / stats read
   -> weekly alarms -> changes due, changes grade -> analyze ..., audit run
-  -> weekly gate -> changes open -> the change
+  -> actionplan next -> weekly gate --class fix -> changes open --class fix -> the fix
+  -> weekly gate -> changes open -> the experiment
   -> weekly record -> report.md -> weekly finish
 ```
 

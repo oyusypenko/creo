@@ -1,45 +1,57 @@
 # Schedule
 
-Setup records the choice and prints a template. It installs, enables and
-creates nothing; the owner creates the scheduled task or workflow.
+One scheduled job: the **daily** one. It runs `/creo-seo:daily`, which starts
+with `ops due` and runs whatever is due (weekly, prompt panel, baseline), so no
+separate weekly job is needed. Create it only after the person's yes; an
+unattended setup creates nothing.
 
 ## Ask which runner
 
 | Runner | Fits | Limits |
 |---|---|---|
 | `desktop` (desktop scheduled task) | Consoles are read in a signed-in browser; local databases or servers | Runs only while the app is open and the computer awake |
-| `actions` (GitHub Actions) | Team-visible checks with no machine on | The shipped template calls no model: it runs `doctor` and `site verify` with read permission only. It has no connectors and no signed-in browser |
+| `actions` (GitHub Actions) | Team-visible checks with no machine on | The shipped daily template calls no model: it runs `doctor`, `ops due`, `daily start` and `daily check` with read permission only. It has no connectors and no signed-in browser, and records nothing |
 | `cloud` (cloud scheduled task) | Owners who rely on connectors | Every connected connector, write tools included, unless removed; the plugin must be available to the account; no template is shipped, and whether all of its skills load there is untested |
 
-## Mark the run as unattended
+## Create it
 
-An unattended run is marked so the engine refuses a session permission
-(`--owner-said`). The desktop prompt tells the run to start with
-`weekly start --unattended`, which stores the mark in the run's plan; the
-Actions file, which calls no weekly run, sets `CREO_SEO_UNATTENDED=1` for the
-whole job. Keep one of the two in any runner the owner writes.
-
-## Print the template
+1. With a scheduling tool in this session (a desktop scheduled task tool) and
+   the person's yes for this exact task (name, time, prompt), create one daily
+   task whose prompt is the printed template, unchanged. Show it first.
+2. Otherwise print the template and say where the owner puts it (header of the
+   Actions file; `~/.claude/scheduled-tasks/<task>/SKILL.md` for desktop).
+3. Never add a second job for the weekly run, and never change the project's CI
+   without the person's yes.
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" setup schedule-template --runner desktop
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" setup schedule-template --runner actions
 ```
 
-The desktop prompt holds only the workflow name and contract path, so a stored
-prompt cannot go stale. The Actions file needs `CREO_SEO_REF` set to a reviewed
-tag or commit, and runtimes for the adapter commands. Show the text and say
-where the owner puts it (header of the Actions file;
-`~/.claude/scheduled-tasks/<task>/SKILL.md` for desktop).
+`--kind weekly` prints a weekly-only variant for an owner who wants no daily
+watch. The desktop prompt holds only the workflow name and contract path, so a
+stored prompt cannot go stale. The Actions file needs `CREO_SEO_REF` set to a
+reviewed tag or commit, and runtimes for the adapter commands.
+
+## Mark the run as unattended
+
+An unattended run is marked so the engine refuses a session permission
+(`--owner-said`). The desktop prompt tells the run to start with
+`daily start --unattended` (and `weekly start --unattended` for a weekly run);
+the Actions file sets `CREO_SEO_UNATTENDED=1` for the whole job. Keep one of the
+two in any runner the owner writes.
 
 ## Record it
 
 ```toml
 [schedule]
 runner = "desktop"
-cron = "0 9 * * 1"
-task = "example-seo-weekly"
+cron = "0 9 * * *"
+task = "example-seo-daily"
 paused = false
+
+[cadence]
+weekly_day = "mon"      # the day the weekly run is due
 ```
 
 To stop runs without removing the schedule: `paused = true` with

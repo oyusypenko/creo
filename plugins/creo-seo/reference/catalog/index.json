@@ -371,6 +371,71 @@
    "file": "CRW-08.md"
   },
   {
+   "id": "EDG-01",
+   "title": "Edge setting blocks an AI crawler the owner allows",
+   "class": "crawl",
+   "modules": [
+    "edge"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "edge_config"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "EDG-01.md"
+  },
+  {
+   "id": "EDG-02",
+   "title": "Edge challenge in front of public pages",
+   "class": "crawl",
+   "modules": [
+    "edge"
+   ],
+   "stages": [
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "edge_config"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "EDG-02.md"
+  },
+  {
+   "id": "EDG-03",
+   "title": "Edge redirect the project does not expect",
+   "class": "crawl",
+   "modules": [
+    "edge"
+   ],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "edge_config"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "EDG-03.md"
+  },
+  {
    "id": "GEO-01",
    "title": "AI referral visits fall with no known cause",
    "class": "geo",

@@ -26,7 +26,8 @@ from `panel plan`; only after a yes run
 that one run. Unattended: skip it and list it under "Needs the owner".
 
 **Browser route:** needs a browser tool and assistants already signed in. Follow
-`${CLAUDE_PLUGIN_ROOT}/reference/console-recipes/ai-assistants.md` exactly (new
+`${CLAUDE_PLUGIN_ROOT}/skills/baseline/references/chat-assistants.md` and the
+recipe `${CLAUDE_PLUGIN_ROOT}/reference/console-recipes/ai-assistants.md` (new
 chat per run, prompt unchanged, full answer, cited URLs). For each answer write
 a JSON file outside the repository with: `panel_version`, `prompt_id`, `run_n`,
 `engine` (the id used in the panel file), `model`, `at`, `web_search`

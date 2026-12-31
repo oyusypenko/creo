@@ -16,9 +16,9 @@ def register(subparsers) -> None:
     show = commands.add_parser("show", help="print one ledger")
     show.add_argument("name", choices=ledgers.NAMES)
     show.add_argument("--current", action="store_true",
-                      help="changes only: the latest line per id")
+                      help="changes, action-items: the latest line per id; daily: per date")
     show.set_defaults(func=run_show)
-    check = commands.add_parser("validate", help="check every line of both ledgers")
+    check = commands.add_parser("validate", help="check every line of the ledgers")
     check.set_defaults(func=run_validate)
 
 
@@ -29,9 +29,11 @@ def _contract(args):
 def run_show(args) -> int:
     try:
         path = ledgers.path(_contract(args), args.name)
-        if args.current and args.name != "changes":
-            raise ledgers.LedgerError("--current applies to the changes ledger only")
-        records = list(ledgers.current(path).values()) if args.current else ledgers.read_all(path)
+        if args.current and args.name == "console-actions":
+            raise ledgers.LedgerError("--current does not apply to the console-actions ledger")
+        key = "date" if args.name == "daily" else "id"
+        records = (list(ledgers.current(path, key).values()) if args.current
+                   else ledgers.read_all(path))
     except ledgers.LedgerError as exc:
         print(exc, file=sys.stderr)
         if args.json:

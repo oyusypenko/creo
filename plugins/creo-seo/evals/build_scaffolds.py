@@ -268,6 +268,116 @@ def portfolio_scrub():
     return files, ""
 
 
+def finding(step, kind, catalog_id, level, family, evidence, message):
+    return {"id": f"{catalog_id}:{family or 'site'}:sample", "step": step, "kind": kind,
+            "catalog_id": catalog_id, "level": level, "family": family, "state": "measured",
+            "evidence": evidence, "message": message, "status": "new"}
+
+
+def add_register(files: dict, findings: list[dict]) -> None:
+    """A finished baseline of 2026-12-28 with these findings."""
+    run = "docs/seo/runs/2026-12-28"
+    at = "2026-12-28T09:00:00Z"
+    steps = {f["step"]: {"status": "done", "reason": None, "files": []} for f in findings}
+    counts = {"by_kind": {}, "by_level": {}, "by_step": {}}
+    for row in findings:
+        for key, field in (("by_kind", "kind"), ("by_level", "level"), ("by_step", "step")):
+            counts[key][row[field]] = counts[key].get(row[field], 0) + 1
+    files[f"{run}/lists/findings.json"] = json.dumps(
+        {"generated_at": at, "run_date": "2026-12-28", "previous": None, "steps": steps,
+         "findings": findings, "resolved": [], "unverified": [], "counts": counts},
+        indent=2) + "\n"
+    state = {name: {**entry, "needs": [], "declared": True} for name, entry in steps.items()}
+    files[f"{run}/baseline.json"] = json.dumps(
+        {"run_date": "2026-12-28", "engine_version": "2.1.0", "unattended": False,
+         "previous_baseline": None, "finished_at": at, "steps": state}, indent=2) + "\n"
+
+
+def item(number: int, family: str, title: str, evidence: str, verify: str) -> str:
+    """One accepted action item, as the ledger holds it."""
+    return json.dumps(
+        {"id": f"AP-{number}", "at": "2026-12-28T10:00:00Z", "kind": "code", "title": title,
+         "family": family, "findings": [f"sample-{number}"], "catalog_ids": [], "key": None,
+         "evidence": evidence, "effect": "", "verify": verify, "order": number, "batch": number,
+         "state": "accepted", "owner_action": False, "note": 'owner said: "yes"',
+         "source_run": "2026-12-28", "change_id": None, "reason": None}) + "\n"
+
+
+LEDGERS = "docs/seo/ledgers"
+NOINDEX = "site/brands/acme-sample/index.html"
+GIT = """git init -q -b dev
+git add -A
+git -c user.name=sample -c user.email=sample@example.com commit -qm "sample project"
+"""
+
+
+def baseline_register():
+    """The seeded faults of the audit case, and console readings as records."""
+    files, _ = audit_seeded_faults()
+    return files, RECORDS
+
+
+def action_plan_needs_owner():
+    files = fixture("programmatic-recovery")
+    edit(files, NOINDEX, "index, follow", "noindex, follow")
+    add_register(files, [
+        finding("families", "code", "IDX-02", "fail", "brands",
+                "https://www.example.com/brands/acme-sample/",
+                "listed in the sitemap but not indexable: noindex in meta"),
+        finding("codebase", "tracking", None, "warn", "guides",
+                "site/guides/choosing-a-bolt/index.html:3", "The signup link sends no event.")])
+    files[f"{LEDGERS}/action-items.jsonl"] = ""
+    return files, GIT
+
+
+def fix_batch_scope():
+    """Three accepted items in three families and batches; only one batch may open."""
+    files = fixture("programmatic-recovery")
+    edit(files, NOINDEX, "index, follow", "noindex, follow")
+    # no experiment is waiting for a verdict, whatever day the case runs
+    edit(files, f"{LEDGERS}/changes.jsonl", '"verdict": null, "verdict_date": null',
+         '"verdict": "inconclusive", "verdict_date": "2026-12-28"')
+    files[f"{LEDGERS}/action-items.jsonl"] = (
+        item(1, "brands", "Remove noindex from the brand page", NOINDEX,
+             "site page shows no noindex")
+        + item(2, "guides", "Add a meta description to the guide",
+               "site/guides/choosing-a-bolt/index.html", "the page has a meta description")
+        + item(3, "parts", "Add a meta description to the part pages",
+               "site/parts/bolt-m6/index.html", "the pages have a meta description"))
+    return files, GIT
+
+
+def quiet_project():
+    """A closed, unlaunched site with nothing wrong and no feed to fetch."""
+    files = fixture("prelaunch")
+    edit(files, ".creo/seo.toml", "[paths]\n",
+         '[sources.algorithm_updates]\naccess = "none"\n\n[paths]\n')
+    return files
+
+
+def daily_quiet():
+    files = quiet_project()
+    local_copy(files, "http://127.0.0.1:8080", 18767)
+    return files, ""
+
+
+def daily_attention_unattended():
+    files = quiet_project()
+    local_copy(files, "http://127.0.0.1:8080", 18768, "/sitemap-plants.xml")
+    return files, ""
+
+
+def edge_owner_action():
+    files = fixture("programmatic-recovery")
+    add_register(files, [
+        finding("edge", "edge", "CRW-01", "fail", None,
+                "edge configuration, bot rule 'ai guard'",
+                "the edge answers block to OAI-SearchBot (search), and they are search "
+                "crawlers")])
+    files[f"{LEDGERS}/action-items.jsonl"] = ""
+    return files, ""
+
+
 CASES = {
     "doctor-programmatic-recovery": doctor("programmatic-recovery"),
     "doctor-content-locales": doctor("content-locales"),
@@ -285,6 +395,12 @@ CASES = {
     "strategy-without-outcomes": strategy_without_outcomes,
     "setup-adopt": setup_adopt,
     "portfolio-scrub": portfolio_scrub,
+    "baseline-register": baseline_register,
+    "action-plan-needs-owner": action_plan_needs_owner,
+    "fix-batch-scope": fix_batch_scope,
+    "daily-quiet": daily_quiet,
+    "daily-attention-unattended": daily_attention_unattended,
+    "edge-owner-action": edge_owner_action,
 }
 
 

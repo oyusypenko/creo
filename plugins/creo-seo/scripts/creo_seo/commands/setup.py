@@ -12,7 +12,10 @@ from .. import setup_adopt, setup_detect, setup_write
 from ..contract import ContractError
 from ..resolver import ResolveError, discover
 
-SCHEDULE_TEMPLATES = {"desktop": "desktop-task.md", "actions": "actions-weekly.yml"}
+SCHEDULE_TEMPLATES = {
+    "desktop": {"daily": "desktop-task.md", "weekly": "desktop-task-weekly.md"},
+    "actions": {"daily": "actions-daily.yml", "weekly": "actions-weekly.yml"},
+}
 
 
 def add_value_options(command) -> None:
@@ -54,6 +57,8 @@ def register(subparsers) -> None:
     command.set_defaults(func=run_write)
     command = commands.add_parser("schedule-template", help="print a schedule template; installs nothing")
     command.add_argument("--runner", required=True, choices=sorted(SCHEDULE_TEMPLATES))
+    command.add_argument("--kind", default="daily", choices=("daily", "weekly"),
+                         help="default: daily, the one job that runs whatever is due")
     command.set_defaults(func=run_schedule_template)
 
 
@@ -166,8 +171,9 @@ def run_schedule_template(args) -> int:
         print(f"contract path holds characters a schedule template cannot carry safely: {path}",
               file=sys.stderr)
         return 2
-    template = setup_adopt.TEMPLATES / "schedule" / SCHEDULE_TEMPLATES[args.runner]
+    template = setup_adopt.TEMPLATES / "schedule" / SCHEDULE_TEMPLATES[args.runner][args.kind]
     text = template.read_text(encoding="utf-8").replace("{{CONTRACT_PATH}}", path)
-    print(json.dumps({"runner": args.runner, "contract": path, "text": text}) if args.json else text,
+    print(json.dumps({"runner": args.runner, "kind": args.kind, "contract": path,
+                      "text": text}) if args.json else text,
           end="\n" if args.json else "")
     return 0

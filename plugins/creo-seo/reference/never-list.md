@@ -9,6 +9,7 @@ the step so the owner can do it.
 | Merge a pull request, release, or push or change the release branch | Publishing to the live site is the owner's decision |
 | Push a protected branch | Branch protection is the project's gate |
 | Run a migration or write to production (database, CRM, billing, admin panel) | Not reversible by the engine |
+| Change CDN, DNS or firewall configuration | The plan describes the exact setting; the owner applies it |
 | Request URL removals, or delete a live sitemap | Takes pages out of search; only a sitemap entry that answers 404 and is absent from the index may be removed, and only under an approval |
 | Add, remove or verify a property, site or user; change verification | Changes who controls the site in a console |
 | Lower a crawl rate, change crawl settings, submit a site move, block a URL, use the Search Console AI-features opt-out | Site-wide effect that is hard to see and hard to undo |

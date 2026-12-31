@@ -46,7 +46,7 @@ file can mark an entry as ruled out for that site, with a date and evidence.
 ## 2. Seed entries
 
 The entry files are the source of truth; `catalog list` and
-`reference/catalog/INDEX.md` show the current set (55 entries), and
+`reference/catalog/INDEX.md` show the current set (58 entries), and
 `catalog applicable` the ones that run on one site. Candidates that are not yet
 entries are kept in `reference/catalog/CANDIDATES.md`. The tables below are
 the summary the entries started from.
@@ -153,6 +153,34 @@ Checks marked (port) need a project adapter; the others run from the engine.
 | PRC-05 | SEO checks exist and no pipeline runs them | `live_check` and the project's verify command in the contract; the weekly run calls both | | 3 |
 | PRC-06 | Recipes or scripts are copied between products and drift apart | The extraction test in the plan; one copy in the engine | | 2 |
 
+### Edge configuration
+
+Added in 2.1.0 with the capability `edge_config` ([contract](PROJECT-CONTRACT.md),
+section 4). The check reads the edge record of the run; with no record, or a part
+missing from it, the result is `not_read`. These entries were not seen on a
+reviewed site.
+
+| ID | Problem | Finding | Do not |
+|---|---|---|---|
+| EDG-01 | An edge bot rule or the AI crawler setting blocks or challenges an AI crawler the owner allows (a blocked search crawler is reported under CRW-01) | fail | Change the edge from the engine |
+| EDG-02 | A challenge covers pages of a public family | fail; info before launch | |
+| EDG-03 | The edge redirects the canonical host or a family URL to somewhere the contract does not expect | warn | |
+
+The same check reports a managed robots.txt that differs from the repository's
+under CRW-02 (warn). Long HTML caching and edge rewriting of HTML are info
+findings without an entry. Every fix of an edge finding is the owner's: the
+engine never changes CDN, DNS or firewall configuration.
+
+### Kinds of work
+
+Each finding of a baseline is given one kind of work, which decides who can do
+the item and how the action plan groups it: `code`, `edge`, `console`,
+`schedule`, `content`, `offsite`, `tracking`, `harness` or `decision`. The table
+is data, `reference/fix-kinds.toml`, read in this order: catalog id, catalog
+family prefix (for example `EDG` to `edge`), check name, baseline step. The kind
+of a finding added by reading is the one given with it. `edge` and `decision`
+items are always the owner's, and so is console work on the never list.
+
 ### Candidates, not yet entries
 
 These come from public reports about other toolkits, not from a reviewed
@@ -206,7 +234,7 @@ listed with its diagnosis and does not stop the board.
 
 | Section | Per product |
 |---|---|
-| Standing | Stage, engine version, contract schema, conformance level, whether a statistics panel is configured, date and state of the last run (full, measure only, paused), days since, approval records, catalog entries applicable and disabled |
+| Standing | Stage, engine version, contract schema, conformance level, phase of the action plan with its verified and accepted item counts, whether a statistics panel is configured, date and state of the last run (full, measure only, paused), days since, approval records, catalog entries applicable and disabled |
 | Alarms | Open alarms from the last run |
 | Numbers | The standard run-record columns for the last run and the change against four weeks earlier; "not read" kept as such |
 | Issues | Catalog entries open on this product, each with its state: `open`, `in hold` (until date), `fixed`, `ruled out here`, `waiting on owner` |

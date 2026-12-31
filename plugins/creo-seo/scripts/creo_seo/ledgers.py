@@ -22,7 +22,7 @@ try:
 except ImportError:  # pragma: no cover - not available on Windows
     fcntl = None
 
-NAMES = ("changes", "console-actions")
+NAMES = ("changes", "console-actions", "action-items", "daily")
 
 
 class LedgerError(Exception):

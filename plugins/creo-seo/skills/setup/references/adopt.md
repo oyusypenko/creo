@@ -14,7 +14,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" migrate propose
 ```
 
 Open each mapped file and check that it is what the role means: `plan` the live
-queue, `history` dated changes, `as_built` how indexing works today, `facts`
+queue and routine (the operating plan), `action_plan` a one-time list of fixes,
+`history` dated changes, `as_built` how indexing works today, `facts`
 claims with sources, `local_rules` project rules and ruled-out actions. A wrong
 guess is fixed in the contract, not by renaming the file. The explorer agent
 (`creo-seo:seo-explorer`) can confirm the page family proposals against the
@@ -83,6 +84,11 @@ Actions: `console.sitemap.submit`, `console.sitemap.delete_stale`,
 `console.bing.submit_url`, `console.bing.recheck`, `indexnow.ping`,
 `panel.run`, `paid.api_call`. A broad "go ahead" matches none of them. A line
 asking for something on the never list cannot become an approval.
+
+The project's own skills, scripts and workflows are listed with a verdict by
+`migrate harness` (SKILL.md, step 4). A contract written before the two plans
+has no `action_plan`, `[sources.edge_config]` or `[cadence]`: add them after the
+person says yes (`references/fresh.md`, section 5).
 
 ## 6. Local rules
 
