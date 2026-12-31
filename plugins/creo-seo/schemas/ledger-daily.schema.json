@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One line of daily.jsonl: what one daily run saw",
+  "type": "object",
+  "x-unknown": "warn",
+  "required": ["date", "at", "state", "watches", "attention", "due", "unattended"],
+  "properties": {
+    "date": {"type": "string", "format": "date"},
+    "at": {"type": "string", "format": "date-time"},
+    "state": {"type": "string", "enum": ["ok", "attention", "paused"]},
+    "watches": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "enum": ["ok", "attention", "not_read", "unavailable"]}
+    },
+    "attention": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "due": {
+      "type": "array",
+      "items": {"type": "string", "enum": ["daily", "weekly", "panel", "baseline"]}
+    },
+    "unattended": {"type": "boolean"},
+    "note": {"type": ["string", "null"]}
+  }
+}

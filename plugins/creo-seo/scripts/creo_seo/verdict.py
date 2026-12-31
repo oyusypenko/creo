@@ -8,6 +8,12 @@ ranking updates did not reward, go back to the owner; a verdict is never given
 early and never claims more than its evidence level allows. A change that is
 not live holds its family and is not graded (except evidence check); a
 withdrawn change has no verdict and counts only towards the day's limit.
+
+A change has one of two classes. An ``experiment`` (the default) is all of the
+above. A ``fix`` corrects something broken: it is linked to accepted action
+items, has no prediction and no hold, is judged verified or failed by its
+check, and keeps experiments off its family while it is unverified and for
+``fix_settle_days`` after it is live. The item states follow the change.
 """
 
 from __future__ import annotations
@@ -16,11 +22,14 @@ import re
 import statistics
 from datetime import date, timedelta
 
-from . import ledgers, runstore
+from . import actionplan, ledgers, runstore
 
 DIRECTIONS = ("up", "down", "hold")
 EVIDENCE = ("controlled", "before-after", "check")
 VERDICTS = ("worked", "no effect", "worse", "inconclusive")
+CLASSES = ("experiment", "fix")
+FIX_VERDICTS = ("verified", "failed")
+IN_WORK = ("in_progress", "shipped")
 MIN_SWING_VALUES = 6
 MIN_DAYS = 7
 FAILED = ("no effect", "worse")
@@ -63,6 +72,25 @@ def changes(resolved) -> list[dict]:
     return list(ledgers.current(_ledger(resolved)).values())
 
 
+def class_of(change: dict) -> str:
+    """A line without a class was written by 2.0: an experiment."""
+    return change.get("class") or "experiment"
+
+
+def is_fix(change: dict) -> bool:
+    return class_of(change) == "fix"
+
+
+def experiments(records: list[dict]) -> list[dict]:
+    return [c for c in records if not is_fix(c)]
+
+
+def fix_families(change: dict) -> list[str]:
+    """The given family and every family a linked item names."""
+    found = change.get("families")
+    return found if found is not None else [change.get("family")]
+
+
 def is_withdrawn(change: dict) -> bool:
     return change.get("state") == WITHDRAWN
 
@@ -101,7 +129,7 @@ def failed_twice(records: list[dict], family: str) -> dict[str, dict]:
     recorded on that change on or after its verdict date, lifts the stop.
     """
     by_metric: dict[str, list[dict]] = {}
-    judged = [c for c in records
+    judged = [c for c in experiments(records)
               if c.get("family") == family and c.get("verdict") is not None]
     for change in sorted(judged, key=lambda c: str(c.get("verdict_date") or "")):
         by_metric.setdefault(change.get("metric"), []).append(change)
@@ -130,6 +158,7 @@ def recovery_stop(resolved, records: list[dict], updates: list[dict] | None, tod
         return {"state": "not_evaluated",
                 "detail": "recovery stop not evaluated: pass --updates-file with the output "
                           "of data updates --json"}
+    records = experiments(records)
     made = [c for c in records if not is_withdrawn(c)]
     if not made:
         return {"state": "clear", "detail": "no change has been made yet"}
@@ -156,35 +185,87 @@ def saved_gate(resolved, today: str) -> dict | None:
 
 
 def weekly_gate_reasons(resolved, today: str, family: str | None = None,
-                        metric: str | None = None) -> list[str]:
-    """Why this run's ``weekly gate`` does not allow the change; empty when it does."""
+                        metric: str | None = None, change_class: str = "experiment",
+                        families: list[str] | None = None) -> list[str]:
+    """Why this run's ``weekly gate`` does not allow the change; empty when it does.
+
+    ``families`` names every family a fix batch touches, besides ``family``.
+    """
     saved = saved_gate(resolved, today)
+    if saved is not None and change_class == "fix":
+        saved = saved.get("fix")
     if saved is None:
         return [RUN_GATE_FIRST]
     reasons = []
     if not saved.get("phase_allowed"):
         reasons.append("weekly gate stopped the change phase: "
                        + "; ".join(saved.get("phase_reasons") or ["no reason recorded"]))
-    held = (saved.get("families") or {}).get(family)
-    if family and held and not held.get("change_allowed"):
-        reasons.append(f"weekly gate holds family {family}: " + "; ".join(held.get("reasons", [])))
+    for name in families or ([family] if family else []):
+        held = (saved.get("families") or {}).get(name)
+        if held and not held.get("change_allowed"):
+            reasons.append(f"weekly gate holds family {name}: " + "; ".join(held.get("reasons", [])))
     if metric and metric in (saved.get("unread") or []):
         reasons.append(f"the baseline {metric} could not be read this run")
     return reasons
 
 
+def fix_blocks(resolved, records: list[dict], today: str) -> dict[str, list[str]]:
+    """Families no experiment may open on because of fixes, with the reasons.
+
+    A fix that went live less than ``fix_settle_days`` ago, or action items of
+    the family in progress or shipped, would spoil the experiment's verdict.
+    """
+    now = _day(today, "today")
+    settle = timedelta(days=resolved.effective["policy"]["fix_settle_days"])
+    blocked: dict[str, list[str]] = {}
+    for change in records:
+        if not is_fix(change) or is_withdrawn(change) or not is_live(change, today):
+            continue
+        until = _day(change["live"], "live") + settle
+        if now < until:
+            for name in fix_families(change):
+                blocked.setdefault(name, []).append(
+                    f"fix {change['id']} settles on family {name} until {until}")
+    working: dict[str, list[str]] = {}
+    for item in actionplan.items(resolved.contract).values():
+        if item.get("family") and item["state"] in IN_WORK:
+            working.setdefault(item["family"], []).append(item["id"])
+    for name, ids in working.items():
+        blocked.setdefault(name, []).append(
+            f"family {name} has action items in progress or shipped: {', '.join(sorted(ids))}")
+    return blocked
+
+
+def _due_reason(waiting: list[dict], today: str) -> str:
+    text = "grade first: " + ", ".join(c["id"] for c in waiting)
+    stuck = [c["id"] for c in waiting
+             if (is_fix(c) or c.get("evidence") != "check") and not is_live(c, today)]
+    if stuck:
+        text += f" ({', '.join(stuck)} not live: changes update --live, or changes withdraw)"
+    return text
+
+
 def gate(resolved, *, today: str, family: str | None = None,
          open_alarms: list[str] | None = None, addresses: str | None = None,
-         metric: str | None = None) -> dict:
-    """May a change be opened today? A refusal makes the run measure_only."""
+         metric: str | None = None, change_class: str = "experiment",
+         families: list[str] | None = None, item_count: int = 0) -> dict:
+    """May a change be opened today? A refusal makes the run measure_only.
+
+    For a fix, ``families`` are all families the batch touches (default:
+    ``family``) and ``item_count`` the number of items in it. The experiment
+    limits (changes per run, holds, the failed-twice stop) do not apply to it.
+    """
     _day(today, "today")
+    if change_class not in CLASSES:
+        raise ChangeError(f"class: expected one of: {', '.join(CLASSES)}")
+    fix = change_class == "fix"
     records = changes(resolved)
     paused = bool(resolved.contract.schedule.get("paused"))
-    limit = resolved.effective["policy"]["changes_per_run"]
+    limit = resolved.effective["policy"]["fixes_per_batch" if fix else "changes_per_run"]
     waiting = due(resolved, today)
     holds: dict[str, str] = {}
     unshipped: dict[str, str] = {}
-    for change in records:
+    for change in experiments(records):
         if not _is_open(change):
             continue
         until = str(change.get("hold_until") or "")
@@ -192,37 +273,47 @@ def gate(resolved, *, today: str, family: str | None = None,
             unshipped[change["family"]] = change["id"]
         elif until > today:
             holds[change["family"]] = max(until, holds.get(change["family"], ""))
-    opened = [c for c in records if c.get("opened") == today]
+    opened = [c for c in records if c.get("opened") == today and is_fix(c) == fix]
     reasons = []
     if paused:
         reasons.append("paused: " + str(resolved.contract.schedule.get("paused_reason") or "no reason"))
     if waiting:
-        text = "grade first: " + ", ".join(c["id"] for c in waiting)
-        stuck = [c["id"] for c in waiting
-                 if c.get("evidence") != "check" and not is_live(c, today)]
-        if stuck:
-            text += f" ({', '.join(stuck)} not live: changes update --live, or changes withdraw)"
-        reasons.append(text)
-    if family and family in unshipped:
+        reasons.append(_due_reason(waiting, today))
+    if fix:
+        open_experiments = {c["family"]: c["id"] for c in experiments(records) if _is_open(c)}
+        for name in families or ([family] if family else []):
+            if name in open_experiments:
+                reasons.append(f"family {name} has an experiment that is not judged "
+                               f"({open_experiments[name]}): a fix would spoil its verdict")
+        if opened:
+            reasons.append(f"one fix batch per run: {opened[0]['id']} was opened today")
+        if item_count > limit:
+            reasons.append(f"too many items for one batch: {item_count}, at most {limit}")
+    elif family and family in unshipped:
         reasons.append(f"family {family} is held: {unshipped[family]} is not live yet "
                        "(changes update --live, or changes withdraw)")
     elif family and family in holds:
         reasons.append(f"family {family} is on hold until {holds[family]}")
     holds.update({name: f"{cid} is live (not live yet)" for name, cid in unshipped.items()})
-    if len(opened) >= limit:
-        reasons.append(f"changes per run reached: {len(opened)} of {limit}")
-    elif family and any(c["family"] == family for c in opened):
-        reasons.append(f"family {family} already has a change today")
+    blocked = {} if fix else fix_blocks(resolved, records, today)
+    if family:
+        reasons += blocked.get(family, [])
+    if not fix:
+        if len(opened) >= limit:
+            reasons.append(f"changes per run reached: {len(opened)} of {limit}")
+        elif family and any(c["family"] == family for c in opened):
+            reasons.append(f"family {family} already has a change today")
     if open_alarms and addresses not in open_alarms:
         reasons.append("open alarm(s): " + ", ".join(open_alarms)
                        + "; only a change that addresses one is allowed")
-    if family and metric and metric in failed_twice(records, family):
+    if not fix and family and metric and metric in failed_twice(records, family):
         reasons.append(f"the same fix has failed twice: family {family}, metric {metric}; record "
                        f"the owner's decision with changes decide --family {family} --note TEXT")
     state = "paused" if paused else "measure_only" if reasons else "full"
     return {"change_allowed": not reasons, "reasons": reasons, "run_state": state,
-            "families_on_hold": holds, "due": waiting, "changes_this_run": len(opened),
-            "limit": limit}
+            "class": change_class, "families_on_hold": {} if fix else holds,
+            "fix_holds": {name: "; ".join(found) for name, found in blocked.items()},
+            "due": waiting, "changes_this_run": len(opened), "limit": limit}
 
 
 def _family(resolved, name: str):
@@ -323,6 +414,95 @@ def open_change(resolved, *, family: str, statement: str, metric: str, baseline:
     return record
 
 
+def _fix_items(resolved, family: str | None, ids: list[str]) -> list[dict]:
+    """The items of a batch; only accepted items the engine may ship."""
+    current = actionplan.items(resolved.contract)
+    unknown = [i for i in ids if i not in current]
+    if unknown:
+        raise ChangeError(f"item: no action item: {', '.join(unknown)}")
+    scope = resolved.effective["policy"]["fix_scope"]
+    refused = []
+    for ident in ids:
+        item = current[ident]
+        if item.get("owner_action"):
+            refused.append(f"{ident} is for the owner: the engine never ships it")
+        elif item["state"] == "failed":
+            refused.append(f"{ident} failed: the owner accepts it again first "
+                           f"(actionplan accept {ident} --owner-said TEXT)")
+        elif item["state"] != "accepted":
+            refused.append(f"{ident} is {item['state']}, not accepted")
+        if scope == "family" and family is None and item.get("family"):
+            refused.append(f"{ident} belongs to family {item['family']}; with fix_scope "
+                           "\"family\" a batch without --family takes only site-wide items")
+        elif scope == "family" and item.get("family") not in (None, family):
+            refused.append(f"{ident} belongs to family {item['family']}; with fix_scope "
+                           f"\"family\" this batch is for {family}")
+    if refused:
+        raise GateRefused(refused)
+    return [current[i] for i in ids]
+
+
+def _follow(resolved, change: dict, expected: str, state: str, today: str,
+            reason: str | None = None) -> None:
+    """Move the change's items that are still in ``expected``; others are left alone."""
+    current = actionplan.items(resolved.contract)
+    ids = [i for i in change.get("items", [])
+           if i in current and current[i]["state"] == expected
+           and current[i].get("change_id") == change["id"]]
+    if ids:
+        actionplan.set_state(resolved, ids, state, today=today, change_id=change["id"],
+                             reason=reason)
+
+
+def open_fix(resolved, *, family: str | None = None, statement: str, check: str, items: list[str], today: str,
+             pr: str | None = None, live: str | None = None, addresses: str | None = None,
+             open_alarms: list[str] | None = None) -> dict:
+    """Pass both gates, append a fix change and move its items to in_progress.
+
+    Without ``family`` the batch is site-wide: its items have no family (any
+    family under fix_scope "site"), and ``families`` lists those they name.
+    """
+    now = _day(today, "today")
+    for name, text in (("statement", statement), ("check", check)):
+        if not text or not text.strip():
+            raise ChangeError(f"{name}: required")
+    ids = list(dict.fromkeys(items or []))
+    if not ids:
+        raise ChangeError("item: a fix needs at least one action item")
+    if family is not None:
+        _family(resolved, family)
+    start = _day(live, "live") if live else now
+    settle = timedelta(days=resolved.effective["policy"]["fix_settle_days"])
+    path = _ledger(resolved)
+    saved = saved_gate(resolved, today) or {}
+    alarms = list(dict.fromkeys([*(open_alarms or []), *saved.get("open_alarms", [])]))
+    with ledgers.locked(path.parent):
+        linked = _fix_items(resolved, family, ids)
+        touched = sorted({name for name in (family, *(i.get("family") for i in linked)) if name})
+        verdict = gate(resolved, today=today, family=family, families=touched,
+                       item_count=len(ids), open_alarms=alarms, addresses=addresses,
+                       change_class="fix")
+        refused = verdict["reasons"] + weekly_gate_reasons(
+            resolved, today, family, change_class="fix", families=touched)
+        if refused:
+            raise GateRefused(refused)
+        record = {
+            "id": _next_id(changes(resolved), today), "class": "fix", "opened": today,
+            "family": family or "site", "families": touched, "statement": statement.strip(),
+            "check": check.strip(), "items": ids, "evidence": "check", "pr": pr, "live": live,
+            "grade_on": (start + timedelta(days=MIN_DAYS)).isoformat(),
+            "hold_until": (start + settle).isoformat(), "verdict": None, "verdict_date": None,
+        }
+        if addresses:
+            record["addresses"] = addresses
+        ledgers.append(path, record, "changes")
+    # outside the lock: set_state takes the same folder lock itself
+    actionplan.set_state(resolved, ids, "in_progress", today=today, change_id=record["id"])
+    if live:
+        _follow(resolved, record, "in_progress", "shipped", today)
+    return record
+
+
 def _existing(path, change_id: str) -> dict:
     change = ledgers.current(path).get(change_id)
     if change is None:
@@ -349,7 +529,13 @@ def update_change(resolved, change_id: str, *, today: str, pr: str | None = None
         if is_withdrawn(change):
             raise GateRefused([f"{change_id} was withdrawn"])
         record = {**change, **given}
-        if "live" in given:
+        if "live" in given and is_fix(change):
+            start = _day(given["live"], "live")
+            settle = timedelta(days=resolved.effective["policy"]["fix_settle_days"])
+            record["hold_until"] = (start + settle).isoformat()
+            if _is_open(change):
+                record["grade_on"] = (start + timedelta(days=MIN_DAYS)).isoformat()
+        elif "live" in given:
             start = _day(given["live"], "live")
             until = hold_until(resolved, change["family"], given["live"])
             chosen = change.get("grade_on_chosen",
@@ -364,6 +550,8 @@ def update_change(resolved, change_id: str, *, today: str, pr: str | None = None
                     grade_on = max(grade_on, start + timedelta(days=MIN_DAYS))
                 record["grade_on"] = grade_on.isoformat()
         ledgers.append(path, record, "changes")
+    if "live" in given and is_fix(record):
+        _follow(resolved, record, "in_progress", "shipped", today)
     return record
 
 
@@ -377,9 +565,14 @@ def withdraw_change(resolved, change_id: str, *, reason: str, today: str) -> dic
         change = _existing(path, change_id)
         if not _is_open(change):
             raise GateRefused([f"{change_id} is already {state_of(change)}"])
+        if is_fix(change) and change.get("live"):
+            raise GateRefused([f"{change_id} has a live date: judge it with changes grade "
+                               "--passed or --failed"])
         record = {**change, "state": WITHDRAWN, "withdrawn_reason": reason.strip(),
                   "withdrawn_date": today}
         ledgers.append(path, record, "changes")
+    if is_fix(record):
+        _follow(resolved, record, "in_progress", "accepted", today)
     return record
 
 
@@ -433,7 +626,7 @@ def _judge(change: dict, *, observed, control_observed, threshold: float,
 def grade(resolved, change_id: str, *, today: str, observed: float | None = None,
           control_observed: float | None = None, swing_value: float | None = None,
           passed: bool | None = None, confounders: list[str] | None = None,
-          update_ended: str | None = None) -> dict:
+          update_ended: str | None = None, note: str | None = None) -> dict:
     """Append the verdict line for one change."""
     now = _day(today, "today")
     if swing_value is not None and swing_value < 0:
@@ -443,6 +636,22 @@ def grade(resolved, change_id: str, *, today: str, observed: float | None = None
         change = _existing(path, change_id)
         if is_withdrawn(change):
             raise GateRefused([f"{change_id} was withdrawn"])
+        if is_fix(change):
+            if observed is not None or control_observed is not None or swing_value is not None:
+                raise ChangeError("a fix is judged by its check only: --passed or --failed")
+            record = _fix_verdict(change, today, passed, confounders, note)
+            ledgers.append(path, record, "changes")
+        else:
+            record = None
+    if record is not None:
+        state = record["verdict"]
+        reason = None
+        if state == "failed":
+            reason = record.get("note") or f"the check failed: {record.get('check')}"
+        _follow(resolved, record, "shipped", state, today, reason)
+        return record
+    with ledgers.locked(path.parent):
+        change = _existing(path, change_id)
         early = []
         if change.get("evidence") != "check" and not is_live(change, today):
             early.append(NOT_LIVE)
@@ -469,7 +678,30 @@ def grade(resolved, change_id: str, *, today: str, observed: float | None = None
             record["threshold_source"] = "verdict_min_effect" if swing_value is None else "swing"
         else:
             record["passed"] = passed
+        if note and note.strip():
+            record["note"] = note.strip()
         ledgers.append(path, record, "changes")
+    return record
+
+
+def _fix_verdict(change: dict, today: str, passed: bool | None,
+                 confounders: list[str] | None, note: str | None) -> dict:
+    """verified or failed, from the day the fix is live; there is no hold to wait for."""
+    early = []
+    if not is_live(change, today):
+        early.append(NOT_LIVE)
+    if not _is_open(change):
+        early.append(f"{change['id']} already has the verdict {change['verdict']!r}")
+    if early:
+        raise GateRefused(early)
+    if passed is None:
+        raise ChangeError("a fix: say whether its check passed or failed")
+    if passed and not (note or "").strip():
+        raise ChangeError("say what was checked")
+    record = {**change, "verdict": "verified" if passed else "failed", "verdict_date": today,
+              "passed": passed, "confounders": list(confounders or [])}
+    if note and note.strip():
+        record["note"] = note.strip()
     return record
 
 
@@ -484,7 +716,7 @@ def decide(resolved, *, family: str, note: str, today: str) -> list[dict]:
         raise ChangeError("note: required, what the owner decided")
     path = _ledger(resolved)
     with ledgers.locked(path.parent):
-        records = changes(resolved)
+        records = experiments(changes(resolved))
         targets = list(failed_twice(records, family).values())
         if not targets and resolved.contract.stage == "recovery" and records:
             made = [c for c in records if not is_withdrawn(c)]
@@ -499,10 +731,16 @@ def decide(resolved, *, family: str, note: str, today: str) -> list[dict]:
 
 
 def summary(resolved) -> dict:
-    """Judged changes counted by evidence level and verdict."""
+    """Judged experiments by evidence level and verdict; fixes counted apart."""
+    records = changes(resolved)
     levels: dict[str, dict[str, int]] = {}
-    judged = [c for c in changes(resolved) if c.get("verdict") is not None]
+    judged = [c for c in experiments(records) if c.get("verdict") is not None]
     for change in judged:
         counts = levels.setdefault(change.get("evidence") or "unknown", {})
         counts[change["verdict"]] = counts.get(change["verdict"], 0) + 1
-    return {"judged": len(judged), "by_evidence": levels}
+    result = {"judged": len(judged), "by_evidence": levels}
+    fixes = [c for c in records if is_fix(c)]
+    if fixes:
+        result["fixes"] = {name: sum(c.get("verdict") == name for c in fixes)
+                           for name in FIX_VERDICTS}
+    return result

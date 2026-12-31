@@ -38,12 +38,17 @@ Exit 1: at least one failed. Exit 2: the contract cannot be used.
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" changes due
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" approvals list
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" migrate status
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" actionplan status
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops due
 ```
 
 `changes due` lists changes past their grading date without a verdict;
 `approvals list` shows records that are invalid or expired; `migrate status`
 says whether an older layout applies (preview with `migrate propose`, which
 changes nothing without `--apply`; do not pass `--apply` here).
+`actionplan status` gives the phase (`preparing` while items are open, else
+`operating`) and progress; `ops due` lists the routines that are due, with the
+reason. Exit 3 from either means unavailable: say so.
 
 ## Explain each failed or warned check
 
@@ -62,6 +67,7 @@ One line each: what it means, the fix, who does it.
 | `ledgers.parse` | Ledgers are append-only and written by scripts; report the bad line, do not rewrite it |
 | `changes.due` | The weekly run grades them |
 | `capabilities` | A capability not declared is unsupported, which is a choice, not an error |
+| `plans.*` | `actionplan render` updates the action-plan file; a ledger that does not validate is reported, not rewritten |
 
 For any check not listed, report its message and detail as printed.
 
@@ -73,6 +79,7 @@ For any check not listed, report its message and detail as printed.
 4. Conformance level and what the next level needs, from the `conformance`
    lines. C0 `doctor` and `audit`; C1 weekly run; C2 index governance; C3
    conversion reporting; C4 full GEO track.
-5. Pause state, changes awaiting a verdict, judged changes by evidence level,
-   migration status.
+5. Phase, action-plan progress, what `ops due` says (and why), pause state,
+   changes awaiting a verdict, judged changes by evidence level, migration
+   status.
 6. "Needs the owner": only what a person has to do.

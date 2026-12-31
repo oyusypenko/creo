@@ -19,7 +19,8 @@ A due change blocks a new one, so grade first. Only a live change is graded
 so record the live date or withdraw it (phase 0, section 3). Never grade a
 change that did not ship.
 
-1. `CLI changes due`. Nothing due: go on.
+1. `CLI changes due`. Nothing due: go on. A due change of class `fix` is graded
+   as in phase 0, section 4, with `--passed` or `--failed` and a `--note`.
 2. Take observed numbers from this run's readings:
    `CLI weekly record --dry-run` prints the row the readings give.
 3. For `before-after`, `CLI changes swing --column <metric>` gives the normal
@@ -93,7 +94,7 @@ alarm id). Give `opportunity` only when it came from the site's own numbers.
 
 2. `CLI analyze queue --file <run folder>/candidates.json`. It marks each item
    eligible or says why not (held family, ruled out, undeclared capability, open
-   alarm, recovery stop). Items it cannot rank keep the order you gave: put the
+   alarm, recovery stop, open fixes or the settle window on the family). Items it cannot rank keep the order you gave: put the
    one with the strongest evidence first.
 3. If its stop condition is `met`: propose no change and put the decision under
    "Needs the owner" (they record it with `changes decide`). If `unknown`: say

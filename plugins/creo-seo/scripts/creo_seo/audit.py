@@ -114,7 +114,9 @@ def run_checks(context: checks.Context, only: set[str] | None = None) -> dict:
             continue
         rows = item.func(context)
         if only and item.name not in only:
-            rows = [r for r in rows if r["catalog_id"] in only]
+            # An unread edge stays: selecting its id must never turn it into a pass.
+            rows = [r for r in rows if r["catalog_id"] in only
+                    or (item.name == "edge" and r["state"] == "not_read")]
         findings += rows
         ran_checks.append(item.name)
         ran_ids |= ids - set(contract.disabled_checks)
@@ -123,14 +125,28 @@ def run_checks(context: checks.Context, only: set[str] | None = None) -> dict:
             "base": context.view.base or context.view.public_origin,
             "family": context.only_family, "checks_run": ran_checks, "findings": findings,
             "disabled": disabled, "not_run": _not_run(context, ran_ids),
+            "only": sorted(only) if only else None,
             "caveats": [CAVEAT] if "parity" in ran_checks else []}
 
 
 def save(context: checks.Context, document: dict) -> Path:
-    """One file per family, so that parallel runs do not overwrite each other."""
+    """One file per family, so that parallel runs do not overwrite each other.
+
+    The edge check also has its own file, which the baseline reads; a run of
+    that check alone writes only it, so it never replaces the full audit. A run
+    narrowed to some catalog ids is partial and leaves that file alone.
+    """
+    run_date = context.today.isoformat()
     name = f"audit.{context.only_family}" if context.only_family else "audit"
-    return runstore.save_json(context.contract, context.today.isoformat(), f"checks/{name}.json",
-                              document)
+    only = document.get("only")
+    if "edge" in document["checks_run"] and (only is None or "edge" in only):
+        own = {**document, "family": None, "checks_run": ["edge"],
+               **{key: [r for r in document[key] if r["id"].startswith("edge:")]
+                  for key in ("findings", "disabled")}}
+        path = runstore.save_json(context.contract, run_date, "checks/edge.json", own)
+        if document["checks_run"] == ["edge"]:
+            return path
+    return runstore.save_json(context.contract, run_date, f"checks/{name}.json", document)
 
 
 def unique(findings: list[dict]) -> list[dict]:

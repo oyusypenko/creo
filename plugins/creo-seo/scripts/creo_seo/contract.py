@@ -22,8 +22,11 @@ SEARCH_CAPABILITIES = ("search_performance", "bing_performance")
 CAPABILITIES = (
     "search_performance", "search_ai_performance", "index_totals", "url_inspection",
     "sitemaps_status", "bing_performance", "bing_ai_performance", "links", "crawler_logs",
-    "analytics", "outcomes", "assistant_usage", "ai_panel", "algorithm_updates",
+    "analytics", "outcomes", "assistant_usage", "ai_panel", "algorithm_updates", "edge_config",
 )
+ROLES = (
+    "plan", "action_plan", "history", "as_built", "run_record", "runs_dir", "facts", "local_rules",
+    "approvals", "ledgers_dir", "prompt_panel", "drafts_dir", "upstream_outbox")
 
 _SECRET_KEY = re.compile(r"(token|secret|password|passwd|key)s?$", re.IGNORECASE)
 _ENV_NAME = re.compile(r"^(?=.*_)[A-Z_][A-Z0-9_]{0,63}$")
@@ -96,6 +99,7 @@ class Contract:
         # The resolver replaces these with the values left after precedence.
         self.effective_policy: dict = dict(data.get("policy", {}))
         self.effective_alarms: dict = dict(data.get("alarms", {}))
+        self.effective_cadence: dict = dict(data.get("cadence", {}))
 
     def has_module(self, name: str) -> bool:
         return name in self.modules
@@ -131,6 +135,9 @@ class Contract:
 
     def alarm(self, key: str, default=None):
         return self.effective_alarms.get(key, default)
+
+    def cadence(self, key: str, default=None):
+        return self.effective_cadence.get(key, default)
 
 
 def parse_engine_range(text: str) -> list[tuple[str, tuple[int, ...]]]:

@@ -25,7 +25,9 @@ def files_of(root):
 
 def test_fresh_project_passes_doctor(tmp_path):
     created = setup_write.write(tmp_path, setup_write.load_answers(ANSWERS), date(2026, 1, 5))
-    assert len(created) == 10 and len(files_of(tmp_path)) == 10
+    assert len(created) == 13 and len(files_of(tmp_path)) == 13
+    for name in ("daily", "action-items"):
+        assert (tmp_path / f"docs/seo/ledgers/{name}.jsonl").read_text() == ""
     assert failures(tmp_path) == []
     assert "## 2026-01-05" in (tmp_path / "docs/seo/HISTORY.md").read_text()
 
@@ -73,25 +75,42 @@ def test_command_line(tmp_path):
     args = ["--json", "setup", "write", str(root), "--answers", str(tmp_path / "answers.json")]
     code, out, err = run_cli(args)
     assert code == 0, err
-    assert len(json.loads(out)["created"]) == 10
+    assert len(json.loads(out)["created"]) == 13
     assert run_cli(args)[0] == 1
 
 
-def test_schedule_templates(tmp_path):
-    code, out, err = run_cli(["setup", "schedule-template", "--runner", "desktop"], cwd=tmp_path)
+def schedule(tmp_path, runner, *kind):
+    code, out, err = run_cli(["setup", "schedule-template", "--runner", runner, *kind],
+                             cwd=tmp_path)
     assert code == 0, err
-    body = out.split("---\n", 2)[2].strip()
+    return out
+
+
+@pytest.mark.parametrize("kind, skill, start", [
+    ([], "daily", "daily start --unattended"),
+    (["--kind", "daily"], "daily", "daily start --unattended"),
+    (["--kind", "weekly"], "weekly", "weekly start --unattended"),
+])
+def test_desktop_schedule_templates(tmp_path, kind, skill, start):
+    body = schedule(tmp_path, "desktop", *kind).split("---\n", 2)[2].strip()
     first, *_, last = body.splitlines()
-    assert "unattended" in first and "weekly start --unattended" in first
+    assert "unattended" in first and start in first and "never pass `--owner-said`" in first
     assert "export " not in body
-    assert last == "/creo-seo:weekly --contract .creo/seo.toml"
-    code, out, _ = run_cli(["setup", "schedule-template", "--runner", "actions"], cwd=tmp_path)
-    assert code == 0
-    commands = [line for line in out.splitlines() if not line.lstrip().startswith("#")]
-    text = "\n".join(commands)
+    assert last == f"/creo-seo:{skill} --contract .creo/seo.toml"
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("kind, cron, commands", [
+    ([], "0 7 * * *", (" doctor ", " ops due ", " daily start --unattended ", " daily check ")),
+    (["--kind", "weekly"], "0 9 * * 1", (" doctor ", " site verify ")),
+])
+def test_actions_schedule_templates(tmp_path, kind, cron, commands):
+    out = schedule(tmp_path, "actions", *kind)
+    text = "\n".join(line for line in out.splitlines() if not line.lstrip().startswith("#"))
     assert 'CREO_SEO_CONTRACT: ".creo/seo.toml"' in text and "contents: read" in text
+    assert f'cron: "{cron}"' in text
     for forbidden in ("git commit", "git push", "create-pull-request", "claude", "secrets.", ": write"):
         assert forbidden not in text.lower()
     assert '  CREO_SEO_UNATTENDED: "1"' in text
-    assert " doctor --contract" in text and " site verify --contract" in text
+    assert all(command in text for command in commands)
     assert list(tmp_path.iterdir()) == []

@@ -50,6 +50,18 @@ Not done:
 - No pip package of the scripts.
 - `claude plugin validate . --strict` at the repository root fails on one warning (`CLAUDE.md` at the plugin root).
 
+## Status of 2.1.0 (2026-12-31)
+
+2.1.0 adds two plans: the baseline with its findings register, the action plan
+and its ledger, fixes as a second class of change, edge configuration reading
+and checks, the harness review, and the `daily` and `ops` routines with one
+daily scheduled job. Onboarding is now setup, `doctor`, baseline, the owner's
+confirmation of the action plan, fix batches, strategy, then the daily job; the
+weekly loop of phase 2 also carries one fix batch. It was built on fixtures;
+nothing is verified against a live service, and no real scheduler has run the
+daily job. Specification:
+[project contract, sections 12 to 16](../../plugins/creo-seo/docs/PROJECT-CONTRACT.md).
+
 ## Scope
 
 This plan covers work in the Creo repository

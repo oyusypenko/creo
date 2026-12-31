@@ -12,13 +12,15 @@ import json
 import os
 import re
 import tempfile
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import credentials, envelope as envelope_module, minischema
 from .contract import Contract
 
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+STATE_FILES = ("plan.json", "daily.json", "baseline.json")
+UNATTENDED_HOURS = 6  # how long one unattended start withholds session permissions
 
 
 class RunStoreError(ValueError):
@@ -133,23 +135,61 @@ def list_readings(contract: Contract, run_date: str) -> dict[str, dict]:
             for path in sorted(folder.glob("*.json"))}
 
 
-def unattended(contract: Contract, run_date: str) -> bool:
-    """Does plan.json of this run date say the run is unattended?
+def unattended(contract: Contract, run_date: str, now: datetime | None = None) -> bool:
+    """Is a session permission withheld for this run date?
 
-    A plan that cannot be read counts as unattended: the answer only ever
-    withholds a session permission.
+    Yes with CREO_SEO_UNATTENDED=1, or when a weekly, daily or baseline run of
+    the date was started unattended less than UNATTENDED_HOURS ago. A flag
+    without a time (written by 2.0) counts for the whole date. A state file that
+    cannot be read counts too: the answer only ever withholds a permission.
     """
+    if os.environ.get("CREO_SEO_UNATTENDED") == "1":
+        return True
+    now = now or datetime.now(timezone.utc)
+    return any(_still_marked(_state(contract, run_date, name), now) for name in STATE_FILES)
+
+
+def unattended_mark(contract: Contract, run_date: str, name: str, flag: bool) -> dict:
+    """The keys a ``start`` stores in its state file ``name``.
+
+    An unattended start stamps the time; any other start keeps what is there.
+    """
+    saved = _state(contract, run_date, name)
+    if flag or os.environ.get("CREO_SEO_UNATTENDED") == "1" or saved is _UNREADABLE:
+        return {"unattended": True,
+                "unattended_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    kept = {"unattended": bool(saved.get("unattended"))}
+    if saved.get("unattended_at"):
+        kept["unattended_at"] = saved["unattended_at"]
+    return kept
+
+
+_UNREADABLE: dict = {"unattended": True}
+
+
+def _state(contract: Contract, run_date: str, name: str) -> dict:
+    """A state file of the run; empty when there is none."""
     try:
-        path = run_dir(contract, run_date) / "plan.json"
+        path = run_dir(contract, run_date) / name
     except RunStoreError:
-        return False  # no runs folder or no such date: there is no plan
+        return {}  # no runs folder or no such date: there is no state
     if not path.is_file():
+        return {}
+    try:
+        state = load_json(contract, run_date, name)
+    except (OSError, RunStoreError):
+        return _UNREADABLE
+    return state if isinstance(state, dict) else _UNREADABLE
+
+
+def _still_marked(state: dict, now: datetime) -> bool:
+    if not state.get("unattended"):
         return False
     try:
-        plan = load_json(contract, run_date, "plan.json")
-    except (OSError, RunStoreError):
-        return True
-    return not isinstance(plan, dict) or bool(plan.get("unattended"))
+        since = now - datetime.fromisoformat(state["unattended_at"])
+    except (KeyError, TypeError, ValueError):
+        return True  # no usable time
+    return since < timedelta(hours=UNATTENDED_HOURS)
 
 
 def previous_run(contract: Contract, before: str) -> str | None:

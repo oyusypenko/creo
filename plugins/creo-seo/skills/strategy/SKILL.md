@@ -1,6 +1,6 @@
 ---
 name: strategy
-description: Build or refresh the conversion strategy - funnel, query map, opportunity ranking from the site's own numbers, monitoring in conversions and a queue - and write it into the plan file after the person confirms. Use when deciding what to work on; requires a project contract (.creo/seo.toml).
+description: Build or refresh the conversion strategy - funnel, query map, opportunity ranking from the site's own numbers, monitoring in conversions and a queue - and write it into the operating plan after the person confirms. Use when deciding what to work on; requires a project contract (.creo/seo.toml).
 argument-hint: "[focus: a family, a topic, or refresh]"
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" *)
 ---
@@ -40,8 +40,21 @@ rules: `${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`.
 - Unattended: never wait; do not write the plan file; report the draft under
   "Needs the owner".
 
+## The two plans
+
+This workflow writes Plan 2, the **operating plan** (role `plan`): strategy,
+experiment queue and routine. Plan 1, the **action plan** (role
+`action_plan`), holds the fixes from the baseline: read it, do not edit it.
+
 ## Steps
 
+0. **Baseline and action plan.** `engine ops status`. "baseline: none" (no
+   finished baseline): say so and offer `/creo-seo:baseline` first, because a
+   strategy without it guesses at what is broken; continue only if the person
+   wants to (unattended: continue and say it under "Not read"). With an action
+   plan, `engine actionplan list` gives the items not yet verified or dropped:
+   queue no experiment on their families (the queue script itself holds only
+   families with a fix in progress, shipped or settling).
 1. **Funnel.** Read `[funnel]` in the contract: ordered steps and the primary
    one. No funnel: ask the person what counts as a conversion, propose the
    contract lines and stop ranking until they are there.
@@ -63,14 +76,18 @@ rules: `${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`.
 6. **Monitoring.** `engine stats watch` and the ladder in
    `references/funnel-and-panel.md`.
 7. **Queue.** Follow `references/queue.md` (`engine analyze queue --file <file>`).
-   Its eligibility answer is binding.
+   Its eligibility answer is binding; leave the families of step 0 out of the
+   candidates.
 8. **Draft and confirm.** Show the strategy in the conversation in the outline
    below, with what was not read and "To confirm". Ask the person to confirm or
    correct it.
 9. **Write.** Only after a yes, edit the file of the contract's `plan` role (path
-   in the contract state): update its sections in place, keep owner items and
-   history it already holds, delete nothing you did not write without saying so.
-   It is a working-tree edit; commit or a pull request only when asked, per
+   in the contract state): update its sections in place (a new file has Goal,
+   Strategy, Routine, Experiment queue, Need from the owner), keep owner items
+   and history it already holds, delete nothing you did not write without saying
+   so. Do not write between the `creo:routine` markers. Then `engine ops render`,
+   which writes the routine table there. It is a working-tree edit; commit or a
+   pull request only when asked, per
    `${CLAUDE_PLUGIN_ROOT}/reference/change-workflow.md`.
 
 ## Outline of the strategy
@@ -85,6 +102,7 @@ rules: `${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`.
                         alternative pages; refreshes of decayed money pages;
                         informational content that carries first-party data
 ### Queue               eligible items in order, then held items with reason
+                        (written into "Experiment queue" of the plan file)
 ### Monitoring          the ladder and the open alerts
 ### Not read            source and reason
 ### To confirm          claims without a source

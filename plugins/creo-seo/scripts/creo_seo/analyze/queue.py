@@ -4,6 +4,7 @@ Order uses only the plan's fields: opportunity x confidence x ICP fit over
 effort in days. An item without those numbers keeps its input place after the
 ordered ones. Eligibility is enforced here: a held family, a catalog id ruled
 out in the local rules or disabled in the contract, an undeclared capability,
+a fix accepted, in work or settling on the family,
 an open alarm the item does not address, and in stage recovery the stop
 condition after two ranking updates without movement.
 """
@@ -13,7 +14,7 @@ from __future__ import annotations
 import re
 from datetime import timedelta
 
-from .. import catalog, run_record, runstore, verdict
+from .. import actionplan, catalog, run_record, runstore, verdict
 from ..collectors import parse_day
 from . import ESTIMATED, NOT_READ, declared, item, known, loss, result, tidy, windows
 
@@ -151,6 +152,10 @@ def build(resolved, run_date: str, today: str, candidates) -> dict:
     stored = runstore.load_json(contract, run_date, "lists/opportunity.json")
     known_families = {f.id for f in contract.families}
 
+    # Advice only: accepted items do not block ``verdict.gate``.
+    accepted = {i["family"] for i in actionplan.items(contract).values()
+                if i["state"] == "accepted" and i.get("family") and not i.get("owner_action")}
+
     items = []
     for number, candidate in enumerate(candidates, 1):
         family, ident = candidate["family"], candidate.get("catalog_id")
@@ -159,6 +164,10 @@ def build(resolved, run_date: str, today: str, candidates) -> dict:
             reasons.append(f"unknown family {family}")
         if family in gate["families_on_hold"]:
             reasons.append(f"family {family} is on hold until {gate['families_on_hold'][family]}")
+        if family in gate["fix_holds"]:
+            reasons.append(gate["fix_holds"][family])
+        if family in accepted:
+            reasons.append(f"family {family} has accepted fixes: ship them first")
         if ident in rules:
             reasons.append(f"{ident} is measured or ruled out in the local rules: {rules[ident]}")
         if ident in contract.disabled_checks:

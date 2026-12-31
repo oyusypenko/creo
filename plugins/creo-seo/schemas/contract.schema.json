@@ -164,6 +164,10 @@
           "type": "string",
           "minLength": 1
         },
+        "action_plan": {
+          "type": "string",
+          "minLength": 1
+        },
         "history": {
           "type": "string",
           "minLength": 1
@@ -965,6 +969,28 @@
           "required": [
             "access"
           ]
+        },
+        "edge_config": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "mcp",
+                "export",
+                "browser",
+                "none"
+              ]
+            }
+          },
+          "required": [
+            "access"
+          ]
         }
       }
     },
@@ -1156,6 +1182,21 @@
               ]
             }
           }
+        },
+        "fixes_per_batch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fix_scope": {
+          "type": "string",
+          "enum": [
+            "family",
+            "site"
+          ]
+        },
+        "fix_settle_days": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
@@ -1256,6 +1297,35 @@
         "paused_date": {
           "type": "string",
           "format": "date"
+        }
+      }
+    },
+    "cadence": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "daily": {
+          "type": "boolean"
+        },
+        "weekly_day": {
+          "type": "string",
+          "enum": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ]
+        },
+        "panel_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "baseline_days": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

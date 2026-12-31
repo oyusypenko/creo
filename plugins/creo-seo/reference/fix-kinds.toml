@@ -1,0 +1,56 @@
+# Which kind of work a finding of the baseline needs.
+# Looked up in this order: catalog id, catalog family prefix, check name, step.
+# Kinds: code, edge, console, schedule, content, offsite, tracking, harness, decision.
+
+default = "code"
+
+[catalog]
+"CRW-01" = "edge"
+"CRW-02" = "edge"
+"CRW-07" = "edge"
+"GEO-01" = "tracking"
+"GEO-02" = "content"
+"GEO-03" = "offsite"
+"GEO-04" = "code"
+"GEO-05" = "decision"
+"LCH-03" = "offsite"
+"MSR-05" = "console"
+"MSR-06" = "schedule"
+"PRC-01" = "decision"
+"PRC-02" = "schedule"
+"PRC-03" = "schedule"
+
+[prefix]
+ATR = "tracking"
+CNT = "content"
+CRW = "code"
+EDG = "edge"
+GEO = "content"
+IDX = "code"
+LCH = "code"
+LOC = "code"
+MSR = "tracking"
+PRC = "harness"
+PRV = "code"
+TRU = "offsite"
+
+# The check name is the finding id up to ":"; a dotted name also matches its first part.
+[check]
+crawl = "code"
+edge = "edge"
+harness = "harness"
+
+[step]
+contract = "decision"
+harness = "harness"
+codebase = "code"
+site = "code"
+families = "code"
+search_google = "console"
+search_bing = "console"
+geo_access = "code"
+geo_panel = "content"
+offsite = "offsite"
+edge = "edge"
+tracking = "tracking"
+analysis = "content"

@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "lists/findings.json: the findings register of one baseline",
+  "type": "object",
+  "x-unknown": "warn",
+  "required": [
+    "generated_at",
+    "run_date",
+    "previous",
+    "steps",
+    "findings",
+    "resolved",
+    "counts"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_date": {
+      "type": "string",
+      "minLength": 1
+    },
+    "previous": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "steps": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "reason",
+          "files"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "pending",
+              "done",
+              "not_read",
+              "skipped"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "x-unknown": "warn",
+        "required": [
+          "id",
+          "step",
+          "kind",
+          "catalog_id",
+          "level",
+          "family",
+          "state",
+          "evidence",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "step": {
+            "enum": [
+              "contract",
+              "harness",
+              "codebase",
+              "site",
+              "families",
+              "search_google",
+              "search_bing",
+              "geo_access",
+              "geo_panel",
+              "offsite",
+              "edge",
+              "tracking",
+              "analysis"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "code",
+              "edge",
+              "console",
+              "schedule",
+              "content",
+              "offsite",
+              "tracking",
+              "harness",
+              "decision"
+            ]
+          },
+          "catalog_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "level": {
+            "enum": [
+              "fail",
+              "warn",
+              "info"
+            ]
+          },
+          "family": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "measured",
+              "sampled",
+              "estimated"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "new",
+              "persisting"
+            ]
+          },
+          "check": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "x-unknown": "warn",
+              "required": ["id", "step", "level", "message", "evidence"]
+            }
+          }
+        }
+      }
+    },
+    "resolved": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unverified": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "x-unknown": "warn",
+        "required": [
+          "id",
+          "step",
+          "kind",
+          "catalog_id",
+          "level",
+          "family",
+          "state",
+          "evidence",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "step": {
+            "enum": [
+              "contract",
+              "harness",
+              "codebase",
+              "site",
+              "families",
+              "search_google",
+              "search_bing",
+              "geo_access",
+              "geo_panel",
+              "offsite",
+              "edge",
+              "tracking",
+              "analysis"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "code",
+              "edge",
+              "console",
+              "schedule",
+              "content",
+              "offsite",
+              "tracking",
+              "harness",
+              "decision"
+            ]
+          },
+          "catalog_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "level": {
+            "enum": [
+              "fail",
+              "warn",
+              "info"
+            ]
+          },
+          "family": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "measured",
+              "sampled",
+              "estimated"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "new",
+              "persisting"
+            ]
+          },
+          "check": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "x-unknown": "warn",
+              "required": ["id", "step", "level", "message", "evidence"]
+            }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "by_kind",
+        "by_level",
+        "by_step"
+      ],
+      "properties": {
+        "by_kind": {
+          "type": "object"
+        },
+        "by_level": {
+          "type": "object"
+        },
+        "by_step": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

@@ -44,7 +44,8 @@ claude plugin install creo-seo@creo --scope user
 
 - One user-scope install serves every project; each project has its own
   contract, `.creo/seo.toml`.
-- Skills are invoked as `/creo-seo:<workflow>`; start with `/creo-seo:setup`.
+- Skills are invoked as `/creo-seo:<workflow>`; start with `/creo-seo:setup`,
+  then `doctor` and `baseline`. The one scheduled job is `/creo-seo:daily`.
 - It needs Python 3.11 or newer. API clients are optional, for sources
   declared with `access = "api"`: `pip install -r plugins/creo-seo/scripts/requirements.txt`.
 - The script install below does not carry it.

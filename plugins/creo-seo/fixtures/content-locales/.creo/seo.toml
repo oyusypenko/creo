@@ -22,6 +22,7 @@ local_url = "http://localhost:4000"
 
 [paths]
 plan = "docs/seo/PLAN.md"
+action_plan = "docs/seo/ACTION-PLAN.md"
 history = "docs/seo/HISTORY.md"
 as_built = "docs/seo/README.md"
 run_record = "docs/seo/runs/weekly.csv"

@@ -38,7 +38,8 @@ doc_commit = "docs(seo): week {date}"
 # land = "bin/land {branch}"            # only with integrate = "command"
 
 [paths]
-plan = "docs/seo/PLAN.md"
+plan = "docs/seo/PLAN.md"          # Plan 2: the operating plan (recurring)
+action_plan = "docs/seo/ACTION-PLAN.md"   # Plan 1: the one-time action plan
 history = "docs/seo/HISTORY.md"
 as_built = "docs/seo/README.md"
 run_record = "docs/seo/runs/weekly.csv"
@@ -73,7 +74,7 @@ property = "{{SEARCH_PROPERTY}}"   # sc-domain:example.com
 
 # Other capabilities: search_ai_performance, index_totals, url_inspection,
 # sitemaps_status, bing_performance, bing_ai_performance, links, crawler_logs,
-# analytics, outcomes, assistant_usage, ai_panel, algorithm_updates.
+# analytics, outcomes, assistant_usage, ai_panel, algorithm_updates, edge_config.
 # A capability that is not declared is unsupported; access = "none" declares it
 # absent.
 # [sources.url_inspection]
@@ -81,6 +82,10 @@ property = "{{SEARCH_PROPERTY}}"   # sc-domain:example.com
 # access = "api"
 # credentials_env = "GSC_KEY_FILE"
 # sample_per_family = 200
+# What the CDN or edge in front of the site is set to do; read, never changed.
+# [sources.edge_config]
+# access = "export"                # mcp | export | browser | none
+# provider = "example CDN"
 # IndexNow (not a capability): the key is named by environment variable.
 # [sources.indexnow]
 # access = "api"                    # api | none
@@ -130,6 +135,9 @@ paid_api = "ask"                   # ask | never | capped
 # noindex_lookback_days = 90
 # request_indexing_per_run = 5
 # verdict_min_effect = 0.10      # smallest relative move a verdict counts, 0 to 1
+# fixes_per_batch = 10           # may only be lower than the engine default
+# fix_scope = "family"           # family: one fix batch touches one page family; site: any
+# fix_settle_days = 14           # no experiment on a family this long after a live fix
 # domain_review = ["agents/domain-expert"]
 # no_fetch_file = "config/no-fetch.txt"
 
@@ -151,6 +159,13 @@ paid_api = "ask"                   # ask | never | capped
 # ai_zero_click_min_impressions = 500
 # crawler_5xx_share = 0.01
 # conversions_drop = 0.30
+
+# How often each routine is due.
+# [cadence]
+# daily = true                   # the daily watch runs
+# weekly_day = "mon"             # mon .. sun
+# panel_days = 28                # prompt panel: days after the last one
+# baseline_days = 90             # new baseline: days after the last finished one
 
 # [schedule]
 # runner = "desktop"               # desktop | actions | cloud

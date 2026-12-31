@@ -33,6 +33,7 @@ verify = "python3 -m compileall -q scripts"
 
 [paths]
 plan = "docs/seo/PLAN.md"
+action_plan = "docs/seo/ACTION-PLAN.md"
 history = "docs/seo/HISTORY.md"
 as_built = "docs/seo/README.md"
 run_record = "docs/seo/runs/weekly.csv"
@@ -87,6 +88,10 @@ site = "https://www.example.com/"
 [sources.outcomes]
 access = "command"
 
+[sources.edge_config]
+access = "export"
+provider = "sample CDN"
+
 [adapters]
 family_counts = "python3 scripts/seo/family_counts.py"
 index_policy = "python3 scripts/seo/index_policy.py"
@@ -113,11 +118,31 @@ paid_api = "ask"
 [alarms]
 indexed_drop_week = 0.15
 
+[cadence]
+daily = true
+weekly_day = "mon"
+panel_days = 28
+baseline_days = 90
+
 [schedule]
 runner = "desktop"
 cron = "0 9 * * 1"
 task = "sample-seo-weekly"
 paused = false
+CREO_EOF
+cat > docs/seo/ACTION-PLAN.md <<'CREO_EOF'
+# SEO action plan: partsbin-sample
+
+The one-time plan that follows the first full audit: its items are worked through in batches.
+The engine writes only between the two markers below; change items with `actionplan`.
+
+<!-- creo:action-plan:start -->
+
+No items yet.
+
+<!-- creo:action-plan:end -->
+
+## Owner notes
 CREO_EOF
 cat > docs/seo/HISTORY.md <<'CREO_EOF'
 # SEO history: partsbin-sample

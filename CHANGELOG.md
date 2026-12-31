@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [creo-seo 2.1.0] - 2026-12-31
+
+A project now has two plans: a one-time action plan from a full first audit, and
+the recurring operating plan. The root `creo` plugin stays at 2.0.0.
+
+### Added
+- `/creo-seo:baseline` and the `baseline` command group: a full first audit read into one findings register, stable finding ids, new, persisting and resolved between baselines
+- Action plan: the role `action_plan`, the ledger `action-items.jsonl`, the `actionplan` command group; items are accepted only with the owner's words
+- Fixes as a second class of change (`changes open --class fix`): no prediction and no hold, verified or failed by a check, one batch a run, with their own gate; a live fix keeps experiments off its family for `policy.fix_settle_days`
+- Edge configuration: capability `edge_config`, a record written from a connected server, dashboard or export, seven checks, catalog entries EDG-01 to EDG-03; a floor line forbids changing edge, DNS or firewall configuration
+- Harness review: `migrate harness` says which of the project's own SEO skills, scripts and jobs to replace, adapt, keep or review
+- `/creo-seo:daily`, the `daily` and `ops` command groups and the ledger `daily.jsonl`; one daily scheduled job runs whatever routine is due
+- Policy keys `fixes_per_batch`, `fix_scope`, `fix_settle_days`; `[cadence]`
+- `setup schedule-template --kind daily|weekly`; `site robots`, `site sitemaps` and `site verify` can save their results to the run
+
+### Changed
+- The role `plan` is the operating plan; its template has a routine block the engine renders
+- Schedule templates are daily by default; the weekly-only variants are kept
+- `doctor` checks the action plan and reports the phase; the portfolio board shows it
+- `analyze queue` holds candidates on families with open fixes or inside the settle window
+
+### Compatibility
+A 2.0 contract stays valid and nothing has to be migrated. Without
+`paths.action_plan`, the commands that need it exit 3.
+
+### Never run against live services
+Tests use recorded and synthetic data only. Besides what 2.0.0 lists: edge
+configuration read through a connected server or a dashboard, chat assistants
+asked by hand, the daily job on a real scheduler, and a baseline, action plan or
+fix batch on a real project. The eval suite is written, not run.
+
 ## [creo-seo 2.0.0] - 2026-12-30
 
 The SEO part becomes its own engine in `plugins/creo-seo/`: project-agnostic,

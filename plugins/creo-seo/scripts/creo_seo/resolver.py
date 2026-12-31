@@ -128,7 +128,7 @@ def _apply(key: str, rule: dict, value, stage: str) -> tuple[object, str | None]
 def _precedence(contract: Contract) -> tuple[dict, list[str]]:
     defaults = load_defaults()
     effective, notes = {}, []
-    for section in ("policy", "alarms"):
+    for section in ("policy", "alarms", "cadence"):
         declared = contract.data.get(section, {})
         values = dict(declared)
         for key, rule in defaults.get(section, {}).items():
@@ -147,6 +147,7 @@ def _precedence(contract: Contract) -> tuple[dict, list[str]]:
             family.hold_weeks = floor
     contract.effective_policy = effective["policy"]
     contract.effective_alarms = effective["alarms"]
+    contract.effective_cadence = effective["cadence"]
     return effective, notes
 
 

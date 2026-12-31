@@ -22,11 +22,10 @@ from pathlib import Path
 from . import contract as contract_module
 from . import setup_detect as sd
 
-FILE_ROLES = ("plan", "history", "as_built", "run_record", "facts", "local_rules", "approvals",
+FILE_ROLES = ("plan", "action_plan", "history", "as_built", "run_record", "facts", "local_rules", "approvals",
               "prompt_panel")
 DIRECTORY_ROLES = ("runs_dir", "ledgers_dir", "drafts_dir", "upstream_outbox")
-ROLES = ("plan", "history", "as_built", "run_record", "runs_dir", "facts", "local_rules",
-         "approvals", "ledgers_dir", "prompt_panel", "drafts_dir", "upstream_outbox")
+ROLES = contract_module.ROLES
 TEMPLATES = Path(__file__).resolve().parents[2] / "templates"
 
 _SEO_PATH = re.compile(r"(^|[/_.-])(seo|geo|gsc|indexing|search[-_]console)([/_.-]|$)", re.IGNORECASE)
@@ -37,7 +36,8 @@ _DATE_IN_NAME = re.compile(r"(\d{4})-?(\d{2})-?(\d{2})")
 
 # Role: (file stem pattern, score)
 _DOC_NAMES = {
-    "plan": ((r"^(seo[-_])?plan$", 6), (r"^seo[-_]plan[-_]?\d*", 5), (r"(plan|roadmap|backlog|queue)", 3)),
+    "plan": ((r"^(seo[-_])?plan$", 6), (r"^seo[-_]plan[-_]?\d*", 5), (r"^(?!.*action[-_]?plan).*(plan|roadmap|backlog|queue)", 3)),
+    "action_plan": ((r"^(seo[-_])?action[-_]?plan$", 6), (r"action[-_]?plan", 4)),
     "history": ((r"^(seo[-_])?(history|changelog)$", 6), (r"(history|changelog|journal|change[-_]?log)", 4),
                 (r"(^|[-_])log$", 2)),
     "as_built": ((r"(as[-_]?built|how[-_]it[-_]works)", 6), (r"^(readme|index)$", 4),
@@ -432,10 +432,11 @@ def targets(directory: Path, pointer_to: str | None) -> tuple[Path, Path | None,
 
 
 # Role -> templates it is made from; paths come from the template contract.
-_TEMPLATE_FILES = {"plan": "PLAN.md", "history": "HISTORY.md", "as_built": "README.md",
+_TEMPLATE_FILES = {"plan": "PLAN.md", "action_plan": "ACTION-PLAN.md", "history": "HISTORY.md", "as_built": "README.md",
                    "run_record": "runs/weekly.csv", "facts": "facts.md", "local_rules": "rules.md",
                    "approvals": "approvals.toml"}
-_LEDGERS = ("changes.jsonl", "console-actions.jsonl")
+_LEDGERS = tuple(f"{name}.jsonl" for name in ("changes", "console-actions", "action-items",
+                                             "daily"))
 
 
 def add_missing(root: Path, mapping: dict, site_name: str) -> dict[str, str]:

@@ -27,6 +27,7 @@ verify = "python3 -m compileall -q scripts"
 
 [paths]
 plan = "docs/seo/PLAN.md"
+action_plan = "docs/seo/ACTION-PLAN.md"
 history = "docs/seo/HISTORY.md"
 as_built = "docs/seo/README.md"
 run_record = "docs/seo/runs/weekly.csv"
@@ -81,6 +82,10 @@ site = "https://www.example.com/"
 [sources.outcomes]
 access = "command"
 
+[sources.edge_config]
+access = "export"
+provider = "sample CDN"
+
 [adapters]
 family_counts = "python3 scripts/seo/family_counts.py"
 index_policy = "python3 scripts/seo/index_policy.py"
@@ -106,6 +111,12 @@ paid_api = "ask"
 
 [alarms]
 indexed_drop_week = 0.15
+
+[cadence]
+daily = true
+weekly_day = "mon"
+panel_days = 28
+baseline_days = 90
 
 [schedule]
 runner = "desktop"

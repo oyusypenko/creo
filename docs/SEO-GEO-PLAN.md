@@ -1,6 +1,7 @@
 # Creo SEO + GEO improvement plan
 
-Status: implemented on fixtures in 2.0.0; see the status section of the
+Status: implemented on fixtures in 2.0.0; 2.1.0 adds the two-plan model (below
+and in the specifications); see the status section of the
 [implementation plan](seo-geo/IMPLEMENTATION-PLAN.md). The text below is the
 proposal as written: file paths of the earlier toolkit that it cites
 (`skills/creo-seo*`, `agents/creo-seo*`, `extensions/gsc-analyzer`) no longer
@@ -164,6 +165,18 @@ Plugin skills are always namespaced as `/<plugin>:<skill>` and their description
 | `console` | Read and write actions in Search Console and Bing Webmaster Tools, IndexNow, each checked against the approvals ledger | `creo-gsc`, reindex, Validate Fix |
 | `content` | Editorial quality, intent, internal linking, truth and scaled-content gates, the `gate` check as a real script | `seo-content` commands |
 | `portfolio` | Reads several contracts and their run records and writes the private cross-product status board | New |
+
+### Two plans around the weekly loop (2.1.0)
+
+A project that adopts the engine has an **action plan** and an **operating
+plan**. Onboarding is: setup with a review of the project's own SEO tooling,
+`doctor`, then a baseline audit that reads everything into one findings
+register. The owner confirms the action plan built from it; its items ship as
+batches of fixes, each verified by a check. The operating plan is the weekly
+loop below, plus a daily watch, a periodic prompt panel and a quarterly
+baseline, started by one daily job. A fix batch and an experiment may share a
+run on different families. Specification:
+[project contract, sections 12 to 16](../plugins/creo-seo/docs/PROJECT-CONTRACT.md).
 
 ### The weekly run is the engine's core loop
 

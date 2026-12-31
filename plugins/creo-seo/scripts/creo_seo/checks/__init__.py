@@ -32,19 +32,23 @@ class Check:
     ids: tuple[str, ...] = ()
     modules: tuple[str, ...] = ()
     stages: tuple[str, ...] = ()  # empty: every stage
+    source: str | None = None  # declaring this capability also switches the check on
 
     def runs_on(self, contract) -> bool:
-        return (set(self.modules) <= contract.modules
+        declared = bool(self.source) and (contract.source(self.source) or {}).get(
+            "access", "none") != "none"
+        return ((declared or set(self.modules) <= contract.modules)
                 and (not self.stages or contract.stage in self.stages))
 
 
 _CHECKS: dict[str, Check] = {}
 
 
-def check(name: str, *ids: str, modules: tuple[str, ...] = (), stages: tuple[str, ...] = ()):
+def check(name: str, *ids: str, modules: tuple[str, ...] = (), stages: tuple[str, ...] = (),
+          source: str | None = None):
     """Register a check function under ``name`` and its catalog ids."""
     def add(func):
-        _CHECKS[name] = Check(name, func, ids, modules, stages)
+        _CHECKS[name] = Check(name, func, ids, modules, stages, source)
         return func
     return add
 

@@ -54,6 +54,7 @@ FLOOR: dict[str, str] = {
     "floor.indexing_api_ineligible": "The engine never calls the Indexing API for pages "
                                      "without eligible structured data.",
     "floor.sitemap_delete_live": "The engine never deletes a live sitemap.",
+    "floor.edge_config_write": "The engine never changes CDN, DNS or firewall configuration.",
 }
 
 
@@ -279,7 +280,7 @@ def _decide_approved(records, entries, numbers, today, run_date) -> Decision:
 
 
 def unattended_run(resolved, run_date: str) -> bool:
-    """CREO_SEO_UNATTENDED=1, or the plan of that run was started --unattended."""
+    """CREO_SEO_UNATTENDED=1, or a run of that date was started --unattended."""
     return (os.environ.get("CREO_SEO_UNATTENDED") == "1"
             or runstore.unattended(resolved.contract, run_date))
 
@@ -291,7 +292,7 @@ def decide_with_session(resolved, action: str, target: str, *, today: str,
 
     It applies only when decide answers 4 (needs approval), so the floor, caps
     and refusals stand. It needs the owner's words and is never taken in an
-    unattended run: CREO_SEO_UNATTENDED=1, or plan.json of the run the action
+    unattended run: CREO_SEO_UNATTENDED=1, or a state file of the run the action
     belongs to (``run_date``, else today's) says unattended.
     """
     decision = decide(resolved, action, target, today=today, run_date=run_date)

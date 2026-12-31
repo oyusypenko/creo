@@ -7,7 +7,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import run_record, runstore, weekly
+from .. import actionplan, ledgers, run_record, runstore, verdict, weekly
 from ..envelope import VALUE_STATES
 from ..resolver import resolve
 
@@ -30,6 +30,8 @@ def register(subparsers) -> None:
     add("alarms", run_alarms, "evaluate the alarms from the stored readings")
     command = add("gate", run_gate, "may the change phase run?")
     command.add_argument("--family", help="the family the change would touch")
+    command.add_argument("--class", dest="change_class", choices=verdict.CLASSES,
+                         default="experiment", help="default: experiment")
     command.add_argument("--addresses", metavar="ALARM", help="the open alarm the change addresses")
     command.add_argument("--metric", metavar="COLUMN", help="refuse when this baseline was not read")
     command.add_argument("--previous-request-open", action="store_true",
@@ -151,9 +153,10 @@ def run_gate(args, resolved, today: str) -> int:
         return 2
     answer = weekly.gate(resolved, today, family=args.family, addresses=args.addresses,
                          metric=args.metric, previous_request_open=args.previous_request_open,
-                         updates=updates, reset=args.reset)
+                         updates=updates, reset=args.reset, change_class=args.change_class)
     allowed = answer["change_allowed"]
-    lines = [f"Change phase: {'may run' if allowed else 'stopped'} (run_state {answer['run_state']})"]
+    phase = "Fix batch" if args.change_class == "fix" else "Change phase"
+    lines = [f"{phase}: {'may run' if allowed else 'stopped'} (run_state {answer['run_state']})"]
     lines += [f"  {reason}" for reason in answer.get("reasons", [])]
     held = answer.get("families_on_hold") or {}
     lines += [f"  on hold: {family}: {until}" for family, until in held.items()]
@@ -186,6 +189,13 @@ def _read_updates(path: str | None) -> list[dict] | None:
     return rows
 
 
+def _fix_line(batch: dict | None) -> str:
+    if not batch:
+        return "fix batch: none"
+    return (f"fix batch: {batch['id']} {batch['family']} ({batch['state']}), "
+            f"items {', '.join(batch['items'])}")
+
+
 def run_record_row(args, resolved, today: str) -> int:
     try:
         overrides = _parse_sets(args.sets)
@@ -195,6 +205,7 @@ def run_record_row(args, resolved, today: str) -> int:
     result = weekly.record(resolved, today, overrides=overrides, state=args.state,
                            dry_run=args.dry_run)
     lines = [f"{column} = {value}" for column, value in result["row"].items() if value]
+    lines.append(_fix_line(result["fix_batch"]))
     if result["refused"]:
         lines += ["Refused:"] + [f"  {line}" for line in result["refused"]]
     else:
@@ -213,5 +224,6 @@ def run_finish(args, resolved, today: str) -> int:
 
 def run_status(args, resolved, today: str) -> int:
     document = weekly.status(resolved, today)
-    _emit(args, document, [f"{key}: {value}" for key, value in document.items()])
+    _emit(args, document, [_fix_line(value) if key == "fix_batch" else f"{key}: {value}"
+                           for key, value in document.items()])
     return 0

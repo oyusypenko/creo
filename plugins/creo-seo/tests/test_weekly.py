@@ -77,6 +77,12 @@ def test_start_plans_the_run(project):
     assert contract_of(project).root.joinpath("docs/seo/runs", DATE, "plan.json").is_file()
 
 
+def test_an_export_source_is_read_by_the_workflow_and_ingested(project):
+    _, plan = as_json(project, "start")
+    entry = {e["capability"]: e for e in plan["readings"]}["edge_config"]
+    assert entry["how"] == "agent" and "data ingest edge_config" in entry["use"]
+
+
 def test_start_reports_late_repeat_and_due(project):
     _, plan = as_json(project, "start", today="2027-01-18")
     assert plan["late_by_days"] == 14

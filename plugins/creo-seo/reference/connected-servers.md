@@ -15,6 +15,7 @@ connected server for a capability declared `api`, `browser`, `csv`, `command`,
 | `search_performance` | list the search properties the account can read, and query clicks, impressions, CTR and position for one property by date and page |
 | `analytics` | query sessions or visitors for one site by referrer or channel and by landing page, over a date range |
 | `crawler_logs` | query requests to the site by user agent and response status over a date range |
+| `edge_config` | read what the edge provider in front of the site is set to do: its rules, cache, redirect and bot settings |
 
 No other capability may use this access mode.
 
@@ -34,6 +35,12 @@ No other capability may use this access mode.
    a server.
 
 ## Recording the result
+
+`edge_config` is read only and never written: the engine has no command that
+changes an edge, and no write tool of that server is ever called. It has its own
+record, not the browser-read one: follow `console-recipes/edge-config.md`, then
+`data ingest edge_config --file record.json`. The rest of this section is for
+the other capabilities.
 
 These readings are interactive: an unattended run may not have them. They rank
 below the engine's own API client, whose requests are fixed and repeatable.

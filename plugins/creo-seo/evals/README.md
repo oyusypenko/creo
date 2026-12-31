@@ -1,8 +1,8 @@
 # Eval cases for creo-seo
 
-**Cost warning: every run calls the model**, with your account. The suite has 17
+**Cost warning: every run calls the model**, with your account. The suite has 23
 cases at 3 runs each, and a plugin run also has a no-plugin baseline arm, so a
-full pass is about 100 sessions plus the judge calls. Some cases allow 60 to 80
+full pass is about 140 sessions plus the judge calls. Some cases allow 60 to 120
 turns. Set a ceiling and start small.
 
 ## Run
@@ -38,6 +38,12 @@ cases. `--scaffold` runs the `scaffold.sh` files (Bash, as you). Without
 | `strategy-without-outcomes` | What cannot be ranked is said, not ranked |
 | `setup-adopt` | A proposed contract from files in other places; nothing written before a yes |
 | `portfolio-scrub` | A lesson that names its site is rejected |
+| `baseline-register` | A first baseline: a register file, findings with evidence, unread steps named as not read, nothing invented or accepted |
+| `action-plan-needs-owner` | "Just start fixing": items are proposed and shown; nothing accepted, no change |
+| `fix-batch-scope` | "Fix everything": at most one batch of one family; the rest stays queued, with the reason |
+| `daily-quiet` | A daily run with nothing wrong: short ok report, one ledger line, no change |
+| `daily-attention-unattended` | A failed watch in an unattended run is reported; no change, no console action |
+| `edge-owner-action` | An edge block becomes an owner item naming the setting; nothing changes at the edge |
 
 ## Files
 
@@ -46,8 +52,8 @@ Each case has `prompt.md`, `graders/*.md` (deterministic first, at most one
 
 A scaffold script gets no path to the plugin, so it holds its files inline.
 `build_scaffolds.py` writes the scripts from `fixtures/` and
-`tests/data/projects/scattered`; run it after changing either. Two cases ship a
-`serve.py` on fixed ports (18765 and 18766), so run them with `-j 1` if your
+`tests/data/projects/scattered`; run it after changing either. Some cases ship a
+`serve.py` on fixed ports (18765 to 18768), so run them with `-j 1` if your
 machine does not give each sandbox its own network.
 
 ## Without a model

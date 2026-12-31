@@ -54,7 +54,7 @@ def test_capability_matrix_and_level():
     detail = found["capabilities"].detail
     assert "search_performance: declared, access api" in detail
     assert "links: not declared" in detail
-    assert len(detail) == 14
+    assert len(detail) == 15
     assert found["conformance"].message.endswith("C1")
     assert checks_for(fixture_path("programmatic-recovery"))["conformance"].message.endswith("C3")
 

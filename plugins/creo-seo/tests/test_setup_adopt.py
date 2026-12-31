@@ -156,7 +156,9 @@ def test_create_missing_makes_the_rest_and_doctor_passes(partial):
     created = {str(Path(p).relative_to(partial)) for p in json.loads(out)["written"]}
     assert created == {".creo/seo.toml", *(f"docs/seo/{n}" for n in (
         "README.md", "runs/weekly.csv", "facts.md", "rules.md", "approvals.toml",
-        "ledgers/changes.jsonl", "ledgers/console-actions.jsonl"))}
+        "ledgers/changes.jsonl", "ledgers/console-actions.jsonl", "ledgers/action-items.jsonl",
+        "ledgers/daily.jsonl",
+        "ACTION-PLAN.md"))}
     contract = resolve(cwd=partial).contract
     assert contract.role_path("plan") == partial / "notes/seo/plan.md"
     assert contract.role_path("facts") == partial / "docs/seo/facts.md"

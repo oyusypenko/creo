@@ -20,6 +20,7 @@ capability not declared is unsupported; `access = "none"` declares it absent.
 | `outcomes` | the product's own database | stats, command, csv |
 | `assistant_usage` | the product's MCP server or API | stats, command |
 | `ai_panel` | sampled assistant answers | browser, provider |
+| `edge_config` | CDN or edge settings in front of the site | mcp, export, browser |
 
 At least one of `search_performance` or `bing_performance` is required outside
 stage `prelaunch`.
@@ -42,6 +43,10 @@ sample_per_family = 200
 | `csv` | The owner drops an export into the runs folder. Same 1,000-row and zero caveats; someone has to remember it every week |
 | `command` | A project script that prints the port's JSON envelope, listed under `[adapters]` |
 | `stats` | The statistics panel endpoint under `[stats]` |
+
+`edge_config` is only for a site with a CDN or worker in front (module `edge`).
+Nothing is changed there; the record is filled per
+`${CLAUDE_PLUGIN_ROOT}/reference/console-recipes/edge-config.md`.
 
 Other entries, only when wanted: `[sources.indexnow]` (`access = "api"`,
 `key_env`), `[sources.web_vitals]` (`key_env`), `brand_terms` on

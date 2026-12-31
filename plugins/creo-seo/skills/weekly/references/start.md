@@ -49,6 +49,10 @@ looking unmerged, so ask the pull request tool when there is one.
 7. Unattended: `CLI weekly status` shows `unattended: True`. A later
    `weekly start` of the same date without the flag does not clear it.
 
+Then `CLI ops due` (date of the run): it names the phase and the next fix batch
+size. `CLI actionplan status` gives the progress for the report. A contract
+without `paths.action_plan` has no action plan: skip every action-plan step.
+
 ## 3. Changes that are not live yet
 
 Run `CLI changes list`. For each change that is "in review" or "proposed", find
@@ -64,3 +68,25 @@ history, and `CLI site page <URL>` on a changed page.
 | Made, but no request recorded | `CLI changes update <id> --pr <ref>` |
 
 Never record a live date you have not checked.
+
+A fix is never withdrawn once it has a live date: it is graded (section 4).
+
+## 4. Fixes that are live and not yet verified
+
+For each open change of class `fix` with a live date (`CLI changes list`), do
+this before anything else is audited (an `audit run` without `--family` would
+replace this run's audit file):
+
+1. Read its items: `CLI actionplan list --state shipped`. Run each item's
+   `verify` check against the live site (for example
+   `CLI audit run --checks <ID> --family <id>`, `CLI site page <URL>`,
+   `CLI site verify`). A local walk adds `--base <local url>`. Some `verify`
+   texts say "read again where it was seen": read that file or page. "No script
+   check for <ID>" is not a pass: use the entry's Check section
+   (`CLI catalog show <ID>`).
+2. All pass: `CLI changes grade <change id> --passed --note "<what was checked,
+   with the result>"`. Any fails: `CLI changes grade <change id> --failed --note
+   "<what still fails>"`; its items become `failed` and wait for the owner to
+   accept them again. A check that cannot be read is neither: leave it and
+   report it under "Not read" (a fix stays due and blocks new changes).
+3. `CLI actionplan render`.

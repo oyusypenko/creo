@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 
-from .. import migrate, setup_adopt
+from .. import migrate, runstore, setup_adopt
 from ..contract import ContractError
+from ..resolver import ResolveError, resolve
 from .setup import add_value_options, directory_from, print_proposal, values_from
 
 
@@ -21,6 +24,49 @@ def register(subparsers) -> None:
     command.add_argument("--apply", action="store_true", help="create the contract (and pointer) only")
     add_value_options(command)
     command.set_defaults(func=run_propose)
+    command = commands.add_parser("harness", help="the project's own SEO tooling, with a verdict "
+                                  "each; deletes and moves nothing")
+    command.add_argument("directory", nargs="?", metavar="DIR")
+    command.add_argument("--save", action="store_true",
+                         help="write lists/harness.json into the run folder")
+    command.add_argument("--today", metavar="YYYY-MM-DD", help="run folder of --save")
+    command.set_defaults(func=run_harness)
+
+
+def run_harness(args) -> int:
+    """Exit 2 on a bad directory, or on --save without a usable contract."""
+    contract = None
+    try:
+        start = directory_from(args) if args.directory else \
+            Path(args.cwd) if args.cwd else None
+        contract = resolve(args.contract, start).contract
+    except ResolveError as exc:
+        if args.save or args.contract:
+            print(exc.diagnosis, file=sys.stderr)
+            return 2
+    directory = directory_from(args) if args.directory or contract is None else contract.root
+    if not directory.is_dir():
+        print(f"not a directory: {directory}", file=sys.stderr)
+        return 2
+    document = migrate.harness(directory, contract)
+    written = None
+    if args.save:
+        try:
+            today = runstore.check_date(args.today or datetime.now(timezone.utc).date().isoformat())
+            document["generated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            written = str(runstore.save_json(contract, today, "lists/harness.json", document))
+        except (runstore.RunStoreError, OSError) as exc:
+            print(f"migrate harness: {exc}", file=sys.stderr)
+            return 2
+    if args.json:
+        print(json.dumps({**document, "written": written}, indent=2))
+        return 0
+    for item in document["items"]:
+        print(f"{item['verdict']:<8} {item['type']} {item['path']}: {item['reason']}")
+    if not document["items"]:
+        print("No SEO tooling of the project's own was found.")
+    print(f"saved {written}" if written else "Nothing was written, moved or deleted.")
+    return 0
 
 
 def run_status(args) -> int:

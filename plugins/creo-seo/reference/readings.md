@@ -29,6 +29,7 @@ and the value is then `estimated`.
 | `assistant_usage` | as the `assistant_usage` port: `day`, `calls`, `errors`, `accounts`, `signups_after_connect` | `assistant_calls_7d`, `assistant_error_share` |
 | `ai_panel` | owned by the prompt panel | owned by the prompt panel |
 | `algorithm_updates` | `name`, `start`, `end` (null while open), `kind` (ranking, incident) | none |
+| `edge_config` | one row: the edge record itself (`schemas/readings/edge_config.schema.json`) | none |
 
 ## Notes per source
 
@@ -54,6 +55,17 @@ and the value is then `estimated`.
   caveat.
 - Columns of a reading left out of `summary` are reported by the run record as
   not read.
+
+## Edge configuration
+
+`data ingest edge_config --file record.json` takes the record of
+`console-recipes/edge-config.md`, not a browser-read record, for access `mcp`,
+`browser` or `export`. The single row is the record; `source` and `access` are
+the envelope's. A section left out of the record was not read and makes the
+status `partial`; a record with no section is `unavailable`. Unknown fields are
+kept, named in the caveats and not judged. `audit run` checks the reading of the
+same run date and writes `checks/edge.json`; without a reading its result is
+`not_read`.
 
 ## Page tables for a 28-day comparison (variants `last28` and `prev28`)
 

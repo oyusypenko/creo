@@ -286,6 +286,17 @@ def _approval_count(resolved: Resolved) -> int:
     return sum(not record["problems"] for record in approvals.load(resolved.contract))
 
 
+def _plan(resolved: Resolved) -> str:
+    """Phase and "verified/accepted" of the action plan."""
+    from . import actionplan, ledgers
+
+    try:
+        state = actionplan.progress(resolved.contract)
+    except ledgers.LedgerError:
+        return NOT_READ
+    return f"{state['phase']} {state['verified']}/{state['accepted']}"
+
+
 def read_product(item: dict, today: date, entries: list) -> dict:
     """Everything the board shows about one product; reading only."""
     resolved = resolve(item["path"])
@@ -305,7 +316,7 @@ def read_product(item: dict, today: date, entries: list) -> dict:
                 if c.get("verdict") is None and c.get("state") != "withdrawn"]
     return {
         "label": item["label"], "site": contract.name, "stage": contract.stage,
-        "schema": contract.schema,
+        "schema": contract.schema, "plan": _plan(resolved),
         "engine_version": (latest or {}).get("engine_version") or NOT_HELD,
         "conformance": doctor.conformance(resolved)["level"],
         "panel": "configured" if contract.stats else "none",
@@ -360,11 +371,12 @@ def _table(header: list[str], rows: list[list]) -> list[str]:
 def _standing(products: list[dict]) -> list[str]:
     return _table(
         ["Product", "Stage", "Engine", "Schema", "Conformance", "Statistics panel", "Last run",
-         "Run state", "Days since", "Approvals", "Catalog applicable", "Disabled"],
+         "Run state", "Days since", "Approvals", "Catalog applicable", "Disabled",
+         "Phase (verified/accepted)"],
         [[p["label"], p["stage"], p["engine_version"], p["schema"], p["conformance"], p["panel"],
           p["last_run"] or "never", p["run_state"] + (" (schedule paused)" if p["paused"] else ""),
           NOT_HELD if p["days_since"] is None else p["days_since"], p["approvals"],
-          p["applicable"], p["disabled"]] for p in products])
+          p["applicable"], p["disabled"], p["plan"]] for p in products])
 
 
 def _change_lines(p: dict) -> list[str]:

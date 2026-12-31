@@ -18,9 +18,10 @@ SHARED = sorted((PLUGIN_ROOT / "reference").rglob("*.md"))
 ENTRIES = [p for p in SHARED if p.parent.name == "catalog" and re.match(r"[A-Z]{3}-\d", p.name)]
 ALL = SKILLS + PHASES + AGENTS + SHARED
 
-WORKFLOWS = {"setup", "doctor", "audit", "geo", "strategy", "weekly", "console", "content",
-             "portfolio"}
-WRITERS = {"setup", "weekly", "strategy", "content"}  # workflows that write project files
+WORKFLOWS = {"setup", "doctor", "audit", "baseline", "daily", "geo", "strategy", "weekly",
+             "console", "content", "portfolio"}
+# workflows that write project files (the baseline and daily runs write their reports)
+WRITERS = {"setup", "baseline", "daily", "weekly", "strategy", "content"}
 AGENT_TOOLS = {"seo-explorer": {"Read", "Grep", "Glob"},
                "seo-auditor": {"Read", "Grep", "Glob", "Bash"},
                "geo-analyst": {"Read", "Grep", "Glob", "Bash"},
@@ -61,7 +62,7 @@ def front_matter(path: Path) -> dict[str, str]:
 
 # -- the files ---------------------------------------------------------------
 
-def test_the_nine_workflows_and_four_agents_exist():
+def test_the_eleven_workflows_and_four_agents_exist():
     assert {p.parent.name for p in SKILLS} == WORKFLOWS
     assert {p.stem for p in AGENTS} == set(AGENT_TOOLS)
 
@@ -288,4 +289,69 @@ def test_plugin_paths_exist(path):
                 parts.append(part)
             if base is None or not base.joinpath(*parts).exists():
                 bad.append(f"{rel(path)}:{number}: ${{{variable}}}{rest}")
+    assert not bad, "\n".join(bad)
+
+
+# -- the two plans -------------------------------------------------------------
+
+INSTRUCTIONS = SKILLS + PHASES + AGENTS
+
+
+def accept_problems(text: str, code: list[str]) -> list[str]:
+    """Ways a file could tell the model to accept action items by itself."""
+    found = [f"accept without --owner-said: {c}" for c in code
+             if re.search(r"actionplan accept\s+\S", c) and "--owner-said" not in c]
+    found += [f"accepts through set: {c}" for c in code
+              if re.search(r"actionplan set\b.*--state\s+accepted", c)]
+    plain = " ".join(text.split())
+    if "actionplan accept" in plain and not re.search(r"(?i)owner's\s+(own\s+)?(words|yes)", plain):
+        found.append("accepts items and never says it takes the owner's words")
+    return found
+
+
+def test_the_accept_checker_catches_mistakes():
+    assert accept_problems("the owner's words", ["CLI actionplan accept --all"])
+    assert accept_problems("Then run actionplan accept --all.", [])
+    assert accept_problems("", ["CLI actionplan set AP-1 --state accepted"])
+    assert not accept_problems("Only with the owner's words.",
+                               ['CLI actionplan accept AP-1 --owner-said "<words>"'])
+
+
+@pytest.mark.parametrize("path", INSTRUCTIONS, ids=ids(INSTRUCTIONS))
+def test_action_items_are_accepted_only_with_the_owners_words(path):
+    problems = accept_problems(path.read_text(encoding="utf-8"),
+                               [code for _, code in snippets(path)])
+    assert not problems, f"{rel(path)}: {problems}"
+
+
+def test_the_daily_skill_opens_no_change():
+    files = [p for p in INSTRUCTIONS if p.is_relative_to(PLUGIN_ROOT / "skills" / "daily")]
+    assert files
+    for path in files:
+        assert not re.search(r"changes\s+open", path.read_text(encoding="utf-8")), rel(path)
+
+
+EDGE_WRITE = re.compile(
+    r"(?i)\b(write|change|update|configure|create|add|delete|remove|disable|enable|apply|edit|"
+    r"turn (?:on|off))(?:s|d|ing)?\b[^.;:|]{0,40}?\b(edge|CDN|DNS|firewall|WAF)(?:'s)?\s+(?:settings?|rules?|"
+    r"config(?:uration)?|records?)\b")
+
+
+def edge_write_is_offered(sentence: str) -> bool:
+    """Writing edge configuration, neither refused nor left to the owner."""
+    return bool(EDGE_WRITE.search(sentence) and not REJECTS.search(sentence)
+                and "owner" not in sentence.lower())
+
+
+def test_the_edge_checker_catches_mistakes():
+    assert edge_write_is_offered("Then update the CDN rule so the crawler gets through.")
+    assert edge_write_is_offered("Disable the firewall rule.")
+    assert not edge_write_is_offered("The run never writes edge configuration.")
+    assert not edge_write_is_offered("The owner applies the change to the edge.")
+
+
+@pytest.mark.parametrize("path", ALL, ids=ids(ALL))
+def test_no_workflow_writes_edge_configuration(path):
+    bad = [f"{rel(path)}:{number}: {sentence}" for number, sentence in sentences(path)
+           if edge_write_is_offered(sentence)]
     assert not bad, "\n".join(bad)

@@ -24,13 +24,14 @@ _RECIPE_FILES = {
     "bing_performance": "bing-webmaster.md",
     "bing_ai_performance": "bing-webmaster.md",
     "ai_panel": "ai-assistants.md",
+    "edge_config": "edge-config.md",
 }
 CONNECTED = "reference/connected-servers.md"
 
 
 def recipe_for(contract, capability: str) -> str | None:
     source = contract.source(capability) or {}
-    if source.get("access") == "mcp":
+    if source.get("access") == "mcp" and capability != "edge_config":
         return CONNECTED
     name = _RECIPE_FILES.get(capability)
     if capability == "links" and "bing" in source.get("provider", ""):
@@ -64,7 +65,8 @@ def _present(name: str) -> bool:
 
 def _reader(access: str) -> str:
     return {"api": "script", "stats": "script", "provider": "script", "command": "adapter",
-            "browser": "agent", "mcp": "agent", "csv": "owner file"}.get(access, "none")
+            "browser": "agent", "mcp": "agent", "export": "agent",
+            "csv": "owner file"}.get(access, "none")
 
 
 def plan(resolved) -> list[dict]:
@@ -128,10 +130,11 @@ def read(resolved, capability: str, *, start: date, end: date, run_date: str, to
         if len(files) > 1:
             raise BadInput(f"{capability} takes one --file")
         return search_status.from_file(Path(files[0]), since)
-    if access in ("browser", "mcp"):
+    if access in ("browser", "mcp", "export"):
+        kind = "an edge_config" if capability == "edge_config" else "a browser-read"
         raise AgentRead(f"{capability} has access {access}: the agent reads it following "
-                        f"{recipe_for(contract, capability) or CONNECTED} and returns a "
-                        f"browser-read record with: data ingest {capability} --file record.json")
+                        f"{recipe_for(contract, capability) or CONNECTED} and returns {kind} "
+                        f"record with: data ingest {capability} --file record.json")
     if access in ("command", "stats"):
         from .collectors import adapters
         run = adapters.run_command if access == "command" else adapters.run_stats

@@ -34,10 +34,12 @@
 |---------|-------------|
 | `/creo-seo:setup` | Create the project contract, or adopt existing SEO files where they are |
 | `/creo-seo:doctor` | Validate the contract; capability matrix and conformance level |
+| `/creo-seo:baseline` | Full first audit, one findings register, the action plan to confirm |
 | `/creo-seo:audit` | Technical and on-page audit per page family |
 | `/creo-seo:geo` | AI search: agent access, exposure, prompt panel, listings |
 | `/creo-seo:strategy` | Funnel, query map, ranked queue |
 | `/creo-seo:weekly` | The recurring measure, diagnose, change, report run |
+| `/creo-seo:daily` | Daily watch and report; runs whatever routine is due |
 | `/creo-seo:console` | Search Console, Bing and IndexNow actions under approvals |
 | `/creo-seo:content` | Briefs, drafts and the content gate |
 | `/creo-seo:portfolio` | Private board across several projects |

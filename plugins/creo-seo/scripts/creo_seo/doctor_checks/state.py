@@ -60,6 +60,8 @@ def _verdicts(resolved) -> Check:
     data = verdict.summary(resolved)
     detail = [f"{level}: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
               for level, counts in sorted(data["by_evidence"].items())]
+    if "fixes" in data:
+        detail.append("fixes: " + ", ".join(f"{k} {v}" for k, v in data["fixes"].items()))
     return Check("changes.verdicts", "ok", f"{data['judged']} judged changes", detail)
 
 

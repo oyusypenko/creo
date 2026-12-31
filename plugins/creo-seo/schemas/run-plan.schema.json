@@ -11,6 +11,7 @@
     "run_state": {"enum": ["full", "paused"]},
     "paused_reason": {"type": ["string", "null"]},
     "repeat": {"type": "boolean"},
+    "unattended_at": {"type": "string"},
     "unattended": {"type": "boolean"},
     "late_by_days": {"type": ["integer", "null"], "minimum": 1},
     "previous_run": {"type": ["string", "null"], "format": "date"},

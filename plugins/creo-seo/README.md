@@ -37,16 +37,43 @@ in a folder with a contract ([what it decides](../creo-seo-guard/README.md)):
 claude plugin install creo-seo-guard@creo
 ```
 
-## The nine workflows
+## Two plans
+
+| | Action plan | Operating plan |
+|---|---|---|
+| Purpose | Fix what the first full audit found | The routine of an SEO and GEO specialist |
+| Length | One-time; it ends | Recurring |
+| Holds | Items by kind of work, worked in batches of fixes | Goal, strategy, routine, experiment queue |
+
+A **fix** corrects something broken and is verified by a check that passes or
+fails; a run may ship one batch of them. An **experiment** has a prediction, a
+hold period and a verdict; a run may open one by default. While accepted action
+items are open the project is `preparing`, otherwise `operating`. Details:
+[contract, sections 12 to 16](docs/PROJECT-CONTRACT.md).
+
+The path of a new project:
+
+1. **Install** the plugin.
+2. **Setup** (`/creo-seo:setup`): the contract, plus a review of the project's own SEO tooling (`migrate harness`: replace, adapter, keep or review; nothing is deleted).
+3. **Doctor** (`/creo-seo:doctor`).
+4. **Baseline** (`/creo-seo:baseline`): codebase, live site, consoles, AI search, edge configuration and tracking into one findings register and a proposed action plan.
+5. **The owner confirms the action plan.** Nothing is accepted without their words.
+6. **Fix batches** (`/creo-seo:weekly`), each verified by its check.
+7. **Strategy** (`/creo-seo:strategy`) fills the operating plan.
+8. **One daily scheduled job** (`/creo-seo:daily`): it asks `ops due` and runs what is due (daily watch, weekly run, prompt panel, quarterly baseline).
+
+## The eleven workflows
 
 | Workflow | What it does |
 |---|---|
 | `/creo-seo:setup` | Detects the project and creates the contract; on a project with SEO files it maps them where they are (adopt mode) |
 | `/creo-seo:doctor` | Validates the contract, mapped paths and adapters; prints the capability matrix and conformance level |
+| `/creo-seo:baseline` | The full first audit: one findings register and the action plan the owner confirms; repeated each quarter |
 | `/creo-seo:audit` | Technical and on-page checks per page family, stage checklists, findings with catalog ids |
 | `/creo-seo:geo` | AI search: agent access, first-party exposure, the prompt panel, listings and integrity |
 | `/creo-seo:strategy` | Funnel, query map and a ranked queue from the site's own numbers |
-| `/creo-seo:weekly` | The recurring run: measure, diagnose, one change by default, report |
+| `/creo-seo:weekly` | The recurring run: measure, diagnose, a fix batch and at most one experiment by default, report |
+| `/creo-seo:daily` | Watches and reports, then runs whatever routine is due; opens no change |
 | `/creo-seo:console` | Search Console, Bing Webmaster Tools and IndexNow actions, each checked against approvals |
 | `/creo-seo:content` | Briefs, drafts and the content gate (facts, intent, internal links, scaled content) |
 | `/creo-seo:portfolio` | A private board across several projects; reads only |
@@ -56,13 +83,14 @@ behind them are listed in [COMMANDS.md](COMMANDS.md).
 
 ## The first ten minutes
 
-1. In the project's repository run `/creo-seo:setup`. Review what it detected and confirm before it writes. In adopt mode it moves nothing.
+1. In the project's repository run `/creo-seo:setup`. Review what it detected, and what it says about the project's own SEO tooling, and confirm before it writes. In adopt mode it moves nothing.
 2. Run `/creo-seo:doctor`. Fix what fails; read the capability matrix and what the next conformance level needs.
-3. Run `/creo-seo:audit`. It only reads and reports.
+3. Start `/creo-seo:baseline`. It reads and records only; it can take longer than ten minutes, and steps that were not read are named with the reason. It ends with a proposed action plan for you to confirm.
 
-For a weekly schedule, `setup` prints a template
+For the schedule, `setup` prints a daily template
 ([templates/schedule](templates/schedule/README.md)); nothing is installed or
-enabled for you.
+enabled for you. To check the site without a full baseline, run
+`/creo-seo:audit`.
 
 ## What a project provides, by conformance level
 
@@ -80,7 +108,7 @@ Levels are cumulative; `doctor` computes them.
 
 | Document | Covers |
 |---|---|
-| [Project contract](docs/PROJECT-CONTRACT.md) | The contract file, ports, envelope, run record, alarms, approvals, ledgers |
+| [Project contract](docs/PROJECT-CONTRACT.md) | The contract file, ports, envelope, run record, alarms, approvals, ledgers, the two plans, baseline, fixes, routines |
 | [Statistics panel](docs/STATS-PANEL-SPEC.md) | Conversion, SEO and GEO numbers served read-only by a product |
 | [Issue catalog](docs/ISSUE-CATALOG.md) | Catalog entries, lessons flow, portfolio board |
 
@@ -90,8 +118,8 @@ plugin does not carry them.
 
 ## Changes, approvals and unattended runs
 
-- A change is recorded before it ships, then followed: `changes open`, `changes update --pr`, `changes update --live`, `changes grade`; `changes withdraw` drops one that did not ship. A change that is not live is not graded.
-- External actions need a dated approval record. In an interactive session the owner may instead say yes to one named action (`console do --owner-said`). This is never taken in an unattended run (`weekly start --unattended` or `CREO_SEO_UNATTENDED=1`) and never opens a floor action or a reached cap.
+- A change is an experiment or a fix (`changes open --class fix`). It is recorded before it ships, then followed: `changes open`, `changes update --pr`, `changes update --live`, `changes grade`; `changes withdraw` drops one that did not ship. A change that is not live is not graded.
+- External actions need a dated approval record. In an interactive session the owner may instead say yes to one named action (`console do --owner-said`). This is never taken in an unattended run (`weekly`, `daily` or `baseline start --unattended`, or `CREO_SEO_UNATTENDED=1`) and never opens a floor action or a reached cap.
 - The choice about AI training crawlers is the owner's, in `[policy.ai_crawlers]`; the engine never makes it.
 
 ## Requirements
@@ -130,6 +158,9 @@ real; check the result yourself the first time.
 - The PowerShell installers and uninstaller of the repository.
 - The eval suite: written, not run, because it calls the model.
 - Platform behaviour on Windows and in a cloud scheduled run.
+- Edge configuration read through a connected server or a dashboard; the edge check has only seen written records.
+- Chat assistants asked by hand for the prompt panel.
+- The daily job on a real scheduler.
 
 The thresholds for thin pages, crawl traps and parity are heuristics of this
 engine, not published standards; the owner can change them.
@@ -139,6 +170,7 @@ engine, not published standards; the owner can change them.
 Full list with reasons: [reference/never-list.md](reference/never-list.md).
 
 - Merge, release, push a protected or release branch, run a migration or write to production.
+- Change CDN, DNS or firewall configuration.
 - Remove URLs, delete a live sitemap, change properties, users or verification, or change crawl settings.
 - Sign in, enter a credential, accept terms or solve a bot check.
 - Send or submit outreach, listings or forms.

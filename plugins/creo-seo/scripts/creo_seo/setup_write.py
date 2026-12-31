@@ -17,8 +17,9 @@ from . import setup_adopt
 from .setup_adopt import TEMPLATES, Refused
 from .setup_detect import toml_string, toml_value
 
-PROJECT_FILES = ("PLAN.md", "HISTORY.md", "README.md", "facts.md", "rules.md", "approvals.toml",
-                 "ledgers/console-actions.jsonl", "ledgers/changes.jsonl", "runs/weekly.csv")
+PROJECT_FILES = ("PLAN.md", "ACTION-PLAN.md", "HISTORY.md", "README.md", "facts.md", "rules.md", "approvals.toml",
+                 "ledgers/console-actions.jsonl", "ledgers/changes.jsonl",
+                 "ledgers/action-items.jsonl", "ledgers/daily.jsonl", "runs/weekly.csv")
 _REQUIRED = ("name", "url", "hosts", "stage")
 _DEFAULTS = {"locales": ["en"], "modules": [], "families": [], "base_branch": "main",
              "integrate": "pr", "docs_folder": "docs/seo"}

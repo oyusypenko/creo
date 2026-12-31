@@ -49,10 +49,12 @@ Do not handle these here. Start the matching workflow of the `creo-seo` plugin (
 |---|---|
 | First use on a project, adopting existing SEO files | `/creo-seo:setup` |
 | Is the contract and its data wiring healthy | `/creo-seo:doctor` |
+| The first full audit of a project, the action plan | `/creo-seo:baseline` |
 | Technical and on-page audit, structured data, sitemaps, indexability | `/creo-seo:audit` |
 | AI search and answer engines, AI crawler access, llms.txt | `/creo-seo:geo` |
 | What to work on, queries, keywords, priorities | `/creo-seo:strategy` |
 | The recurring SEO run, a traffic or indexing drop | `/creo-seo:weekly` |
+| What is due today, the daily watch | `/creo-seo:daily` |
 | Search Console, Bing Webmaster Tools, sitemap submit, IndexNow | `/creo-seo:console` |
 | Content written or checked for search | `/creo-seo:content` |
 | Several projects on one board | `/creo-seo:portfolio` |

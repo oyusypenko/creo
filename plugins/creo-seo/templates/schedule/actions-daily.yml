@@ -1,0 +1,73 @@
+# Daily read-only SEO watch: `doctor`, `ops due` and `daily check`.
+#
+# Why it does so little:
+# - It calls no model. A stored prompt on a runner would need an API secret and
+#   would act with nobody watching.
+# - It does not commit, push or open a pull request; this job has read
+#   permission only. So the daily ledger is not updated from here: `daily
+#   record` belongs to the run that keeps the project's files.
+# - It holds no credentials. A watch that needs one reports itself as
+#   unavailable and the job fails; to read conversions, pass a read-only token
+#   in the environment variable named by stats.token_env.
+# It fails when the contract is unusable or something needs attention; that
+# failure is the signal.
+#
+# Before use: copy to .github/workflows/, set CREO_SEO_REF to a tag or commit
+# of the engine you have reviewed, and add setup steps for any runtime your
+# adapter commands need (doctor checks that each command resolves).
+
+name: SEO daily watch
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-daily-watch
+  cancel-in-progress: false
+
+env:
+  CREO_SEO_REF: "CHANGE-ME-tag-or-commit"
+  CREO_SEO_CONTRACT: "{{CONTRACT_PATH}}"
+  # A scheduled run: no session permission is ever accepted.
+  CREO_SEO_UNATTENDED: "1"
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Check out the engine
+        uses: actions/checkout@v5
+        with:
+          repository: oyusypenko/creo
+          ref: ${{ env.CREO_SEO_REF }}
+          path: .creo-engine
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: doctor
+        run: python3 .creo-engine/plugins/creo-seo/scripts/creo_seo.py doctor --contract "$CREO_SEO_CONTRACT"
+
+      - name: ops due
+        if: always()
+        run: python3 .creo-engine/plugins/creo-seo/scripts/creo_seo.py ops due --contract "$CREO_SEO_CONTRACT"
+
+      - name: daily check
+        if: always()
+        run: |
+          python3 .creo-engine/plugins/creo-seo/scripts/creo_seo.py daily start --unattended --contract "$CREO_SEO_CONTRACT"
+          python3 .creo-engine/plugins/creo-seo/scripts/creo_seo.py daily check --contract "$CREO_SEO_CONTRACT"

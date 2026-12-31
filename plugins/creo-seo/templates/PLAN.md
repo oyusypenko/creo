@@ -1,10 +1,22 @@
-# SEO plan: {{SITE_NAME}}
+# SEO operating plan: {{SITE_NAME}}
 
 ## Goal
 
 The primary conversion step and what moves it. No figure without a source.
 
-## Queue
+## Strategy
+
+Written by the strategy workflow.
+
+## Routine
+
+<!-- creo:routine:start -->
+
+Not rendered yet: `ops render` writes the routines here.
+
+<!-- creo:routine:end -->
+
+## Experiment queue
 
 | Priority | Change | Family | Number it should move | Status |
 |---|---|---|---|---|

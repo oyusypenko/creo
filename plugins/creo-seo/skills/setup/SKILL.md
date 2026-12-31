@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Connects a project to Creo SEO. Detects the stack and existing SEO files, proposes a project contract (.creo/seo.toml) for the person to confirm, asks how each data source is read, and prints a schedule template. Use once per project, or to adopt existing SEO files.
+description: Connects a project to Creo SEO. Detects the stack and existing SEO files, proposes a project contract (.creo/seo.toml) for the person to confirm, asks how each data source is read, checks the project's own SEO tooling, and sets up the one daily schedule on a yes. Use once per project, or to adopt existing SEO files.
 argument-hint: "[project folder] [--adopt|--fresh] [--pointer-to app/.creo/seo.toml]"
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" *)
 ---
@@ -13,6 +13,11 @@ Request: $ARGUMENTS
 
 Read `${CLAUDE_PLUGIN_ROOT}/reference/never-list.md` and
 `${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md` first.
+
+A project gets two plan files: the **action plan** (role `action_plan`, the
+one-time list of fixes, filled by the baseline) and the **operating plan** (role
+`plan`, the routine, strategy and experiment queue). Setup creates both, runs
+neither.
 
 ## Rules of this workflow
 
@@ -36,7 +41,9 @@ Read the contract state above.
 
 - A contract was found: do not create another one. Ask which part to revisit
   (a value, the data sources, the schedule), edit only that, and finish with
-  step 5.
+  step 6. A contract of an older engine version has no `action_plan` role, no
+  `[sources.edge_config]` and no `[cadence]`: offer to add them (see
+  `references/fresh.md`, section 5); the old contract stays valid without them.
 - A broken contract or an engine range mismatch: show the diagnosis. Offer the
   smallest fix to the named lines, edit after confirmation, run `resolve`
   again, stop if it still fails.
@@ -76,11 +83,25 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" resolve
 
 Exit 2 means the edit broke the contract: fix it before anything else.
 
-## 4. Schedule
+## 4. The project's own SEO tooling
 
-Follow `references/schedule.md`. Print a template, install nothing.
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" migrate harness
+```
 
-## 5. Check
+It reads the project's skills, agents, scripts, workflows and schedules and
+gives each one verdict: `replace` (the engine command that covers it),
+`adapter` (the port it could serve), `keep` (project knowledge), `review`
+(cannot tell). Show the list to the person and offer the adapter work; setup
+deletes and moves nothing, and whatever they decide is their own change in
+their own repository. The baseline records the same list as findings. Without a
+contract it still runs on the folder.
+
+## 5. Schedule
+
+Follow `references/schedule.md`: on the person's yes, the one daily job.
+
+## 6. Check
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" doctor --probe
@@ -91,7 +112,7 @@ and use plain `doctor` if the person does not want them run. Exit 1: explain
 each failed check, fix contract mistakes, and report what the project has to
 fix itself. Exit 0 with warnings is normal on a new project (no run yet).
 
-## 6. Report
+## 7. Report
 
 - What was created or edited, file by file.
 - Conformance level reached and what the next level needs (from `doctor`):
@@ -104,3 +125,7 @@ fix itself. Exit 0 with warnings is normal on a new project (no run yet).
 - "Needs the owner": approvals to write, keys to provide, adapters to build,
   values still to confirm, the schedule to create.
 - Nothing is committed by setup unless the person asks.
+- Close with the next step: run `/creo-seo:doctor`, then `/creo-seo:baseline`
+  (the full first audit that fills the action plan). Then the owner confirms it,
+  fixes ship with the weekly run, `/creo-seo:strategy` writes the operating
+  plan, and the daily job runs whatever is due.

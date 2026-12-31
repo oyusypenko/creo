@@ -72,7 +72,7 @@ def test_run_record_header():
 
 
 def test_ledgers_are_empty_and_approvals_parse():
-    for name in ("console-actions.jsonl", "changes.jsonl"):
+    for name in ("console-actions.jsonl", "changes.jsonl", "action-items.jsonl", "daily.jsonl"):
         assert (TEMPLATES / "ledgers" / name).read_text() == ""
     assert tomllib.loads((TEMPLATES / "approvals.toml").read_text()) == {}
 
@@ -81,7 +81,11 @@ def test_ledgers_are_empty_and_approvals_parse():
     ("rules.md", ["## 1. Facts to know before judging a number", "## 2. Measured or ruled out here",
                   "## 3. Domain rules and who approves", "## 4. Overrides of engine advice"]),
     ("facts.md", ["## Confirmed", "## To confirm"]),
-    ("PLAN.md", ["## Goal", "## Queue"]),
+    ("PLAN.md", ["## Goal", "## Strategy", "## Routine", "## Experiment queue",
+                 "## Need from the owner", "<!-- creo:routine:start -->",
+                 "<!-- creo:routine:end -->"]),
+    ("ACTION-PLAN.md", ["<!-- creo:action-plan:start -->", "<!-- creo:action-plan:end -->",
+                        "## Owner notes"]),
     ("HISTORY.md", ["## {{DATE}}"]),
     ("README.md", ["## Page families"]),
 ])
