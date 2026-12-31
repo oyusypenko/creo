@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -25,6 +26,13 @@ def hook(cwd, tool: str, tool_input: dict | None = None, raw: str | None = None)
     out = json.loads(done.stdout)["hookSpecificOutput"]
     assert out["hookEventName"] == "PreToolUse"
     return out["permissionDecision"], out["permissionDecisionReason"]
+
+
+def guard_module():
+    spec = importlib.util.spec_from_file_location("creo_seo_guard", GUARD / "scripts" / "guard.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 @pytest.fixture
@@ -153,3 +161,48 @@ def test_hook_matches_connector_tools_only():
 
 def test_guard_imports_nothing_from_the_engine():
     assert "creo_seo" not in (GUARD / "scripts" / "guard.py").read_text()
+
+
+@pytest.mark.parametrize("tool, action", [
+    ("mcp__seo_data__management_project_create", "market.project.create"),
+    ("mcp__seo_data__rank_tracker_add_keywords", "market.keywords.track"),
+    ("mcp__seo_data__management_competitors_add", "market.competitors.set"),
+    ("mcp__seo_data__site_audit_start_crawl", "market.crawl.schedule"),
+])
+def test_market_writes_are_recognised(tool, action):
+    patterns = json.loads((GUARD / "reference" / "patterns.json").read_text())
+    assert guard_module().classify(tool, {}, patterns) == ("grantable", action)
+
+
+@pytest.mark.parametrize("tool", [
+    "mcp__seo_data__site_explorer_organic_keywords", "mcp__seo_data__management_projects",
+    "mcp__seo_data__get_crawl_status", "mcp__seo_data__keywords_explorer_overview",
+    "mcp__crm__create_contact",
+])
+def test_market_reads_are_not_touched(tool):
+    patterns = json.loads((GUARD / "reference" / "patterns.json").read_text())
+    assert guard_module().classify(tool, {}, patterns)[0] == "none"
+
+
+@pytest.mark.parametrize("tool", [
+    "mcp__seo_data__management_projects_delete", "mcp__seo_data__brand_radar_reports_delete",
+    "mcp__4f2a__management_project_keywords_delete", "mcp__seo_data__management_competitors_delete",
+])
+def test_deleting_in_a_market_data_service_is_denied(root, tool):
+    decision, reason = hook(root, tool)
+    assert decision == "deny" and "never deletes" in reason
+
+
+@pytest.mark.parametrize("tool, action", [
+    ("mcp__seo_data__brand_radar_reports_create", "market.ai_report.create"),
+    ("mcp__seo_data__brand_radar_prompts_create", "market.ai_prompts.set"),
+    ("mcp__seo_data__management_project_update", "market.project.create"),
+])
+def test_market_create_and_change_tools_ask(tool, action):
+    patterns = json.loads((GUARD / "reference" / "patterns.json").read_text())
+    assert guard_module().classify(tool, {}, patterns) == ("grantable", action)
+
+
+def test_deleting_elsewhere_is_not_the_market_floor():
+    patterns = json.loads((GUARD / "reference" / "patterns.json").read_text())
+    assert guard_module().classify("mcp__crm__delete_project", {}, patterns)[0] == "none"

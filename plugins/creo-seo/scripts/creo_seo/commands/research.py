@@ -116,6 +116,15 @@ def _export_help(contract, run_date: str) -> str:
             "to pages; a csv with query, page, clicks, impressions and position columns does)")
 
 
+def _market_gap(contract, run_date: str) -> dict | None:
+    """The newest keyword gap list of the data service, on or before the run date."""
+    base = runstore.runs_dir(contract)
+    for day in sorted((p.name for p in base.iterdir()) if base.is_dir() else [], reverse=True):
+        if day <= run_date and (base / day / "lists" / "keyword-gap.json").is_file():
+            return runstore.load_json(contract, day, "lists/keyword-gap.json")
+    return None
+
+
 def run_query_map(args: argparse.Namespace) -> int:
     contract, today, run_date = _setup(args)
     access = sources.declared_access(contract, "search_performance")
@@ -146,6 +155,9 @@ def run_query_map(args: argparse.Namespace) -> int:
     env = query_map.build(contract, raw, min_impressions=args.min_impressions,
                           exclude=args.exclude, access=access, window=window, caveats=caveats)
     lines = [f"{env['counts']['kept']} of {env['counts']['input']} rows kept"]
+    found = _market_gap(contract, run_date)
+    if found:
+        lines.append(query_map.add_market(env, found))
     lines += [f"{r['priority']} {r['impressions']} impressions, position {r['position']}: "
               f"{r['query']} -> {r['page'] or 'page not known'}" for r in env["rows"][:15]]
     for label, key in (("queries with competing pages", "competing"),

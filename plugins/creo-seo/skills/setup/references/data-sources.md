@@ -21,6 +21,7 @@ capability not declared is unsupported; `access = "none"` declares it absent.
 | `assistant_usage` | the product's MCP server or API | stats, command |
 | `ai_panel` | sampled assistant answers | browser, provider |
 | `edge_config` | CDN or edge settings in front of the site | mcp, export, browser |
+| `market_links`, `market_keywords`, `market_ranks`, `market_ai`, `market_crawl` | a third-party SEO data service | mcp, export, browser |
 
 At least one of `search_performance` or `bing_performance` is required outside
 stage `prelaunch`.
@@ -51,6 +52,27 @@ Nothing is changed there; the record is filled per
 Other entries, only when wanted: `[sources.indexnow]` (`access = "api"`,
 `key_env`), `[sources.web_vitals]` (`key_env`), `brand_terms` on
 `search_performance` for the branded split.
+
+## Market data service
+
+Ask whether the project has a third-party SEO data service (a link index, a
+keyword database, a rank tracker, an index of AI citations, a site crawler),
+which one and how it is read. A free tier usually covers only the owner's own
+verified site. Declare each capability it can give, with `provider` and
+`access`, and name the competitors:
+
+```toml
+[sources.market_links]
+provider = "<service>"
+access = "mcp"                    # mcp | export | browser | none
+[market]
+competitors = ["rival-one.example"]   # at most 5 hosts
+units_per_month = 100000          # optional cap on metered units
+```
+
+Its numbers are estimates. Under the read-only start create nothing in the
+service. A verification tag, file or analytics script it asks for is an
+action-plan item for the owner, never something setup adds.
 
 ## Policy questions to ask here
 

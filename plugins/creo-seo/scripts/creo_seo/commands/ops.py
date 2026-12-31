@@ -8,10 +8,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .. import actionplan, approvals, ledgers, ops, run_record, runstore
+from .. import path as journey
 from ..resolver import resolve
 
 
-def guarded(function):
+def _without_contract(args) -> bool:
+    """Nothing to discover here (a named or broken contract is still an error)."""
+    folder = (Path(args.cwd) if args.cwd else Path.cwd()) / ".creo"
+    return not args.contract and not any((folder / n).is_file()
+                                         for n in ("seo.toml", "pointer.toml"))
+
+
+def guarded(function, contract_optional: bool = False):
     """Resolve the contract and the date, and map refusals to exit codes."""
     def run(args) -> int:
         try:
@@ -19,7 +27,9 @@ def guarded(function):
         except runstore.RunStoreError as exc:
             print(f"--today: {exc}", file=sys.stderr)
             return 2
-        resolved = resolve(args.contract, Path(args.cwd) if args.cwd else None)
+        resolved = None
+        if not (contract_optional and _without_contract(args)):
+            resolved = resolve(args.contract, Path(args.cwd) if args.cwd else None)
         try:
             return function(args, resolved, today)
         except (ops.OpsError, actionplan.ActionPlanError, ledgers.LedgerError,
@@ -32,10 +42,10 @@ def guarded(function):
     return run
 
 
-def add_command(commands, name: str, function, text: str):
-    command = commands.add_parser(name, help=text)
+def add_command(commands, name: str, function, text: str, contract_optional: bool = False):
+    command = commands.add_parser(name, help=text, allow_abbrev=False)
     command.add_argument("--today", metavar="YYYY-MM-DD", help="default: the UTC date")
-    command.set_defaults(func=guarded(function))
+    command.set_defaults(func=guarded(function, contract_optional))
     return command
 
 
@@ -49,6 +59,24 @@ def register(subparsers) -> None:
     add_command(commands, "due", run_due, "which routines are due, and why")
     add_command(commands, "render", run_render, "rewrite the routine block of the plan file")
     add_command(commands, "status", run_status, "last run of each routine, phase, alarms")
+    command = add_command(commands, "path", run_path,
+                          "the seven stages and where the project stands", contract_optional=True)
+    command.add_argument("--next", action="store_true", help="print only the next step")
+    add_command(commands, "mark-strategy", run_mark_strategy,
+                "mark the strategy the owner confirmed in the plan file")
+
+
+def run_path(args, resolved, today: str) -> int:
+    found = journey.compute(resolved, today)
+    emit(args, journey.document(found),
+         [journey.next_line(found)] if args.next else journey.text_lines(found))
+    return 0
+
+
+def run_mark_strategy(args, resolved, today: str) -> int:
+    result = journey.mark_strategy(resolved, today)
+    emit(args, result, [f"{'marked' if result['changed'] else 'unchanged'}: {result['path']}"])
+    return 0
 
 
 def run_due(args, resolved, today: str) -> int:
@@ -70,10 +98,14 @@ def run_render(args, resolved, today: str) -> int:
 
 def run_status(args, resolved, today: str) -> int:
     result = ops.status(resolved, today)
+    found = journey.compute(resolved, today)
+    result["path"] = {"current": found["current"], "operating": found["operating"],
+                      "next": found["next"]}
     lines = [f"Paused: {result['paused']}"] if result["paused"] else []
     lines += [f"Last {name}: {day or 'never'}" for name, day in result["last"].items()]
     lines.append(f"Phase: {result['phase']}")
     lines.append(f"Action plan: {json.dumps(result['action_plan'])}")
     lines.append(f"Open alarms of the last row: {', '.join(result['open_alarms']) or 'none'}")
+    lines.append(journey.summary(found))
     emit(args, result, lines)
     return 0

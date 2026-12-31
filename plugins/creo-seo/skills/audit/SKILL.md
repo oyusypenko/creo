@@ -44,6 +44,9 @@ register and builds the action plan is the baseline workflow
 - No composite score. Findings keep their catalog id.
 - Unattended: never wait for an answer; what needs the owner goes under
   "Needs the owner".
+- Read-only start: while it is on, change nothing outside the repository and
+  ask for no approval (`${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`,
+  "Read-only start").
 
 ## Steps
 
@@ -120,3 +123,11 @@ Order fails first. Group repeats of one defect into one line with a count and tw
 examples. End with the few things you would do first and why (inferred), and
 which workflow does them (`/creo-seo:weekly`, `content`, `geo`, `strategy`).
 Change nothing now.
+
+With a market data service, `audit run` also prints, per family, confirmed dead
+inbound targets and the family's share of the keyword gap (estimates).
+
+## Next step
+
+End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`
+prints.

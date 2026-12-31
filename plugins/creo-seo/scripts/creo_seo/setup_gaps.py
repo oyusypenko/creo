@@ -101,6 +101,21 @@ def modules(contract: Contract) -> list[tuple[str, str]]:
     return out
 
 
+def undecided_modules(contract: Contract) -> list[tuple[str, str]]:
+    """(check name, key to add) for the gaps nobody has answered yet.
+
+    A source declared with access ``none`` is an answer: the owner does without.
+    """
+    out = []
+    for name, _ in modules(contract):
+        need = name.rsplit(".", 1)[1]
+        if need == "prompt_panel":
+            out.append((name, "paths.prompt_panel"))
+        elif contract.source(need) is None:
+            out.append((name, f"sources.{need}"))
+    return out
+
+
 # -- sources read in a browser -------------------------------------------------
 
 def unattended(contract: Contract) -> str | None:

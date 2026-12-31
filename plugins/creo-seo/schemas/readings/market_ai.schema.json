@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "market_ai reading row; x-totals: the record's totals",
+  "anyOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "assistant",
+        "citations"
+      ],
+      "properties": {
+        "kind": {
+          "const": "assistant"
+        },
+        "assistant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "citations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "host",
+        "assistant",
+        "citations"
+      ],
+      "properties": {
+        "kind": {
+          "const": "competitor"
+        },
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assistant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "citations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "url"
+      ],
+      "properties": {
+        "kind": {
+          "const": "cited_page"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assistant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "citations": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    }
+  ],
+  "x-totals": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "citations": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      }
+    }
+  }
+}

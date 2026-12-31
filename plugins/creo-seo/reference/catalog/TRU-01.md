@@ -18,7 +18,9 @@ drafts exist in the project but none was submitted or sent. On-page work brings 
 
 ## Check
 
-1. Read linking domains (links) and compare with earlier runs.
+1. Read linking domains (links) and compare with earlier runs. With the
+   `market_links` capability read the data service's estimate too, side by side:
+   the two count differently and are never added.
 2. Read the drafts tracker in drafts_dir: each item's state and date.
 3. Count items drafted and not sent, and listings live.
 4. Put at most the next few on the owner's list, each with one action.

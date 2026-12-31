@@ -16,8 +16,17 @@ connected server for a capability declared `api`, `browser`, `csv`, `command`,
 | `analytics` | query sessions or visitors for one site by referrer or channel and by landing page, over a date range |
 | `crawler_logs` | query requests to the site by user agent and response status over a date range |
 | `edge_config` | read what the edge provider in front of the site is set to do: its rules, cache, redirect and bot settings |
+| `market_links` | read a link index for a host: an authority score, linking domains and backlinks |
+| `market_keywords` | read which searches a host ranks for, with volume and difficulty |
+| `market_ranks` | read the positions of searches tracked for the site |
+| `market_ai` | read which AI-assistant answers cite a host |
+| `market_crawl` | read the service's own crawl of the site and its issues |
 
-No other capability may use this access mode.
+No other capability may use this access mode. A server for a `market_*`
+capability is a third-party SEO data service: never call its write tools, open
+only the project's own host and the named competitors, and follow the
+provider's recipe under `console-recipes/`. Its record is the market record,
+and its numbers are estimates.
 
 ## How to recognise it
 

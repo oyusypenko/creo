@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "market data record (the provider recipe under reference/console-recipes)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "provider",
+    "scope",
+    "data_date",
+    "method",
+    "row_limit_hit",
+    "totals",
+    "rows"
+  ],
+  "properties": {
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "row_limit_hit": {
+      "type": "boolean"
+    },
+    "units_used": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "totals": {
+      "type": "object"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

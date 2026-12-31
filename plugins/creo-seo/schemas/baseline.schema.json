@@ -22,6 +22,9 @@
     "unattended": {
       "type": "boolean"
     },
+    "read_only_start": {
+      "type": "string"
+    },
     "previous_baseline": {
       "type": [
         "string",

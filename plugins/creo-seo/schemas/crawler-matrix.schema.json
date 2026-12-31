@@ -41,6 +41,11 @@
           "enum": [
             "control_at_edge"
           ]
+        },
+        "seo_tool": {
+          "enum": [
+            "owner_choice"
+          ]
         }
       }
     },
@@ -74,7 +79,8 @@
             "enum": [
               "training",
               "search",
-              "user_triggered"
+              "user_triggered",
+              "seo_tool"
             ]
           },
           "purpose": {

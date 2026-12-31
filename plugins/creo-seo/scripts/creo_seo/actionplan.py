@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import approvals, baseline, catalog, checks, credentials, ledgers, runstore
+from . import approvals, baseline, catalog, checks, credentials, ledgers, readonly, runstore
 
 LEDGER = "action-items"
 TEMPLATE = Path(__file__).resolve().parents[2] / "templates" / "ACTION-PLAN.md"
@@ -153,6 +153,11 @@ def _refusal(resolved, item: dict, state: str, today: str, note: str,
     elif old == "accepted" and state == "verified":
         return f"{name}: accepted -> verified is for owner items; this one ships as a fix first"
     owner_word_needed = state == "accepted" and old in ("proposed", "failed")
+    if owner_word_needed and readonly.declared(resolved.contract) is True:
+        from . import ops  # ops imports this module
+
+        if not ops.last_baseline(resolved.contract, today):
+            return f"{name}: accept after the baseline is finished"
     if owner_word_needed or (item.get("owner_action") and state == "verified"):
         if not note.strip():
             need = "the owner's words" if owner_word_needed else "a note saying what was checked"
@@ -311,12 +316,30 @@ def _covers(item: dict, finding: dict, key: str) -> bool:
             and (item.get("key") == key or key in item.get("catalog_ids", [])))
 
 
+def _proposable(register: dict) -> list[dict]:
+    """The findings of a register that ``propose`` makes items from."""
+    return [f for f in register["findings"]
+            if f.get("level") in ("fail", "warn")
+            and f.get("state") not in ("not_read", "unavailable")]
+
+
+def unanswered(contract, run_date: str) -> list[dict]:
+    """The findings of that run that no item, dropped ones included, answers yet."""
+    _, register = register_run(contract, run_date)
+    current = list(items(contract).values())
+    return [f for f in _proposable(register)
+            if not any(f["id"] in i.get("findings", []) or _covers(i, f, baseline.problem(f))
+                       for i in current)]
+
+
 def _verify_text(finding: dict, audited: set[str]) -> str:
     """What proves the item: an audit check, the catalog's steps, or a second look."""
     if finding.get("source") == baseline.CONTRACT_FILE:
         return "doctor no longer reports it"
     if finding.get("step") == "harness":
         return "migrate harness no longer reports it"
+    if finding.get("source") == "checks/market.json":
+        return f"market check no longer reports {finding.get('catalog_id')}"
     family = f" --family {finding['family']}" if finding.get("family") else ""
     for seen_by in finding.get("sources") or [finding]:
         check = finding.get("catalog_id") or seen_by.get("check") \
@@ -334,9 +357,7 @@ def propose(resolved, *, today: str, run_date: str | None = None) -> dict:
     run_date, register = register_run(contract, run_date)
     entries = {e.id: e for e in catalog.load()[0]}
     audited = {*checks.registry(), *(c.name for c in checks.discover())}
-    found = [f for f in register["findings"]
-             if f.get("level") in ("fail", "warn")
-             and f.get("state") not in ("not_read", "unavailable")]
+    found = _proposable(register)
     bad = sorted({str(f.get("kind")) for f in found if f.get("kind") not in KINDS})
     if bad:
         raise ActionPlanError(f"the register holds unknown kinds: {', '.join(bad)}", 2)
@@ -374,7 +395,8 @@ def propose(resolved, *, today: str, run_date: str | None = None) -> dict:
                 catalog_ids=[finding["catalog_id"]] if finding.get("catalog_id") else [],
                 evidence=credentials.redact(str(finding.get("evidence", ""))),
                 verify=credentials.redact(_verify_text(finding, audited)),
-                order=next_order, source_run=run_date)
+                order=next_order, source_run=run_date,
+                owner_action=finding.get("owner_action"))
             next_id += 1
             next_order += 1
         for record in added.values():

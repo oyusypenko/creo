@@ -249,6 +249,8 @@ def _check_findings(contract, run_date: str) -> list[tuple[dict, str]]:
         folder = runstore.run_dir(contract, day) / "checks"
         found, seen = [], set()
         for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+            if path.name == "market.json":  # third-party estimates explain no loss
+                continue
             document = runstore.load_json(contract, day, f"checks/{path.name}")
             for finding in (document or {}).get("findings", []):
                 key = (finding.get("id"), finding.get("evidence"))

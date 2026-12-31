@@ -13,7 +13,8 @@ import tomllib
 from datetime import date, timedelta
 from pathlib import Path
 
-from . import catalog, doctor, lessons, minischema
+from . import catalog, doctor, lessons, market, minischema
+from . import path as journey
 from .credentials import engine_home
 from .resolver import Resolved, discover, resolve
 
@@ -317,6 +318,7 @@ def read_product(item: dict, today: date, entries: list) -> dict:
     return {
         "label": item["label"], "site": contract.name, "stage": contract.stage,
         "schema": contract.schema, "plan": _plan(resolved),
+        "path": journey.short(journey.compute(resolved, today.isoformat())),
         "engine_version": (latest or {}).get("engine_version") or NOT_HELD,
         "conformance": doctor.conformance(resolved)["level"],
         "panel": "configured" if contract.stats else "none",
@@ -334,6 +336,7 @@ def read_product(item: dict, today: date, entries: list) -> dict:
         "awaiting": awaiting,
         "hits": summary,
         "owner_items": owner_items(_last_report(resolved, rows)),
+        "linking_domains": market.board_cell(contract, today.isoformat()),
         "outbox": sum(not r.get("promoted_as") for r in lesson_rows),
     }
 
@@ -372,11 +375,12 @@ def _standing(products: list[dict]) -> list[str]:
     return _table(
         ["Product", "Stage", "Engine", "Schema", "Conformance", "Statistics panel", "Last run",
          "Run state", "Days since", "Approvals", "Catalog applicable", "Disabled",
-         "Phase (verified/accepted)"],
+         "Phase (verified/accepted)", "Linking domains (estimate)", "Path"],
         [[p["label"], p["stage"], p["engine_version"], p["schema"], p["conformance"], p["panel"],
           p["last_run"] or "never", p["run_state"] + (" (schedule paused)" if p["paused"] else ""),
           NOT_HELD if p["days_since"] is None else p["days_since"], p["approvals"],
-          p["applicable"], p["disabled"], p["plan"]] for p in products])
+          p["applicable"], p["disabled"], p["plan"],
+          p["linking_domains"], p["path"]] for p in products])
 
 
 def _change_lines(p: dict) -> list[str]:

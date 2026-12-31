@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [creo-seo 2.3.0] - 2026-12-31
+
+The path from install to a running routine is computed and shown, in three
+plans, and a project can start read-only. The root `creo` plugin stays at 2.0.0.
+
+### Added
+- `ops path`: seven stages under three plans (adoption, action, operating) with the one next step; `ops status`, `doctor`, `baseline start`, `weekly start` and the portfolio board show the stage
+- `/creo-seo:next`, the twelfth workflow; every workflow report ends with the next step
+- `ops mark-strategy`: marks the strategy the owner confirmed
+- Market data from a third-party SEO data service: capabilities `market_links`, `market_keywords`, `market_ranks`, `market_ai`, `market_crawl`, the `[market]` block, `data ingest` with a record that accepts only own hosts and named competitors, `market plan|check|report`, baseline step `market`, `/creo-seo:market` (the thirteenth workflow), one provider recipe, and catalog entries TRU-02 to TRU-05, GEO-06, CRW-09, MSR-08. Every figure is an estimate and takes part in no verdict, gate, panel figure or alarm
+- Market data used from the audit onward: `market plan --routine baseline|weekly|daily`, `metered` sources, `market_usage` readings, link and keyword gaps computed by the engine, access `command` through a project adapter, a set-up procedure, market lines in the audit and geo reports, routine `market` in `ops due`, a portfolio board column, SEO tool crawlers as class `seo_tool` in the crawler matrix
+- Actions `market.ai_report.create` and `market.ai_prompts.set`; floor entry: nothing is deleted in a market data service
+- Actions `market.project.create`, `market.keywords.track`, `market.competitors.set`, `market.crawl.schedule` (ask by default, capped, refused under the read-only start); the guard plugin asks about such writes
+- Read-only start, policy key `policy.read_only_until_plan`: until the action plan is confirmed the engine refuses changes, console and IndexNow actions and their approvals; `actionplan accept` needs a finished baseline; `doctor` check `start.read_only`
+
+### Changed
+- `setup write` and `setup adopt` write `read_only_until_plan = true`; a contract without the key behaves as before
+
 ## [creo-seo 2.2.0] - 2026-12-31
 
 A project can now have the engine hold a stricter repeat window for indexing

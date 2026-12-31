@@ -8,7 +8,8 @@
   "properties": {
     "run_date": {"type": "string", "format": "date"},
     "engine_version": {"type": "string", "minLength": 1},
-    "run_state": {"enum": ["full", "paused"]},
+    "run_state": {"enum": ["full", "measure_only", "paused"]},
+    "read_only_start": {"type": "string"},
     "paused_reason": {"type": ["string", "null"]},
     "repeat": {"type": "boolean"},
     "unattended_at": {"type": "string"},

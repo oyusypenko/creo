@@ -64,6 +64,11 @@ direction = "free"
 default = 14
 direction = "higher"
 
+# Before the action plan is confirmed, nothing outside the repository changes.
+[policy.read_only_until_plan]
+default = false
+direction = "free"
+
 [cadence.daily]
 default = true
 direction = "free"

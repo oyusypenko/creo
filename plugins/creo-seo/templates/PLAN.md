@@ -1,5 +1,7 @@
 # SEO operating plan: {{SITE_NAME}}
 
+This file belongs to stages 6 and 7 of the path; `/creo-seo:next` shows where the project stands.
+
 ## Goal
 
 The primary conversion step and what moves it. No figure without a source.
@@ -7,6 +9,12 @@ The primary conversion step and what moves it. No figure without a source.
 ## Strategy
 
 Written by the strategy workflow.
+
+## Target searches
+
+One search per list item; `market check` compares them with the tracked searches.
+
+- None yet.
 
 ## Routine
 

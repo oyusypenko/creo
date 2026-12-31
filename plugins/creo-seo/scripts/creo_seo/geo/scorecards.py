@@ -99,6 +99,8 @@ def _search(run: _Run) -> list[dict]:
     audits = []
     for path in sorted((run.folder / "checks").glob("*.json")):
         name = path.stem
+        if name == "market":  # third-party estimates are on no scorecard
+            continue
         if name == "audit" or name.startswith("audit."):
             audits.append(name)
             continue

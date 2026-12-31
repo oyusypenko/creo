@@ -18,8 +18,8 @@ SHARED = sorted((PLUGIN_ROOT / "reference").rglob("*.md"))
 ENTRIES = [p for p in SHARED if p.parent.name == "catalog" and re.match(r"[A-Z]{3}-\d", p.name)]
 ALL = SKILLS + PHASES + AGENTS + SHARED
 
-WORKFLOWS = {"setup", "doctor", "audit", "baseline", "daily", "geo", "strategy", "weekly",
-             "console", "content", "portfolio"}
+WORKFLOWS = {"setup", "next", "doctor", "audit", "baseline", "daily", "geo", "strategy", "weekly",
+             "console", "content", "portfolio", "market"}
 # workflows that write project files (the baseline and daily runs write their reports)
 WRITERS = {"setup", "baseline", "daily", "weekly", "strategy", "content"}
 AGENT_TOOLS = {"seo-explorer": {"Read", "Grep", "Glob"},
@@ -62,7 +62,7 @@ def front_matter(path: Path) -> dict[str, str]:
 
 # -- the files ---------------------------------------------------------------
 
-def test_the_eleven_workflows_and_four_agents_exist():
+def test_the_thirteen_workflows_and_four_agents_exist():
     assert {p.parent.name for p in SKILLS} == WORKFLOWS
     assert {p.stem for p in AGENTS} == set(AGENT_TOOLS)
 
@@ -292,7 +292,7 @@ def test_plugin_paths_exist(path):
     assert not bad, "\n".join(bad)
 
 
-# -- the two plans -------------------------------------------------------------
+# -- the plan files ------------------------------------------------------------
 
 INSTRUCTIONS = SKILLS + PHASES + AGENTS
 
@@ -355,3 +355,46 @@ def test_no_workflow_writes_edge_configuration(path):
     bad = [f"{rel(path)}:{number}: {sentence}" for number, sentence in sentences(path)
            if edge_write_is_offered(sentence)]
     assert not bad, "\n".join(bad)
+
+
+# -- the path ------------------------------------------------------------------
+
+@pytest.mark.parametrize("path", SKILLS, ids=ids(SKILLS))
+def test_every_workflow_shows_the_path(path):
+    calls = [code.strip() for _, code in snippets(path) if "ops path" in code]
+    name = path.parent.name
+    assert calls, f"{rel(path)} never runs ops path"
+    if name in ("setup", "next"):
+        assert any(c.endswith("ops path") for c in calls), "the whole path, without --next"
+    else:
+        assert any("ops path --next" in c for c in calls)
+
+
+def test_the_readme_shows_the_path_and_its_example_is_the_real_output(capsys):
+    readme = (PLUGIN_ROOT / "README.md").read_text(encoding="utf-8")
+    assert readme.index("## The path") < readme.index("## Three layers")
+    section = readme.split("## The path", 1)[1].split("\n## Three layers", 1)[0]
+    assert "```mermaid\nflowchart LR" in section
+    found = re.search(r"```bash\n(.*ops path.*)\n```\n\n```text\n(.*?)```", section, re.DOTALL)
+    command = found[1].split("creo_seo.py ", 1)[1].split()
+    fixture = command[command.index("--cwd") + 1].removeprefix("plugins/creo-seo/")
+    command[command.index("--cwd") + 1] = str(PLUGIN_ROOT / fixture)
+    assert cli.main(command) == 0
+    assert capsys.readouterr().out == found[2]
+
+
+# -- the read-only start and the three plans ----------------------------------
+
+@pytest.mark.parametrize("path", SKILLS, ids=ids(SKILLS))
+def test_every_workflow_points_to_the_read_only_rule(path):
+    text = " ".join(path.read_text(encoding="utf-8").split())
+    assert "Read-only start:" in text and "reference/working-rules.md" in text
+
+
+def test_the_rule_and_the_three_plans_are_written():
+    rules = (PLUGIN_ROOT / "reference/working-rules.md").read_text(encoding="utf-8")
+    assert "## Read-only start" in rules
+    for relative in ("reference/path.md", "README.md"):
+        text = (PLUGIN_ROOT / relative).read_text(encoding="utf-8")
+        for name in ("Adoption plan", "Action plan", "Operating plan"):
+            assert name in text, (relative, name)

@@ -74,7 +74,8 @@ property = "{{SEARCH_PROPERTY}}"   # sc-domain:example.com
 
 # Other capabilities: search_ai_performance, index_totals, url_inspection,
 # sitemaps_status, bing_performance, bing_ai_performance, links, crawler_logs,
-# analytics, outcomes, assistant_usage, ai_panel, algorithm_updates, edge_config.
+# analytics, outcomes, assistant_usage, ai_panel, algorithm_updates, edge_config,
+# market_links, market_keywords, market_ranks, market_ai, market_crawl.
 # A capability that is not declared is unsupported; access = "none" declares it
 # absent.
 # [sources.url_inspection]
@@ -86,6 +87,14 @@ property = "{{SEARCH_PROPERTY}}"   # sc-domain:example.com
 # [sources.edge_config]
 # access = "export"                # mcp | export | browser | none
 # provider = "example CDN"
+# A third-party SEO data service, if the project has one: estimates, read only.
+# Likewise market_keywords, market_ranks, market_ai and market_crawl.
+# [sources.market_links]
+# access = "mcp"                   # mcp | export | browser | none
+# provider = "example-service"
+# [market]
+# competitors = ["rival-one.example", "rival-two.example"]   # at most 5 hosts
+# units_per_month = 100000         # optional cap on the service's metered units
 # IndexNow (not a capability): the key is named by environment variable.
 # [sources.indexnow]
 # access = "api"                    # api | none
@@ -128,6 +137,8 @@ property = "{{SEARCH_PROPERTY}}"   # sc-domain:example.com
 [policy]
 changes_per_run = 1                # more than 1 is honoured only in stage growth
 paid_api = "ask"                   # ask | never | capped
+# Nothing on the site, in a console or at the edge changes until the action plan is confirmed.
+read_only_until_plan = true
 # hold_weeks = 4
 # template_batch_first = 100
 # template_batch_next = 100

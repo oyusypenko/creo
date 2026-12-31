@@ -72,8 +72,8 @@ claude plugin marketplace add oyusypenko/creo
 claude plugin install creo-seo@creo --scope user
 ```
 
-It offers eleven workflows, `/creo-seo:setup`, `doctor`, `baseline`, `audit`,
-`geo`, `strategy`, `weekly`, `daily`, `console`, `content` and `portfolio`,
+It offers thirteen workflows, `/creo-seo:setup`, `next`, `doctor`, `baseline`, `audit`,
+`geo`, `strategy`, `weekly`, `daily`, `console`, `content`, `portfolio` and `market`,
 over one contract file per project. The script installers below do not carry it. See
 [plugins/creo-seo/README.md](plugins/creo-seo/README.md) and the
 [command reference](plugins/creo-seo/COMMANDS.md).
@@ -134,7 +134,9 @@ claude                                          # Start Claude Code
 2. `/creo-seo:doctor` -- checks the contract and prints what the project can and cannot do yet.
 3. `/creo-seo:baseline` -- reads everything once into a findings register and proposes an action plan for you to confirm.
 
-After that, one daily scheduled job (`/creo-seo:daily`) runs whatever is due; see [two plans](plugins/creo-seo/README.md#two-plans).
+After that, one daily scheduled job (`/creo-seo:daily`) runs whatever is due; see [the three plans](plugins/creo-seo/README.md#the-path).
+
+The work goes in three plans: the adoption plan connects the project and prepares the audit without changing anything outside the repository, the action plan audits once and fixes what you accept, and the operating plan keeps improving the site. `/creo-seo:next` shows where a project stands.
 
 A project that used the old `creo-seo` skill runs `/creo-seo:setup` too; see the [changelog](CHANGELOG.md).
 

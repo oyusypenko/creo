@@ -148,8 +148,9 @@ def _answer_finding(row: dict, baseline: str) -> dict | None:
                        state="not_read", family=row["family"])
     if baseline != "ok":
         return None  # the page itself fails; reported once by the baseline
-    level = {"search": "fail", "user_triggered": "warn", "training": "info"}[row["class"]]
-    catalog = "CRW-01" if row["class"] == "search" else "GEO-05"
+    level = {"search": "fail", "user_triggered": "warn", "training": "info",
+             "seo_tool": "info"}[row["class"]]
+    catalog = {"search": "CRW-01", "seo_tool": None}.get(row["class"], "GEO-05")
     return finding(f"access.{row['answer']}", level, f"{row['agent']} gets {row['answer']} where "
                    "the baseline request gets the page", where, catalog_id=catalog,
                    family=row["family"])
@@ -216,7 +217,7 @@ def run(view, pairs: list[tuple[str, str | None]], crawlers: list[dict],
 
 def _counts(rows: list[dict]) -> dict:
     out = {}
-    for name in CLASSES:
+    for name in (*CLASSES, "seo_tool"):
         chosen = [r for r in rows if r["class"] == name]
         fetched = [r for r in chosen if r["answer"] is not None]
         out[name] = {

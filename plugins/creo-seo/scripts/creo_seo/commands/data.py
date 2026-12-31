@@ -162,7 +162,12 @@ def _print_values(env: dict) -> None:
 def run_pull(args: argparse.Namespace) -> int:
     resolved = _resolved(args)
     contract, capability = resolved.contract, args.capability
-    access = sources.declared_access(contract, capability)
+    if capability == "market_usage":
+        if not contract.adapter(capability):
+            return _stop(args, 3, "adapters.market_usage is not declared")
+        access = "command"
+    else:
+        access = sources.declared_access(contract, capability)
     if access in ("browser", "mcp", "export"):
         sources.read(resolved, capability, start=date.min, end=date.min, run_date="", today="")
     run_date, today = _run_date(args)
@@ -181,6 +186,7 @@ def run_pull(args: argparse.Namespace) -> int:
     if taken:
         return _stop(args, 1, taken)
     from .. import runstore
+    from ..collectors import market
     folder = runstore.run_dir(contract, run_date)
     try:
         env = sources.read(resolved, capability, start=start, end=end, run_date=run_date,
@@ -191,6 +197,10 @@ def run_pull(args: argparse.Namespace) -> int:
         env = collectors.failed(capability, str(exc), access=access, source=f"data pull ({access})",
                                 win=collectors.window(start, end))
         _say(f"data: {exc}", sys.stderr)
+    except market.Refused as exc:
+        return _stop(args, 1, f"refused, nothing stored: {exc}")
+    if capability == "market_usage":
+        args.replace = True
     return _finish(resolved, args, run_date, env)
 
 
@@ -213,6 +223,8 @@ def run_ingest(args: argparse.Namespace) -> int:
         raise BadInput(f"unknown capability: {capability}")
     if capability == "edge_config":
         return _ingest_edge(args, resolved)
+    if capability.startswith("market_"):
+        return _ingest_market(args, resolved)
     access = (resolved.contract.source(capability) or {}).get("access")
     if access not in browser_read.ALLOWED_ACCESS:
         return _stop(args, 1, f"ingest refused: {capability} has declared access "
@@ -255,9 +267,53 @@ def _ingest_edge(args: argparse.Namespace, resolved) -> int:
     return _finish(resolved, args, run_date, edge_config.to_reading(record, access, unknown))
 
 
+def _ingest_market(args: argparse.Namespace, resolved) -> int:
+    """The market record has its own shape and refusals; see collectors/market.py."""
+    from ..collectors import market
+    capability = args.capability
+    if capability == market.USAGE:
+        return _ingest_usage(args, resolved)
+    access = (resolved.contract.source(capability) or {}).get("access")
+    if access not in market.ALLOWED_ACCESS:
+        return _stop(args, 1, f"ingest refused: {capability} has declared access "
+                              f"{access or 'nothing'}, not mcp, export or browser")
+    record = _load_record(args.file)
+    try:
+        market.check_record(resolved.contract, record, capability)
+    except market.Refused as exc:
+        return _stop(args, 1, f"ingest refused, nothing stored: {exc}")
+    run_date, _ = _run_date(args)
+    taken = _taken(resolved, args, run_date, capability)
+    if taken:
+        return _stop(args, 1, taken)
+    env = market.to_reading(record, capability, access, resolved.contract)
+    return _finish(resolved, args, run_date, env)
+
+
+def _ingest_usage(args: argparse.Namespace, resolved) -> int:
+    """Usage is read first and last in a run, so a later record replaces the earlier one."""
+    from ..collectors import market
+    access = {(resolved.contract.source(c) or {}).get("access") for c in market.CAPABILITIES}
+    access &= set(market.ALLOWED_ACCESS)
+    if not access:
+        return _stop(args, 1, "ingest refused: no market capability has access mcp, export or "
+                              "browser")
+    record = _load_record(args.file)
+    try:
+        market.check_usage(record)
+    except market.Refused as exc:
+        return _stop(args, 1, f"ingest refused, nothing stored: {exc}")
+    run_date, _ = _run_date(args)
+    args.replace = True
+    method = record["method"] if record["method"] in market.ALLOWED_ACCESS else sorted(access)[0]
+    return _finish(resolved, args, run_date, market.usage_reading(record, method))
+
+
 def _state_of(env: dict) -> str:
     if env["status"] == "unavailable":
         return "not_read"
+    if env.get("basis") == "estimate":
+        return "estimated"
     states = sorted({record["state"] for record in (env.get("summary") or {}).values()})
     return "+".join(states) if states else "measured"
 

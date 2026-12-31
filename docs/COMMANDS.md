@@ -33,6 +33,7 @@
 | Command | Description |
 |---------|-------------|
 | `/creo-seo:setup` | Create the project contract, or adopt existing SEO files where they are |
+| `/creo-seo:next` | Where the project stands and the one next step |
 | `/creo-seo:doctor` | Validate the contract; capability matrix and conformance level |
 | `/creo-seo:baseline` | Full first audit, one findings register, the action plan to confirm |
 | `/creo-seo:audit` | Technical and on-page audit per page family |
@@ -43,6 +44,7 @@
 | `/creo-seo:console` | Search Console, Bing and IndexNow actions under approvals |
 | `/creo-seo:content` | Briefs, drafts and the content gate |
 | `/creo-seo:portfolio` | Private board across several projects |
+| `/creo-seo:market` | Third-party SEO data service against named competitors (estimates) |
 
 The scripts behind them are listed in the
 [script reference](../plugins/creo-seo/COMMANDS.md).

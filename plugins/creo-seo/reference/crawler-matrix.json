@@ -4,7 +4,8 @@
   "default_policy": {
     "training": "owner_choice",
     "search": "allow",
-    "user_triggered": "control_at_edge"
+    "user_triggered": "control_at_edge",
+    "seo_tool": "owner_choice"
   },
   "crawlers": [
     {
@@ -336,6 +337,28 @@
       "docs_url": "https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot",
       "last_verified": "2026-12-30",
       "notes": "A robots.txt change takes effect after 72 hours."
+    },
+    {
+      "token": "AhrefsBot",
+      "operator": "Ahrefs",
+      "class": "seo_tool",
+      "purpose": "Builds the link and keyword index of a third-party SEO data service.",
+      "honors_robots": true,
+      "ip_list_url": "https://api.ahrefs.com/v3/public/crawler-ips",
+      "docs_url": "https://ahrefs.com/robot",
+      "last_verified": "2026-12-31",
+      "notes": "An SEO tool crawler; allowing it is the owner's choice."
+    },
+    {
+      "token": "AhrefsSiteAudit",
+      "operator": "Ahrefs",
+      "class": "seo_tool",
+      "purpose": "Crawls a site for that service's site audit.",
+      "honors_robots": true,
+      "ip_list_url": "https://api.ahrefs.com/v3/public/crawler-ips",
+      "docs_url": "https://ahrefs.com/robot/site-audit",
+      "last_verified": "2026-12-31",
+      "notes": "An SEO tool crawler; allowing it is the owner's choice."
     }
   ]
 }

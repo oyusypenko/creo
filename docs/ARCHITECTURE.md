@@ -42,7 +42,7 @@ project files), and a private portfolio view outside every repository.
 
 | Part | Holds |
 |------|-------|
-| `skills/` | Eleven workflows: setup, doctor, baseline, audit, geo, strategy, weekly, daily, console, content, portfolio |
+| `skills/` | Thirteen workflows: setup, next, doctor, baseline, audit, geo, strategy, weekly, daily, console, content, portfolio, market |
 | `agents/` | seo-explorer, seo-auditor, geo-analyst, seo-writer |
 | `scripts/creo_seo.py` | One command line for every check, reading, ledger and approval; the scripts hold the rules |
 | `reference/`, `schemas/`, `templates/` | Search-engine rules, issue catalog, JSON Schemas, files `setup` copies |
@@ -50,8 +50,9 @@ project files), and a private portfolio view outside every repository.
 | `migrations/` | One script per layout or contract change |
 | `fixtures/`, `tests/`, `evals/` | Sample projects, the pytest suite and eval cases |
 
-A project has two plans: a one-time action plan built from a baseline audit,
-and the recurring operating plan. One daily scheduled job runs what is due.
+A project goes through three plans: adoption (connect and prepare, read-only),
+a one-time action plan built from a baseline audit, and the recurring operating
+plan. One daily scheduled job runs what is due.
 
 `plugins/creo-seo-guard/` is an optional pre-tool hook on connector tools.
 Design: [SEO-GEO-PLAN.md](SEO-GEO-PLAN.md). Commands:

@@ -16,6 +16,13 @@ Exit codes in general: 0 ok, 1 a check failed or an action was refused, 2 usage 
 3 unavailable, 4 needs the owner's approval.
 A command that sends or records an external action accepts only the current UTC date or the day before.
 
+## Read-only start
+
+While `policy.read_only_until_plan` is true and the action plan was never confirmed, `changes open`,
+`changes gate`, `weekly gate`, `console preview|do|record`, `indexnow ping` and `approvals check|record`
+(for `console.*` and `indexnow.*`) exit 1 with the reason; `actionplan accept` needs a finished baseline.
+See [the contract](docs/PROJECT-CONTRACT.md), section 12.
+
 ## actionplan
 
 The one-time action plan: items worked in batches.
@@ -391,14 +398,37 @@ Preview migrations of a project.
 
 Exit: 0 ok; 1 writing refused; 2 usage error or no contract can be formed.
 
+## market
+
+Third-party market data: estimates of a data service, never measurements of the site. Readings come in through
+`data ingest market_<links|keywords|ranks|ai|crawl|usage> --file RECORD.json` (exit 1: refused, nothing stored),
+or `data pull market_<name>` through a project adapter when access is `command`.
+- `market plan` - what one routine reads, in order; recipe, units and AI checks used and left, open set-up
+  steps [t]. Options: `--routine baseline|weekly|daily` (default baseline; daily reads only unmetered
+  capabilities), `--today D`, `--run-date D`
+- `market check` - judge the readings; write checks/market.json and lists/keyword-gap.json, link-gap.json,
+  broken-inbound.json [rt]. Options: `--today D`, `--run-date D`, `--base URL` (the local copy standing in for the site)
+- `market report` - one screen: links, keyword gap, AI citations, moved searches, crawl, units [t].
+  Options: `--today D`, `--run-date D`
+
+Exit: 0 ok; 1 `check`: findings; `plan`: nothing left of the units cap for a metered read; 2 usage or contract error; 3 no market
+capability is declared.
+
 ## ops
 
 Which routines are due, the routine block of the operating plan, the status.
 - `ops due` - which routines are due, and why [t]
 - `ops render` - rewrite the routine block of the plan file, with the signed-in browser note of `schedule.unattended` [t]
-- `ops status` - last run of each routine, phase, alarms [t]
+- `ops status` - last run of each routine, phase, alarms, and the stage of the path [t]
+- `ops path` - the seven stages with their state and the one next step; works without a contract [t].
+  Options: `--today DATE`, `--next` (only the `Next:` line).
+  `--json`: `stages` (number, id, plan, title, state, detail, workflow, blocked_by, next), `plans`, `current`, `next`, `operating`,
+  `read_only`
+- `ops mark-strategy` - put the `creo:strategy` markers around the `## Strategy` section of the plan file
+  (exit 1: unattended, no such section, or only the template) [t]
 
-Exit: 0 ok; 1 refused; 2 usage or contract error; 3 `render`: `paths.plan` is not mapped.
+Exit: 0 ok; 1 refused; 2 usage or contract error; 3 `render` and `mark-strategy`: `paths.plan` is not mapped.
+`ops path` exits 0 without a contract and 2 on a broken one.
 
 ## panel
 

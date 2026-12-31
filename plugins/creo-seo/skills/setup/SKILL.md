@@ -34,6 +34,13 @@ neither.
 - Run every engine command as
   `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" <group> <command> ...`.
   Run from the folder being set up, or pass it as the DIR argument.
+- Read-only start: while it is on, change nothing outside the repository and
+  ask for no approval (`${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`,
+  "Read-only start").
+- Setup does not audit. Probing an adapter checks the adapter; what the probe
+  shows about the site is not reported as a finding or as work. While the start
+  is on, ask for no console go-ahead and create no schedule: print the template
+  and say it is stage 7.
 
 ## 1. Where we stand
 
@@ -75,7 +82,10 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" migrate status
 Follow `references/data-sources.md`: ask, per capability, which console or
 system exists and how it is read, then edit `[sources.*]`, `[adapters]`,
 `[stats]`, `[funnel]` and `[policy]` in the contract with the confirmed
-values only. After each edit:
+values only. Ask also whether a third-party SEO data service is there and how
+it is read (`[sources.market_*]`, `[market]`); the provider's set-up procedure
+is `reference/console-recipes/<provider>-setup.md`. Under the read-only start
+create nothing in it. After each edit:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" resolve
@@ -99,7 +109,9 @@ contract it still runs on the folder.
 
 ## 5. Schedule
 
-Follow `references/schedule.md`: on the person's yes, the one daily job.
+Follow `references/schedule.md`: on the person's yes, the one daily job. While
+the read-only start is on, create nothing: print the template and say the job is
+stage 7 of the path.
 
 ## 6. Check
 
@@ -128,10 +140,14 @@ charge"), never a step number or name from another document.
   `index_policy`); C3 conversion reporting (funnel and `outcomes`, see the
   statistics panel notes in `references/data-sources.md`); C4 the full GEO
   track (`crawler_summary`, prompt panel, `assistant_usage` where used).
-- "Needs the owner": approvals to write, keys to provide, adapters to build,
-  values still to confirm, the schedule to create.
+- "Needs the owner": keys to provide, adapters to build, values still to
+  confirm. No approvals and no schedule while the read-only start is on.
 - Nothing is committed by setup unless the person asks.
-- Close with the next step: run `/creo-seo:doctor`, then `/creo-seo:baseline`
-  (the full first audit that fills the action plan). Then the owner confirms it,
-  fixes ship with the weekly run, `/creo-seo:strategy` writes the operating
-  plan, and the daily job runs whatever is due.
+- Close with the three plans and the whole path, so the person leaves setup
+  knowing them: show the table "The three plans" of
+  `${CLAUDE_PLUGIN_ROOT}/reference/path.md`, then run `ops path`, show its
+  output as it is, and say the one next step in one sentence:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path
+```

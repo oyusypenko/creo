@@ -33,3 +33,27 @@ per_target_days = 1
 
 ["panel.run"]
 per_month = 1
+
+["market.project.create"]
+per_month = 1
+per_target_days = 28
+
+["market.keywords.track"]
+per_day = 1
+per_target_days = 7
+
+["market.competitors.set"]
+per_day = 1
+per_target_days = 7
+
+["market.crawl.schedule"]
+per_month = 1
+per_target_days = 28
+
+["market.ai_report.create"]
+per_month = 1
+per_target_days = 28
+
+["market.ai_prompts.set"]
+per_day = 1
+per_target_days = 7

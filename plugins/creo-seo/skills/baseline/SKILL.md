@@ -27,9 +27,10 @@ Request: $ARGUMENTS
 
 ## What it produces
 
-A project has two plans. Plan 1, the **action plan** (role `action_plan`), is
-built from this baseline and worked through in batches of fixes; it has an end.
-Plan 2, the **operating plan** (role `plan`), is the routine, the strategy and
+This workflow is in the action plan, the second of the three plans (adoption,
+action, operating). Plan 1, the **action plan** (role `action_plan`), is built
+from this baseline and worked through in batches of fixes; it has an end. Plan
+2, the **operating plan** (role `plan`), is the routine, the strategy and
 the experiment queue. The baseline writes only Plan 1, and accepts nothing by
 itself.
 
@@ -49,6 +50,9 @@ itself.
   an answer and never pass `--owner-said`. Start with `--unattended`, which also
   makes the engine refuse the owner's words. What needs the owner goes into the
   report under "Needs the owner".
+- Read-only start: while it is on, change nothing outside the repository and
+  ask for no approval (`${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`,
+  "Read-only start").
 
 ## Running commands
 
@@ -99,3 +103,8 @@ see "A later baseline" in the action plan reference.
 | Console screens, chat assistants, the edge dashboard, anything in a browser | this conversation only |
 
 Agents return text. What they found enters the register only as the steps say.
+
+## Next step
+
+End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`
+prints.

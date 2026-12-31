@@ -13,6 +13,9 @@ Engine <version>, stage <stage>. Data dates: Google <date>, Bing <date>.
 ## What changed in the numbers
 - <metric>: <now> vs <before> (<state>, n where sampled)
 
+## Market (third-party estimates)
+- <only with a market capability: the lines of `market report` that changed, each with estimate and data date> | not read
+
 ## Alarms
 - <alarm id or catalog id>: <what, with the number> | none
 
@@ -44,6 +47,8 @@ Engine <version>, stage <stage>. Data dates: Google <date>, Bing <date>.
 
 ## Lessons proposed
 - <draft file in the upstream outbox> | none
+
+Next: <the sentence of `ops path --next`>
 ```
 
 ## The daily shape
@@ -64,9 +69,14 @@ under each heading, and "nothing" otherwise.
 - <phase>; next fix batch <n> items
 ## Needs the owner
 - <action and exact step> | nothing
+
+Next: <the sentence of `ops path --next`>
 ```
 
 ## Rules for filling it
+
+- Market numbers are estimates of a third-party service: they stay in their own
+  section, take part in no verdict, and are never shown as the site's traffic.
 
 - Numbers come from the readings and the run record, never from memory or from
   adding up rows.

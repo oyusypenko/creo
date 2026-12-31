@@ -1,0 +1,222 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "market_links reading row; x-totals: the record's totals",
+  "anyOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "host"
+      ],
+      "properties": {
+        "kind": {
+          "const": "competitor"
+        },
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "linking_domains": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "backlinks": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "domain"
+      ],
+      "properties": {
+        "kind": {
+          "const": "linking_domain"
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "links": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "authority": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "spam": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "change": {
+          "enum": [
+            "new",
+            "lost",
+            "live"
+          ]
+        },
+        "host": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "url"
+      ],
+      "properties": {
+        "kind": {
+          "const": "broken_inbound"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "links": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "http_status": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "domain",
+        "competitors"
+      ],
+      "properties": {
+        "kind": {
+          "const": "link_gap"
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "competitors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ],
+  "x-totals": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "authority": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "linking_domains": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "backlinks": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "new_linking_domains": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "lost_linking_domains": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "spam_domains": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "broken_inbound": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "link_gap": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      }
+    }
+  }
+}

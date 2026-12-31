@@ -23,12 +23,16 @@ directories are not searched.
 | Grantable write (sitemap submit, indexing request, URL submission, IndexNow, Validate Fix, re-check) without a valid approval | ask |
 | The same with a valid approval | none (the engine scripts still check caps) |
 | Any other write on a console-type server | ask |
+| Market data writes (create or change a project, tracked keywords, competitors, AI-visibility reports or prompts; start a crawl) without a valid `market.*` approval | ask |
+| Deleting a project, report, keywords, competitors or prompts of a market data service | deny |
 
 A valid approval is a record in the contract's `paths.approvals` file whose
 `action` matches, that is not expired, future-dated or superseded.
 
 ## Limits
 
+- It does not apply the read-only start of a contract: the engine commands
+  enforce that rule, and this hook runs without the engine.
 - It recognises calls by generic words in the server and tool names
   (`reference/patterns.json`). A server registered under an opaque id is
   recognised only when the tool name itself says what it does.

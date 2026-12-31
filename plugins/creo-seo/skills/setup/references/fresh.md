@@ -85,7 +85,7 @@ you map, from `${CLAUDE_PLUGIN_ROOT}/templates/`), `[repo.commands]` (`verify`,
 `local_up`, `local_url`, `local_down`, worktree commands) from the project's
 own scripts, and `[repo].commit_attribution` as the project's rules say.
 
-Keys of the two plans, all optional (the template shows them commented):
+Keys of the action and operating plans, all optional (the template shows them commented):
 
 ```toml
 [paths]

@@ -145,6 +145,12 @@ def _precedence(contract: Contract) -> tuple[dict, list[str]]:
             notes.append(f"families.{family.id}.hold_weeks = {family.hold_weeks} is below the engine "
                          f"minimum; using {floor}")
             family.hold_weeks = floor
+    if "market" in contract.data:
+        effective["market"] = {"competitors": contract.market.get("competitors", []),
+                               "units_per_month": contract.market.get("units_per_month", "no cap"),
+                               "rows_per_list": contract.market.get("rows_per_list", 250),
+                               "ai_checks_per_month": contract.market.get("ai_checks_per_month",
+                                                                          "no cap")}
     contract.effective_policy = effective["policy"]
     contract.effective_alarms = effective["alarms"]
     contract.effective_cadence = effective["cadence"]

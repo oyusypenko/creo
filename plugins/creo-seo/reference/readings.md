@@ -30,6 +30,12 @@ and the value is then `estimated`.
 | `ai_panel` | owned by the prompt panel | owned by the prompt panel |
 | `algorithm_updates` | `name`, `start`, `end` (null while open), `kind` (ranking, incident) | none |
 | `edge_config` | one row: the edge record itself (`schemas/readings/edge_config.schema.json`) | none |
+| `market_links` | `kind`: competitor, linking_domain, broken_inbound, link_gap | none |
+| `market_keywords` | `kind`: competitor, top_page, gap | none |
+| `market_ranks` | `kind`: tracked | none |
+| `market_ai` | `kind`: assistant, competitor, cited_page | none |
+| `market_crawl` | `kind`: issue | none |
+| `market_usage` | one row: limits and use of the account | none |
 
 ## Notes per source
 
@@ -66,6 +72,20 @@ status `partial`; a record with no section is `unavailable`. Unknown fields are
 kept, named in the caveats and not judged. `audit run` checks the reading of the
 same run date and writes `checks/edge.json`; without a reading its result is
 `not_read`.
+
+## Market data
+
+`data ingest market_<x> --file record.json` takes the market record
+(`schemas/market-record.schema.json`, rows and totals in
+`schemas/readings/market_<x>.schema.json`; the provider's recipe explains it),
+for access `mcp`, `export` or `browser`. The reading is stamped
+`basis: "estimate"` and has no summary column, so it never reaches the run
+record, a verdict, a gate, a panel figure or an alarm. Refused with exit 1, and
+nothing stored: a scope or own URL outside the site hosts, a competitor not in
+`[market].competitors`, an unknown field, an e-mail address. A total left out
+was not read. Lists longer than `market.rows_per_list` are cut and marked
+partial. `market_usage` has its own record
+(`schemas/market-usage-record.schema.json`) and replaces the day's earlier one.
 
 ## Page tables for a 28-day comparison (variants `last28` and `prev28`)
 

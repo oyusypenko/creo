@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "market_crawl reading row; x-totals: the record's totals",
+  "anyOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "type",
+        "count"
+      ],
+      "properties": {
+        "kind": {
+          "const": "issue"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "severity": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ],
+  "x-totals": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "reached": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "http_status": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 100,
+        "maximum": 599
+      },
+      "pages_crawled": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      }
+    }
+  }
+}
