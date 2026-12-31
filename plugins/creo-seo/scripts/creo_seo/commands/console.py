@@ -135,6 +135,9 @@ def _print_outcome(out: dict) -> None:
         for condition in decision["conditions"]:
             _say(f"  condition: {condition}")
         _say(f"caps: {json.dumps(decision['cap']) if decision['cap'] else 'none'}")
+        for line in approvals.window_lines(out["action"], decision["cap"], decision["last_done"],
+                                           decision["allowed_again"], out["today"]):
+            _say(f"  {line}")
     _say(f"result: {'allowed' if out['allowed'] else 'refused'}: {out['reason']}")
 
 

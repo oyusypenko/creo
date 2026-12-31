@@ -57,6 +57,9 @@ def _decision(args, decision) -> int:
         print(json.dumps({"action": args.action, "target": args.target, **decision.as_dict()}))
     else:
         print(f"{'allowed' if decision.allowed else 'NOT allowed'}: {decision.reason}")
+        for line in approvals.window_lines(args.action, decision.cap, decision.last_done,
+                                           decision.allowed_again, args.today):
+            print(line)
         for condition in decision.conditions:
             print(f"condition: {condition}")
     if not decision.allowed:

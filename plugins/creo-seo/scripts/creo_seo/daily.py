@@ -18,7 +18,7 @@ import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import credentials, ledgers, ops, run_record, runstore, sources, verdict
+from . import credentials, ledgers, ops, ports, run_record, runstore, sources, verdict
 from .contract import Contract
 
 LEDGER = "daily.jsonl"
@@ -103,7 +103,7 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
         return {"run_date": today, "paused": _paused_note(contract), "recorded": recorded}
     runstore.run_dir(contract, today, create=True)
     state = {"run_date": today, "engine_version": resolved.engine_version,
-             **mark, "checks": _plan(contract)}
+             **mark, "checks": _plan(contract), "unread_ports": ports.unread(contract, "daily")}
     runstore.save_json(contract, today, STATE_FILE, state)
     return {**state, "paused": None}
 

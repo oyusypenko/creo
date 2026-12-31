@@ -46,7 +46,7 @@ file can mark an entry as ruled out for that site, with a date and evidence.
 ## 2. Seed entries
 
 The entry files are the source of truth; `catalog list` and
-`reference/catalog/INDEX.md` show the current set (58 entries), and
+`reference/catalog/INDEX.md` show the current set (60 entries), and
 `catalog applicable` the ones that run on one site. Candidates that are not yet
 entries are kept in `reference/catalog/CANDIDATES.md`. The tables below are
 the summary the entries started from.
@@ -152,6 +152,8 @@ Checks marked (port) need a project adapter; the others run from the engine.
 | PRC-04 | Documents disagree with the code or with each other | `doctor` path checks; the as-built file is updated in the commit that changes the system | | 3 |
 | PRC-05 | SEO checks exist and no pipeline runs them | `live_check` and the project's verify command in the contract; the weekly run calls both | | 3 |
 | PRC-06 | Recipes or scripts are copied between products and drift apart | The extraction test in the plan; one copy in the engine | | 2 |
+| PRC-07 | A role file holds only the empty template | `doctor` role states | Counting a role as written because the file exists | 1 |
+| PRC-08 | A port the engine needs has no adapter | `doctor` port lines | Reporting an alarm clear while its port is missing | 1 |
 
 ### Edge configuration
 

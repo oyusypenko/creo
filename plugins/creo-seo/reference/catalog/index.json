@@ -1056,6 +1056,42 @@
    "file": "PRC-06.md"
   },
   {
+   "id": "PRC-07",
+   "title": "A role file holds only the empty template",
+   "class": "process",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "PRC-07.md"
+  },
+  {
+   "id": "PRC-08",
+   "title": "A port the engine needs has no adapter",
+   "class": "process",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [],
+   "check_kind": "script",
+   "seen_on": 1,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "PRC-08.md"
+  },
+  {
    "id": "PRV-01",
    "title": "Names of private persons in indexable pages or slugs",
    "class": "privacy",

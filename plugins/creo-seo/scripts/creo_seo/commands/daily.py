@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from .. import daily, ledgers
+from .. import daily, ledgers, ports
 from ..resolver import resolve
 from .ops import add_command, emit
 
@@ -51,6 +51,7 @@ def run_start(args, resolved, today: str) -> int:
             lines.append("Unattended: never pass --owner-said")
         lines += [f"{name}: {'will be checked' if c['will_check'] else 'not checked: ' + c['reason']}"
                   for name, c in result["checks"].items()]
+        lines += ports.unread_lines(result["unread_ports"])
     emit(args, result, lines)
     return 0
 

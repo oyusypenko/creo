@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [creo-seo 2.2.0] - 2026-12-31
+
+A project can now have the engine hold a stricter repeat window for indexing
+requests. The root `creo` plugin stays at 2.0.0.
+
+### Added
+- Policy key `policy.request_indexing_repeat_days` (default 30, may only be raised; a lower value is a contract error): the days before `console.request_indexing` is allowed again for the same URL
+- `ledger check-import --file FILE`: read-only check of converted ledger lines before they are appended
+- `approvals check` and `console preview` show that window and the last request of the target; their JSON carries `last_done` and `allowed_again`
+- `doctor` says which role files are still the empty template (`roles` in its JSON) and which ports have no adapter, with what stays unknown without each; catalog entries PRC-07 and PRC-08
+- `baseline` records both as findings of step `contract`; `weekly start` and `daily start` say what they cannot read (`unread_ports`); `migrate harness` lists the missing ports with candidate files
+- `setup write` and `setup adopt --create-missing` say which new files are empty
+- `doctor` reports setup states that look fine and are not: a cron that misses days (`schedule.*`), a module without its source (`modules.*`), the steps a baseline will not read (`baseline.steps`), browser sources under a schedule (`schedule.unattended`, also under the routine table of `ops render`), history the engine's files do not hold (`run.history`, `changes.history`, both baseline findings) and an unmapped prompt list
+
+### Changed
+- A repeat-window refusal says on which date the action is allowed again
+- An answer that needs the owner's approval shows the repeat window and the last request too
+- The pause warning says how many days the project has been paused; a step is `not_read` at baseline start with the key that would make it readable
+- `migrate harness` never says `replace` for site source; its text output counts kept site source per folder
+
 ## [creo-seo 2.1.0] - 2026-12-31
 
 A project now has two plans: a one-time action plan from a full first audit, and

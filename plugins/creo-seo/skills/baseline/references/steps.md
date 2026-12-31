@@ -17,6 +17,8 @@ A site that is closed or audited on a local run needs `--base <local url>` on
 ## contract
 
 Recorded by `baseline start`. A failed `doctor` check is a finding to report.
+Empty role files and missing ports arrive in the register by themselves at
+`baseline collect`. Never call a role written because its file exists.
 
 ## harness
 

@@ -134,6 +134,7 @@ paid_api = "ask"                   # ask | never | capped
 # template_stop_below_indexed = 0.5
 # noindex_lookback_days = 90
 # request_indexing_per_run = 5
+# request_indexing_repeat_days = 30  # may only be raised: days before a URL is requested again
 # verdict_min_effect = 0.10      # smallest relative move a verdict counts, 0 to 1
 # fixes_per_batch = 10           # may only be lower than the engine default
 # fix_scope = "family"           # family: one fix batch touches one page family; site: any

@@ -121,11 +121,14 @@ def run_adopt(args) -> int:
         return 2
     if args.json:
         shown = {k: v for k, v in proposal.items() if k != "new_files"}
-        print(json.dumps({**shown, "written": written}, indent=2))
+        empty = setup_adopt.empty_notes(proposal["would_create"])
+        print(json.dumps({**shown, "written": written, "empty_files": empty}, indent=2))
     else:
         print_proposal(proposal)
         for path in written:
             print(f"Created: {path}")
+        for line in setup_adopt.empty_notes(proposal["would_create"]):
+            print(f"Made from a template, {line}")
         if not args.write:
             print("Nothing was written. Use --write to create the contract.")
     return 0
@@ -145,10 +148,13 @@ def run_write(args) -> int:
         print(exc, file=sys.stderr)
         return 2
     if args.json:
-        print(json.dumps({"created": written}, indent=2))
+        print(json.dumps({"created": written,
+                          "empty_files": setup_adopt.empty_notes(written)}, indent=2))
     else:
         for path in written:
             print(f"Created: {path}")
+        for line in setup_adopt.empty_notes(written):
+            print(f"Made from a template, {line}")
     return 0
 
 

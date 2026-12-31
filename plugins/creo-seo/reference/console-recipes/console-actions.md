@@ -45,8 +45,8 @@ for another action or target.
    record, show the owner the exact action and target and wait for a clear yes,
    then pass it with `--owner-said` to `do` and `record`.
 2. **Actions ledger** check: no earlier line that makes this a repeat (same
-   URL already requested, sitemap already submitted within the limit,
-   validation already running).
+   URL requested or sitemap submitted within its repeat window, validation
+   already running).
 3. Preconditions of the procedure below hold, checked now, not from memory.
 4. Show the preview: console, property, button, target.
 5. The run is not paused and the property on screen is `<property>`.
@@ -90,8 +90,8 @@ reload and read the state first.
   sitemap. Never templated records or listing pages.
 - At most the number per run the approval states. None is a normal result.
 - Do: inspect the URL. "URL is on Google": record `already_indexed`, no
-  request. Already requested in the ledger: no second request, only note its
-  state. Otherwise click Request indexing and wait (about a minute) for
+  request. Requested within the repeat window (30 days unless the contract
+  raises it): the engine refuses; only note its state. Otherwise click Request indexing and wait (about a minute) for
   "Indexing requested".
 - "Quota exceeded": record `quota`, stop; take the rest in a later run.
 - Never use the Indexing API for a page without eligible structured data.

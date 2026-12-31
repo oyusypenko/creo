@@ -125,7 +125,7 @@ baseline_days = 90
 
 [schedule]
 runner = "desktop"
-cron = "0 9 * * 1"
+cron = "0 9 * * *"
 task = "sample-seo-weekly"
 paused = false
 CREO_EOF

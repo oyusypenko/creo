@@ -62,7 +62,9 @@ Exit: 0 list written (it may say not_read); 2 usage or contract error; 3 list un
 ## approvals
 
 Owner approvals and action caps.
-- `approvals check <action>` - may this action run now (writes nothing) [rt]. Options: `--target TARGET` (required)
+- `approvals check <action>` - may this action run now (writes nothing) [rt]. Options: `--target TARGET` (required).
+  For `console.request_indexing` it also prints the repeat window and, for a target in the ledger, the last request and
+  the date it is allowed again (JSON: `last_done`, `allowed_again`)
 - `approvals record <action>` - add an allowed action to the console-actions ledger [rt]. Options: `--target TARGET`
   (required), `--result RESULT` (for example ok or failed; required), `--approval ID`, `--note NOTE`
 - `approvals list` - approval records and their problems [t]
@@ -101,7 +103,8 @@ baseline, else on the newest one that is not finished.
   (required), `--kind code|edge|console|schedule|content|offsite|tracking|harness|decision` (required), `--level
   fail|warn|info` (required), `--message MESSAGE` (required), `--evidence EVIDENCE` (where it was seen: file and line,
   URL or reading file; required), `--family FAMILY`, `--catalog ID`, `--id ID`
-- `baseline collect` - build lists/findings.json [t]
+- `baseline collect` - build lists/findings.json [t]. Empty role files and the ports the next conformance level needs
+  arrive as findings of step `contract`
 - `baseline status` - steps, counts and what is pending [t]
 - `baseline finish` - stamp the baseline as finished; exit 1 while a step is pending [t]
 
@@ -160,7 +163,8 @@ Console actions under dated approvals.
 - `console preview <action>` - show what an action would do; does nothing [rt]. Options: `--target TARGET` (a URL, a
   path, or a recommendation name), `--group GROUP` (console.validate_fix: the reason group), `--verified URL`
   (console.validate_fix: a fixed example (five times)), `--since YYYY-MM-DD` (indexnow.ping: changed since),
-  `--changed-file FILE` (indexnow.ping: changed URLs)
+  `--changed-file FILE` (indexnow.ping: changed URLs). For `console.request_indexing` it prints the repeat window and
+  the last request of the target (JSON: `decision.last_done`, `decision.allowed_again`)
 - `console do <action>` - check, then perform it or print the procedure [rt]. Options: `--target TARGET` (a URL, a path,
   or a recommendation name), `--group GROUP` (console.validate_fix: the reason group), `--verified URL`
   (console.validate_fix: a fixed example (five times)), `--since YYYY-MM-DD` (indexnow.ping: changed since),
@@ -222,6 +226,25 @@ Exit: 0.
 Check the contract and what it points to.
 - `doctor`. Options: `--probe` (also run every adapter once and validate its output)
 
+`roles.<role>` warns that a file holds only the empty template (`--json` has `roles`: `missing`, `template`, `written`
+or `unknown` per role). `ports.<port>` names a port with no adapter and what stays unknown without it: a warning for
+the next conformance level, info for later ones.
+
+Setup states that look fine and are not (warnings unless marked info):
+
+| Check | Says |
+|---|---|
+| `schedule.cron` | `schedule.cron` does not fire every day while `cadence.daily` is true, or cannot be parsed (not read) |
+| `schedule.weekly_day` | the cron's weekdays do not include `cadence.weekly_day` |
+| `modules.<module>.<need>` | a module is on without the source it reads; also a mapped prompt panel without `sources.ai_panel`, or the reverse |
+| `baseline.steps` | info, until a baseline is finished: the steps that will start as `not_read`, with the key to declare |
+| `schedule.unattended` | info: sources a scheduled run can only read with a signed-in browser |
+| `run.history` | info: the run record has no measured row and another CSV in the runs folder has dated rows |
+| `changes.history` | info: the history file is written and the changes ledger is empty |
+| `prompts.unmapped` | info: a file named like a prompt list while `paths.prompt_panel` is not mapped |
+
+`run.pause` also gives the days paused and says when the reason names a step the engine cannot check.
+
 Exit: 0 no check failed; 1 a check failed; 2 no contract or broken contract.
 
 ## data
@@ -244,7 +267,7 @@ agent-only route).
 ## daily
 
 The daily watch. It changes nothing on the site.
-- `daily start` - pause check; creates the run folder and daily.json [t]. Options: `--unattended` (nobody answers this
+- `daily start` - pause check; creates the run folder and daily.json, names the missing ports it would read [t]. Options: `--unattended` (nobody answers this
   run; kept for the run date once set)
 - `daily check` - run the watches; exit 1 when something needs attention [t]. Options: `--base URL` (for example
   repo.commands.local_url), `--updates-file FILE` (a saved copy of the search status feed; no request is made for it)
@@ -330,8 +353,15 @@ The append-only ledgers.
 - `ledger show <changes|console-actions|action-items|daily>` - print one ledger. Options: `--current` (changes,
   action-items: the latest line per id; daily: per date)
 - `ledger validate` - check every line of the ledgers
+- `ledger check-import` - check converted lines before they are appended (writes nothing). Options: `--file FILE` (JSON
+  Lines; required), `--ledger NAME` (default: console-actions)
 
-Exit: 0 ok; `validate`: 1 a line fails its schema, 3 a ledger cannot be read; 2 usage or contract error.
+A ledger brought in from elsewhere: convert it, run `ledger check-import --file FILE`, append the lines, then run
+`ledger validate`. There is no importer. An entry older than the repeat window (for indexing requests 30 days unless
+`policy.request_indexing_repeat_days` raises it) no longer blocks a request.
+
+Exit: 0 ok; 1 a line is not usable (`validate`: it fails its schema); 3 `validate`: a ledger cannot be read; 2 usage,
+contract or (`check-import`) unreadable file error.
 
 ## lessons
 
@@ -355,6 +385,9 @@ Preview migrations of a project.
   `--base-branch BASE_BRANCH` (repo.base_branch)
 - `migrate harness [<DIR>]` - the project's own SEO tooling, with a verdict each; deletes and moves nothing [t].
   Options: `--save` (write lists/harness.json into the run folder)
+  Site source (under `src`, `app`, `pages`, `components`, `lib`, `types`, or imported by the application) is never
+  `replace`; kept site source is one line per folder in the text output. A last section names the ports with no
+  adapter and candidate files (`ports` in the JSON, null without a contract).
 
 Exit: 0 ok; 1 writing refused; 2 usage error or no contract can be formed.
 
@@ -362,7 +395,7 @@ Exit: 0 ok; 1 writing refused; 2 usage error or no contract can be formed.
 
 Which routines are due, the routine block of the operating plan, the status.
 - `ops due` - which routines are due, and why [t]
-- `ops render` - rewrite the routine block of the plan file [t]
+- `ops render` - rewrite the routine block of the plan file, with the signed-in browser note of `schedule.unattended` [t]
 - `ops status` - last run of each routine, phase, alarms [t]
 
 Exit: 0 ok; 1 refused; 2 usage or contract error; 3 `render`: `paths.plan` is not mapped.
@@ -414,7 +447,7 @@ Detect a project and create its contract.
   `--create-missing` (also create each role file not found, from the templates), `--pointer-to PATH` (put the contract
   at PATH (relative to DIR) and a pointer in DIR/.creo/), `--name NAME` (site.name), `--url URL` (site.url), `--stage
   prelaunch|launch|growth|recovery`, `--base-branch BASE_BRANCH` (repo.base_branch)
-- `setup write [<DIR>]` - create contract and default folder for a fresh project [t]. Options: `--answers FILE` (JSON
+- `setup write [<DIR>]` - create contract and default folder for a fresh project; says which new files are empty [t]. Options: `--answers FILE` (JSON
   answers file; required)
 - `setup schedule-template` - print a schedule template; installs nothing. Options: `--runner actions|desktop`
   (required), `--kind daily|weekly` (default: daily, the one job that runs whatever is due)
@@ -462,7 +495,7 @@ unavailable. 2 usage or contract error.
 ## weekly
 
 The script side of the weekly run.
-- `weekly start` - doctor, pause and repeat checks; writes plan.json [t]. Options: `--unattended` (nobody answers this
+- `weekly start` - doctor, pause and repeat checks; writes plan.json, with `unread_ports` for missing adapters [t]. Options: `--unattended` (nobody answers this
   run: no session permission (--owner-said) is taken for it; kept for the run date once set)
 - `weekly adapters` - store the live_check and family_counts readings [t]
 - `weekly alarms` - evaluate the alarms from the stored readings [t]

@@ -7,7 +7,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import actionplan, ledgers, run_record, runstore, verdict, weekly
+from .. import actionplan, ledgers, ports, run_record, runstore, verdict, weekly
 from ..envelope import VALUE_STATES
 from ..resolver import resolve
 
@@ -118,6 +118,7 @@ def run_start(args, resolved, today: str) -> int:
         lines.append(f"Due for a verdict: {change.get('id')} ({change.get('family')})")
     lines += [f"Read {e['capability']} [{e['how']}]: {e['use']}" for e in plan["readings"]]
     lines.append(f"Not declared: {', '.join(plan['not_declared']) or 'none'}")
+    lines += ports.unread_lines(plan["unread_ports"])
     lines += [f"Warning: {w}" for w in plan["warnings"]]
     lines.append(f"Report file: {plan['report']}")
     _emit(args, plan, lines)

@@ -313,6 +313,8 @@ def _covers(item: dict, finding: dict, key: str) -> bool:
 
 def _verify_text(finding: dict, audited: set[str]) -> str:
     """What proves the item: an audit check, the catalog's steps, or a second look."""
+    if finding.get("source") == baseline.CONTRACT_FILE:
+        return "doctor no longer reports it"
     if finding.get("step") == "harness":
         return "migrate harness no longer reports it"
     family = f" --family {finding['family']}" if finding.get("family") else ""
@@ -361,7 +363,9 @@ def propose(resolved, *, today: str, run_date: str | None = None) -> dict:
                              "at": _stamp(today)}
                     (added if item["id"] in added else updated)[item["id"]] = grown
                 continue
-            entry = entries.get(finding.get("catalog_id"))
+            # One item per role or port: its message says which, the entry's title does not.
+            entry = None if finding.get("source") == baseline.CONTRACT_FILE \
+                else entries.get(finding.get("catalog_id"))
             title = entry.title if entry else " ".join(str(finding.get("message") or key).split())
             item_id = f"AP-{next_id}"
             added[item_id] = _new_record(

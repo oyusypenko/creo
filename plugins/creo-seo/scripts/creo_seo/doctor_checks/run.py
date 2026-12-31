@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timezone
 
-from .. import run_record
+from .. import run_record, setup_gaps
 from ..doctor import Check
 
 STALE_AFTER_DAYS = 10
@@ -30,12 +30,11 @@ def _record_checks(contract) -> tuple[Check, list[dict]]:
     return Check("run.record", "ok", f"{len(rows)} rows, valid"), rows
 
 
-def _pause_check(contract) -> Check:
+def _pause_check(contract, today: date) -> Check:
     schedule = contract.schedule
     if not schedule.get("paused"):
         return Check("run.pause", "ok", "the schedule is not paused")
-    return Check("run.pause", "warn",
-                 f"paused since {schedule.get('paused_date')}: {schedule.get('paused_reason')}",
+    return Check("run.pause", "warn", setup_gaps.pause_message(contract, today),
                  ["To lift it, set paused = false under [schedule] in the contract."])
 
 
@@ -53,4 +52,4 @@ def checks(resolved, options: dict) -> list[Check]:
     record, rows = _record_checks(contract)
     wanted = options.get("today")
     today = date.fromisoformat(wanted) if wanted else datetime.now(timezone.utc).date()
-    return [record, _pause_check(contract), _last_run_check(rows, today)]
+    return [record, _pause_check(contract, today), _last_run_check(rows, today)]

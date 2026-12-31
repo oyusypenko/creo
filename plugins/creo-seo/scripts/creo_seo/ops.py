@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from . import actionplan, approvals, run_record, runstore
+from . import actionplan, approvals, run_record, runstore, setup_gaps
 from .contract import CAPABILITIES, Contract
 
 ROUTINES = ("daily", "weekly", "panel", "baseline")
@@ -230,6 +230,9 @@ def block(resolved, today: str) -> str:
     out += ["| Routine | When | What it does | Without the owner it may |", "|---|---|---|---|"]
     out += ["| " + " | ".join(_cell(c) for c in row) + " |"
             for row in routine_rows(resolved, today)]
+    sentence = setup_gaps.unattended(resolved.contract)
+    if sentence:
+        out += ["", f"{sentence}."]
     return "\n".join([*out, END])
 
 

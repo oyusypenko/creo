@@ -24,6 +24,11 @@ direction = "higher"
 default = 5
 direction = "lower"
 
+# Days before an indexing request may be made again for the same URL.
+[policy.request_indexing_repeat_days]
+default = 30
+direction = "higher"
+
 [policy.template_batch_first]
 default = 100
 direction = "lower"

@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 
-from . import doctor_checks
+from . import doctor_checks, ports, rolestate
 from .contract import CAPABILITIES, SEARCH_CAPABILITIES, Contract
 from .resolver import Resolved
 
@@ -31,7 +31,7 @@ SCRIPT_SUFFIXES = (".py", ".js", ".mjs", ".cjs", ".ts", ".sh", ".rb")
 @dataclass
 class Check:
     id: str
-    status: str  # "ok" | "warn" | "fail" | "skip"
+    status: str  # "ok" | "warn" | "fail" | "skip" | "info"
     message: str
     detail: list[str] = field(default_factory=list)
 
@@ -200,20 +200,21 @@ def _level_gaps(contract: Contract) -> list[list[str]]:
     c1 = [f"paths.{role}" for role in WEEKLY_ROLES if not mapped(role)]
     if contract.stage != "prelaunch" and not any(_declared(contract, c) for c in SEARCH_CAPABILITIES):
         c1.append("a search source")
-    if not contract.adapter("live_check"):
+    if not ports.satisfied(contract, "live_check"):
         c1.append("adapters.live_check")
     c2 = [] if contract.families else ["families"]
-    c2 += [f"adapters.{p}" for p in ("family_counts", "index_policy") if not contract.adapter(p)]
+    c2 += [f"adapters.{p}" for p in ("family_counts", "index_policy")
+           if not ports.satisfied(contract, p)]
     c3 = [] if contract.funnel else ["funnel"]
-    if not (contract.adapter("outcomes") or contract.stats or _declared(contract, "outcomes")):
+    if not ports.satisfied(contract, "outcomes"):
         c3.append("outcomes (adapters.outcomes, sources.outcomes or stats)")
     c4 = []
-    if not (contract.adapter("crawler_summary") or _declared(contract, "crawler_logs")):
+    if not ports.satisfied(contract, "crawler_summary"):
         c4.append("adapters.crawler_summary")
     if not mapped("prompt_panel"):
         c4.append("paths.prompt_panel")
-    if contract.has_module("assistant-surface") and not (
-            contract.adapter("assistant_usage") or _declared(contract, "assistant_usage")):
+    if contract.has_module("assistant-surface") and not ports.satisfied(contract,
+                                                                       "assistant_usage"):
         c4.append("adapters.assistant_usage")
     return [c1, c2, c3, c4]
 
@@ -236,7 +237,10 @@ def conformance(resolved: Resolved) -> dict:
 def _conformance(resolved: Resolved) -> Check:
     found = conformance(resolved)
     detail = [f"{level} needs: {', '.join(missing)}" for level, missing in found["gaps"].items()]
-    return Check("conformance", "ok", f"conformance level {found['level']}", detail)
+    # The levels ask that files exist; an empty one is said beside the level.
+    empty = len(rolestate.empty(resolved.contract))
+    note = f" ({empty} role file(s) still empty)" if empty else ""
+    return Check("conformance", "ok", f"conformance level {found['level']}{note}", detail)
 
 
 def _extension_checks(resolved: Resolved, options: dict) -> list[Check]:

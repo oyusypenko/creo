@@ -3,7 +3,7 @@
 # (PROJECT-CONTRACT.md section 7; docs/SEO-GEO-PLAN.md, write-action tiers.)
 #
 #   per_target_days  days that must pass before the same target repeats
-#                    (1 = once per target per day)
+#                    (1 = once per target per day); "policy.<key>" as below
 #   per_run          actions per run date; "policy.<key>" reads the effective value
 #   per_day          actions per calendar day, all targets
 #   per_month        actions per calendar month, all targets
@@ -16,7 +16,7 @@ per_target_days = 1
 
 ["console.request_indexing"]
 per_run = "policy.request_indexing_per_run"
-per_target_days = 30
+per_target_days = "policy.request_indexing_repeat_days"
 
 ["console.validate_fix"]
 per_target_days = 28
