@@ -8,10 +8,10 @@ writes only between its two markers, and the same input gives the same bytes.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
-from . import actionplan, approvals, run_record, runstore, setup_gaps
+from . import actionplan, approvals, market, readonly, run_record, runstore, setup_gaps
 from .contract import CAPABILITIES, Contract
 
 ROUTINES = ("daily", "weekly", "panel", "baseline")
@@ -154,6 +154,9 @@ def due(resolved, today: str) -> dict:
         return {"paused": str(contract.schedule.get("paused_reason"))}
     found = [{"routine": name, "reason": reason} for name in ROUTINES
              if (reason := _DUE[name](resolved, today))]
+    reason = market.due_reason(contract, today)
+    if reason:
+        found.append({"routine": "market", "reason": reason})
     return {"today": today, "due": found, "phase": actionplan.phase(contract),
             "fix_batch": fix_batch_size(resolved)}
 
@@ -161,6 +164,25 @@ def due(resolved, today: str) -> dict:
 def fix_batch_size(resolved) -> int:
     """How many items the next fix batch holds (the rule of ``actionplan next``)."""
     return len(actionplan.next_batch(resolved.contract)["items"])
+
+
+def next_dates(resolved, today: str) -> dict[str, str]:
+    """When each routine that is on falls due next; today when it is due now."""
+    contract = resolved.contract
+    values, day = cadence(resolved), date.fromisoformat(today)
+    out = {}
+    if values["daily"]:
+        out["daily"] = today if _daily_due(resolved, today) else str(day + timedelta(days=1))
+    ahead = (WEEKDAYS.index(values["weekly_day"]) - day.weekday()) % 7 or 7
+    out["weekly"] = today if _weekly_due(resolved, today) else str(day + timedelta(days=ahead))
+    for name, last, days, applies in (
+            ("panel", last_panel, "panel_days", panel_configured(contract)),
+            ("baseline", last_baseline, "baseline_days", True)):
+        if applies:
+            found = last(contract, today)
+            out[name] = today if _DUE[name](resolved, today) or not found \
+                else str(date.fromisoformat(found) + timedelta(days=values[days]))
+    return out
 
 
 # -- render ------------------------------------------------------------------
@@ -192,7 +214,8 @@ def routine_rows(resolved, today: str) -> list[tuple[str, str, str, str]]:
     if "indexnow.ping" in approved:
         may_daily += "; ping IndexNow with changed URLs (approved)"
 
-    readings = ", ".join(c for c in declared if c != "ai_panel") or "no declared source"
+    readings = ", ".join(c for c in declared if c != "ai_panel"
+                         and c != "market_keywords") or "no declared source"
     console = [a for a in approved if a.startswith(CONSOLE_PREFIXES)]
     may_weekly = "open a pull request or landing request; the owner merges"
     may_weekly += f"; approved actions: {', '.join(console)}" if console else \
@@ -205,7 +228,7 @@ def routine_rows(resolved, today: str) -> list[tuple[str, str, str, str]]:
         allowed = approvals.decide(resolved, "panel.run", "panel", today=today).allowed
         may_panel = "ask the panel" if allowed else "nothing: needs the owner's yes"
 
-    return [
+    rows = [
         ("daily", "every day" if values["daily"] else "off (cadence.daily = false)",
          "watch: " + ", ".join(watches), may_daily if values["daily"] else "nothing"),
         ("weekly", f"every {WEEKDAY_NAMES[WEEKDAYS.index(values['weekly_day'])]}",
@@ -218,6 +241,10 @@ def routine_rows(resolved, today: str) -> list[tuple[str, str, str, str]]:
          "read everything again into the findings register",
          "read and record; the action plan changes only after the owner confirms"),
     ]
+    if readonly.on(resolved, today):
+        rows = [(*row[:3], "read and report; nothing outside the repository may change yet")
+                for row in rows]
+    return rows
 
 
 def block(resolved, today: str) -> str:

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .. import __version__, doctor, rolestate
+from .. import path as journey
 from ..contract import SUPPORTED_SCHEMAS
 from ..resolver import Resolved, resolve
 
@@ -93,7 +95,9 @@ def run_version(args) -> int:
 def run_doctor(args) -> int:
     """Exit 1 when any check failed."""
     resolved = _resolve(args)
-    checks = doctor.run(resolved, probe=args.probe)
+    today = datetime.now(timezone.utc).date().isoformat()
+    checks = doctor.run(resolved, probe=args.probe, extra={"today": today})
+    found = journey.compute(resolved, today, checks)
     failed = sum(c.status == "fail" for c in checks)
     warned = sum(c.status == "warn" for c in checks)
     if args.json:
@@ -101,6 +105,7 @@ def run_doctor(args) -> int:
                           "failed": failed, "warnings": warned,
                           "checks": [asdict(c) for c in checks],
                           "roles": rolestate.states(resolved.contract),
+                          "path": journey.document(found),
                           "loaded_files": [str(p) for p in resolved.loaded_files]}, indent=2))
     else:
         for check in checks:
@@ -111,4 +116,6 @@ def run_doctor(args) -> int:
         for path in resolved.loaded_files:
             print(f"  {path}")
         print(f"{failed} failed, {warned} warnings")
+        print(journey.summary(found))
+        print(journey.next_line(found))
     return 1 if failed else 0

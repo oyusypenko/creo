@@ -86,6 +86,16 @@ access = "command"
 access = "export"
 provider = "sample CDN"
 
+# Not read for this sample: the owner does without.
+[sources.url_inspection]
+access = "none"
+
+[sources.crawler_logs]
+access = "none"
+
+[sources.assistant_usage]
+access = "none"
+
 [adapters]
 family_counts = "python3 scripts/seo/family_counts.py"
 index_policy = "python3 scripts/seo/index_policy.py"

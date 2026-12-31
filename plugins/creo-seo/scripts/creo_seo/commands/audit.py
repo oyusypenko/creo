@@ -87,7 +87,7 @@ def _finish(args, document: dict, lines: list[str]) -> int:
 
 
 def run_run(args, resolved) -> int:
-    from .. import audit, runstore
+    from .. import audit, market, runstore
 
     if args.merge:
         if args.family or args.checks or args.base or args.local:
@@ -109,6 +109,10 @@ def run_run(args, resolved) -> int:
     lines += [f"disabled {r['catalog_id']}: {r['disabled_reason']}" for r in document["disabled"]]
     lines += [f"not run {r['id']}: {r['reason']}" for r in document["not_run"]]
     lines += [f"caveat: {c}" for c in document["caveats"]]
+    found = market.audit_lines(resolved.contract, context.today.isoformat(), args.family)
+    if found:
+        document["market"] = found
+        lines += found
     if document["written"]:
         lines.append(f"written: {document['written']}")
     return _finish(args, document, lines)

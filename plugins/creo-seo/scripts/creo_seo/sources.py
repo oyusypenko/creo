@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from . import credentials
+from . import credentials, market
 from .contract import CAPABILITIES
 from .collectors import BadInput, Unavailable
 
@@ -31,6 +31,8 @@ CONNECTED = "reference/connected-servers.md"
 
 def recipe_for(contract, capability: str) -> str | None:
     source = contract.source(capability) or {}
+    if capability.startswith("market_"):
+        return market.recipe(contract, capability)
     if source.get("access") == "mcp" and capability != "edge_config":
         return CONNECTED
     name = _RECIPE_FILES.get(capability)
@@ -122,7 +124,8 @@ def read(resolved, capability: str, *, start: date, end: date, run_date: str, to
          hourly: bool = False, run_folder: Path | None = None, since: date | None = None) -> dict:
     """Have the declared route read one capability and return the envelope."""
     contract = resolved.contract
-    access = declared_access(contract, capability)
+    usage = capability == "market_usage" and bool(contract.adapter(capability))
+    access = "command" if usage else declared_access(contract, capability)
     if access == "built_in":
         from .collectors import search_status
         if not files:
@@ -131,7 +134,8 @@ def read(resolved, capability: str, *, start: date, end: date, run_date: str, to
             raise BadInput(f"{capability} takes one --file")
         return search_status.from_file(Path(files[0]), since)
     if access in ("browser", "mcp", "export"):
-        kind = "an edge_config" if capability == "edge_config" else "a browser-read"
+        kind = "an edge_config" if capability == "edge_config" else \
+            "a market data" if capability.startswith("market_") else "a browser-read"
         raise AgentRead(f"{capability} has access {access}: the agent reads it following "
                         f"{recipe_for(contract, capability) or CONNECTED} and returns {kind} "
                         f"record with: data ingest {capability} --file record.json")

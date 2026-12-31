@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import catalog, credentials, minischema, ports, rolestate, runstore, setup_gaps
+from . import catalog, credentials, minischema, ports, readonly, rolestate, runstore, setup_gaps
 
 STATE_FILE = "baseline.json"
 REGISTER_FILE = "lists/findings.json"
@@ -57,6 +57,7 @@ def _readings(*names: str) -> tuple[str, ...]:
 _GOOGLE = ("search_performance", "search_ai_performance", "index_totals", "url_inspection",
            "sitemaps_status", "links")
 _BING = ("bing_performance", "bing_ai_performance")
+_MARKET = ("market_links", "market_keywords", "market_ranks", "market_ai", "market_crawl")
 
 STEPS = (
     Step("contract", (), (), ("doctor (recorded by baseline start)",)),
@@ -92,6 +93,10 @@ STEPS = (
           "panel report --run-date {d}")),
     Step("offsite", (), ("checks/geo-listings.json", "lists/listings.json",
                          *_readings("listings")), ("geo listings --run-date {d}",)),
+    Step("market", _MARKET, ("checks/market.json", *_readings(*_MARKET)),
+         ("market plan --routine baseline --run-date {d}",
+          "data ingest market_CAPABILITY --file RECORD.json --run-date {d}",
+          "market check --run-date {d}")),
     Step("edge", ("edge_config",), ("checks/edge.json", *_readings("edge_config")),
          ("data ingest edge_config --file RECORD.json --run-date {d}",
           "audit run --checks edge --today {d}")),
@@ -210,6 +215,7 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
         "run_date": today, "engine_version": resolved.engine_version, "unattended": False,
         "previous_baseline": previous_finished(contract, today), "finished_at": None, "steps": {}}
     state.update(runstore.unattended_mark(contract, today, STATE_FILE, unattended))
+    readonly.mark(resolved, today, state)
     if state.get("finished_at"):
         _save(contract, today, STATE_FILE, state, "baseline")  # only the mark can differ
         return state
@@ -251,7 +257,7 @@ def outputs(contract, run_date: str, step: Step) -> tuple[list[str], list[str]]:
                 if reading.get("status") == "unavailable":
                     failed.append(f"{path.stem}: {reading.get('reason') or 'unavailable'}")
                     continue
-            if name == "checks/edge.json" or name.startswith("checks/site-"):
+            if name in ("checks/edge.json", "checks/market.json") or name.startswith("checks/site-"):
                 # These write their file even when there was nothing to judge.
                 rows = (runstore.load_json(contract, run_date, name) or {}).get("findings", [])
                 if rows and all(r.get("state") not in READ_STATES for r in rows):
@@ -439,6 +445,8 @@ def contract_findings(resolved) -> list[dict]:
 def _step_of_file(name: str, check: str) -> str:
     if check == "edge" or name == "edge.json":
         return "edge"
+    if name == "market.json":
+        return "market"
     if name == "geo-listings.json":
         return "offsite"
     for prefix, step in (("geo", "geo_access"), ("site", "site"), ("crawl", "site"),
@@ -472,9 +480,12 @@ def _script_finding(contract, table: dict, raw: dict, step: str, source: str) ->
                             _skeleton(message))
     kind = raw.get("kind") if raw.get("kind") in KINDS else \
         kind_of(table, catalog_id, check, step)
-    return {"id": identifier, "step": step, "kind": kind, "catalog_id": catalog_id,
-            "level": raw["level"], "family": family, "state": raw.get("state", "measured"),
-            "evidence": evidence, "message": message, "check": check, "source": source}
+    row = {"id": identifier, "step": step, "kind": kind, "catalog_id": catalog_id,
+           "level": raw["level"], "family": family, "state": raw.get("state", "measured"),
+           "evidence": evidence, "message": message, "check": check, "source": source}
+    if raw.get("owner_action"):
+        row["owner_action"] = True
+    return row
 
 
 def _read_findings(contract, run_date: str) -> tuple[list[dict], dict[str, dict]]:
@@ -598,6 +609,9 @@ def _source_read_again(contract, run_date: str, old: dict, steps: dict, audits: 
         return any(old.get("check") in doc.get("checks_run", [])
                    and (doc.get("family") is None or old["family"] in (None, doc["family"]))
                    for doc in audits.values() if not doc.get("merged"))
+    if source == "checks/market.json":  # written even when a check could not be judged
+        document = runstore.load_json(contract, run_date, source) or {}
+        return old.get("check") in document.get("checks_run", [])
     if source and source != ADDED_FILE:
         return (runstore.run_dir(contract, run_date) / source).is_file()
     return True

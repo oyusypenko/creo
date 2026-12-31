@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from .. import daily, ledgers, ports
+from .. import daily, ledgers, market, ports
 from ..resolver import resolve
 from .ops import add_command, emit
 
@@ -47,11 +47,15 @@ def run_start(args, resolved, today: str) -> int:
         lines = [f"Paused: {result['paused']}; nothing is checked"]
     else:
         lines = [f"Daily run {today}"]
+        if "read_only_start" in result:
+            lines.append(result["read_only_start"])
         if result["unattended"]:
             lines.append("Unattended: never pass --owner-said")
         lines += [f"{name}: {'will be checked' if c['will_check'] else 'not checked: ' + c['reason']}"
                   for name, c in result["checks"].items()]
         lines += ports.unread_lines(result["unread_ports"])
+        if market.declared(resolved.contract):
+            lines.append(market.units_line(resolved.contract, today))
     emit(args, result, lines)
     return 0
 

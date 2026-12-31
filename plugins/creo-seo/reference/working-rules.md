@@ -16,7 +16,27 @@ is in `never-list.md` in this folder.
   another way, do not edit an approvals file, ledger or run record by hand.
 - The scripts hold the rules. Run the script instead of applying a rule by hand.
 
-## Two plans, two classes of change
+## Read-only start
+
+A contract with `policy.read_only_until_plan = true` (setup writes it) starts
+read-only, until the action plan is confirmed (stage 4 of the path):
+
+- Read anything: the repository, the live site, consoles, adapters.
+- Change only the preparation files in the repository: the contract, the rules,
+  the facts, adapters, ledgers and the project's own SEO tooling.
+- No change to site code or content, no console, edge or IndexNow action, and no
+  schedule created outside the repository.
+- Never ask the owner for an approval of such an action. Approvals are recorded
+  after the action plan is confirmed, for an accepted item or for the routine.
+- A problem noticed on the way is not a to-do and is not reported as work: it
+  enters the findings register in the baseline.
+
+The engine refuses the commands (exit 1, with the reason); `--owner-said` does
+not lift it. Once the first action plan is confirmed the key has no effect.
+
+## Plans and classes of change
+
+The three plans (adoption, action, operating) are in `path.md`.
 
 - **Action plan** (role `action_plan`): the one-time list of fixes built from
   the baseline, in batches. Items change only through `actionplan` and the

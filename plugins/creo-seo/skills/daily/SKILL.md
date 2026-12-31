@@ -27,6 +27,11 @@ Request: $ARGUMENTS
 
 ## Stop rules
 
+- With a market capability, `engine market plan --routine daily` names what may
+  be read each day (only unmetered ones); with none it prints one line and
+  nothing is read.
+- Routine `market` in `ops due`: the weekly market refresh; run it inside the
+  weekly run, or `/creo-seo:market` when no weekly run is due.
 - The daily watch itself opens no change, edits no site code and no project
   file except its run folder and ledger, and performs no console action.
 - A watch that cannot run is "not read" or "unavailable", never ok.
@@ -37,6 +42,11 @@ Request: $ARGUMENTS
   an answer and never pass `--owner-said`. Every routine started below is
   unattended too.
 - A refusal is an answer; never work around it.
+- Read-only start: while it is on, change nothing outside the repository and
+  ask for no approval (`${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`,
+  "Read-only start").
+- While it is on, stop before any change or action, with the reason; still
+  measure and report.
 
 ## Steps
 
@@ -95,3 +105,8 @@ routine that cannot run (no browser, paid call not approved, refused) is one
 line under "Needs the owner" or "Not read"; go on with the next. One exception
 to the order: when `baseline` is due with the reason "first", run it instead of
 the weekly run, which waits for the next day.
+
+## Next step
+
+End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`
+prints.

@@ -139,9 +139,45 @@ approval and ledger checks.
 - The key is read from the variable named by `sources.indexnow.key_env`.
   "received" means received, never indexed.
 
+## Market data project (`market.project.create`)
+
+- Precondition: no project for `<host>` exists and a free slot is left.
+- Do: create one project for the contract's host only. Import nothing,
+  connect no search console or other account, verify no ownership. A
+  verification tag, file or script is an action-plan item for the owner.
+
+## Tracked searches (`market.keywords.track`)
+
+- Precondition: the searches are those of the operating plan.
+- Do: add them to the project of `<host>`; record the count and country.
+
+## Competitors (`market.competitors.set`)
+
+- Precondition: every host is in `[market].competitors`.
+- Do: set them on the project of `<host>` and no other.
+
+## Crawl schedule (`market.crawl.schedule`)
+
+- The target names the page cap and crawl speed:
+  `--target "<host> max_pages=500 speed=1"`.
+- Do: schedule outside the site's busy hours; never raise the speed. A crawl
+  the edge refuses is recorded, not worked around.
+
+## AI-visibility report (`market.ai_report.create`)
+
+- Do: one report for the site's brand and `[market].competitors`; frequency
+  weekly. Work out the checks a month before saving.
+
+## AI-visibility prompts (`market.ai_prompts.set`)
+
+- Do: add the prompts of the prompt panel file; delete none.
+
 ## Never (engine floor; no approval can grant these)
 
 - URL removals, temporary hides or blocked URLs.
+- Deleting a project, a report or tracked data in a market data service.
+- Connecting a market data service to a search console or another account,
+  importing projects from one, DNS verification, its members.
 - Adding or deleting a property or site; users, owners, roles, verification.
 - Lowering a crawl rate or changing crawl settings downward.
 - Site move or change of address; disavow; the generative-AI opt-out; saving

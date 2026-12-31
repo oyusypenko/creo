@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .. import actionplan, ledgers, ports, run_record, runstore, verdict, weekly
+from .. import path as journey
 from ..envelope import VALUE_STATES
 from ..resolver import resolve
 
@@ -105,6 +106,8 @@ def _parse_sets(items: list[str]) -> dict:
 def run_start(args, resolved, today: str) -> int:
     plan = weekly.start(resolved, today, unattended=args.unattended)
     lines = [f"Run {today}: {plan['run_state']}"]
+    if "read_only_start" in plan:
+        lines.append(plan["read_only_start"])
     if plan["unattended"]:
         lines.append("Unattended: --owner-said is refused for this run")
     if plan["paused_reason"]:
@@ -121,6 +124,8 @@ def run_start(args, resolved, today: str) -> int:
     lines += ports.unread_lines(plan["unread_ports"])
     lines += [f"Warning: {w}" for w in plan["warnings"]]
     lines.append(f"Report file: {plan['report']}")
+    found = journey.compute(resolved, today)
+    lines += [journey.here(found), journey.next_line(found)]
     _emit(args, plan, lines)
     return 0
 

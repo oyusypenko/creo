@@ -33,7 +33,7 @@ def test_private_rules_in_every_named_group(training):
     text, _ = robots_gen.generate(SOURCE, training)
     parsed = robots.parse(text)
     named = [name for name in parsed.groups if name != "*"]
-    expected = {robots.agent_token(c["token"]) for c in matrix() if c["class"] != "user_triggered"}
+    expected = {robots.agent_token(c["token"]) for c in matrix() if c["class"] in ("training", "search")}
     assert expected <= set(named)
     for name in named:
         for path in PRIVATE:

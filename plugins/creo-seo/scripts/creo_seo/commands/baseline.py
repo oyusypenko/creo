@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .. import baseline, runstore
+from .. import path as journey
 from ..resolver import resolve
 
 
@@ -80,11 +81,15 @@ def run_start(args, resolved, today):
     lines = [f"baseline {today}, previous: {previous}"
              + (", unattended" if state["unattended"] else "")
              + (", already finished" if state.get("finished_at") else "")]
+    if "read_only_start" in state:
+        lines.append(state["read_only_start"])
     for name in baseline.STEP_NAMES:
         line = _step_line(name, state["steps"][name])
         if state["steps"][name]["status"] == "pending":
             line += f"  -> {baseline.commands(name, today)}"
         lines.append(line)
+    found = journey.compute(resolved, today)
+    lines += [journey.here(found), journey.next_line(found)]
     return state, lines, 0
 
 

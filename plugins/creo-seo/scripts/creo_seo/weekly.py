@@ -11,7 +11,8 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from . import alarms, approvals, doctor, envelope, minischema, ports, run_record, runstore, sources
+from . import (alarms, approvals, doctor, envelope, minischema, ports, readonly, market, run_record,
+               runstore, sources)
 from .contract import CAPABILITIES, Contract
 
 LATE_AFTER_DAYS = 9
@@ -80,12 +81,26 @@ def _reading_entry(contract: Contract, capability: str, source: dict | None) -> 
     return {"capability": capability, "access": access, "how": how, "use": use}
 
 
+MARKET_USE = ("creo_seo.py market plan --routine weekly: at most once a week and within the units cap, then "
+              "data ingest; estimates, never part of the verdict")
+
+
 def reading_plan(contract: Contract) -> tuple[list[dict], list[str]]:
     """(how each declared capability and port is read, capabilities not declared)."""
     entries, missing = [], []
     for capability in CAPABILITIES:
         source = contract.source(capability)
         built_in = capability == "algorithm_updates" and source is None
+        if capability.startswith("market_"):
+            # Third-party estimates: only what changes weekly is refreshed here; an
+            # undeclared one is no gap of the run.
+            if capability in market.WEEKLY and run_record.declared(contract, capability):
+                command = source["access"] == "command"
+                entries.append({"capability": capability, "access": source["access"],
+                                "how": "adapter" if command else "agent",
+                                "use": f"creo_seo.py data pull {capability}" if command
+                                else MARKET_USE})
+            continue
         if built_in or run_record.declared(contract, capability):
             entries.append(_reading_entry(contract, capability, source))
         else:
@@ -182,6 +197,8 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
         "report": str(runstore.run_dir(contract, today) / REPORT),
         "warnings": [f"{c.id}: {c.message}" for c in checks if c.status == "warn"],
     }
+    if readonly.mark(resolved, today, plan) and not paused:
+        plan["run_state"] = "measure_only"
     broken = minischema.errors(minischema.validate(plan, minischema.load_schema("run-plan")))
     if broken:
         raise Stopped("the plan does not match its schema: "

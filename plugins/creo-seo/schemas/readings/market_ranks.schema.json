@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "market_ranks reading row; x-totals: the record's totals",
+  "anyOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "keyword",
+        "position"
+      ],
+      "properties": {
+        "kind": {
+          "const": "tracked"
+        },
+        "keyword": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "previous_position": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "ai_answer": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cited": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ],
+  "x-totals": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "tracked": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      }
+    }
+  }
+}

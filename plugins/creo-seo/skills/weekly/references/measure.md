@@ -16,6 +16,7 @@ reason**. A failed read is retried at most once and never blocks the run.
 | `owner_file` | If the export is in the run folder: `CLI data pull <capability> --file <export>`. If not, run `CLI data pull <capability>` so the gap is stored, and ask the owner under "Needs the owner" |
 | `agent`, access `browser` | Section 2 |
 | `agent`, access `mcp` | Follow `reference/connected-servers.md`, then `CLI data ingest <capability> --file <record>` |
+| `agent`, a `market_*` capability | `CLI market plan --routine weekly --run-date <run date>`: read usage, then only what it marks due (links, tracked positions, AI citations, crawl state) by the recipe, within the units cap, then `CLI data ingest <capability> --file <record>`, then `CLI market check --run-date <run date>`. Cap used up (exit 1): read nothing. Estimates, never part of the verdict |
 | `provider` (`ai_panel`) | Not read here: the geo workflow runs the panel |
 
 Exit 3 means unavailable now; the reading is stored with the reason, so go on.

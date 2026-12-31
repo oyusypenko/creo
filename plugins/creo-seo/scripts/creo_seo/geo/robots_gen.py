@@ -79,14 +79,14 @@ def generate(source_text: str, training: str, extra_disallow: list[str] | None =
     # Groups the file already names for agents this choice does not cover.
     for name, group in parsed.groups.items():
         row = known.get(name)
-        if name == "*" or (row and row["class"] != "user_triggered"):
+        if name == "*" or (row and row["class"] in ("training", "search")):
             continue
         token = row["token"] if row else name
         groups.append(([token], list(dict.fromkeys([*group.rules, *private]))))
         notes.append(f"kept the existing group for {token} and added the private rules")
 
     unverified = [c["token"] for c in crawlers
-                  if c["class"] != "user_triggered" and c.get("honors_robots") is None]
+                  if c["class"] in ("training", "search") and c.get("honors_robots") is None]
     if unverified:
         notes.append(f"not documented to honour robots.txt: {', '.join(unverified)}")
     notes.append("user-triggered fetchers have no group: control them at the edge by address or "

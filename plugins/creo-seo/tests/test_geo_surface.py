@@ -27,6 +27,7 @@ def test_surface(copy_fixture):
     root = project(copy_fixture)
     path = root / ".creo/seo.toml"
     path.write_text(path.read_text().replace(
+        '[sources.assistant_usage]\naccess = "none"\n', "").replace(
         "[adapters]\n", f'[adapters]\nassistant_usage = "{sys.executable} usage.py"\n'))
     (root / "usage.py").write_text(USAGE)
     shutil.copy(DATA / "tools.json", root / "tools.json")

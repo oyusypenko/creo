@@ -11,7 +11,7 @@ import importlib
 from datetime import date
 
 from .. import envelope
-from . import COLUMNS, Unavailable, not_read, parse_day, reading, window
+from . import COLUMNS, Unavailable, market, not_read, parse_day, reading, window
 
 PORTS = {"crawler_logs": "crawler_summary", "outcomes": "outcomes",
          "assistant_usage": "assistant_usage"}
@@ -79,9 +79,21 @@ def _finish(resolved, capability: str, env: dict, start: date, end: date, access
     return env
 
 
+def _market(contract, capability: str, start: date, end: date) -> dict:
+    """The project's script reads the service and prints the record envelope."""
+    command = contract.adapter(capability)
+    if not command:
+        raise Unavailable(f"adapters.{capability} is not declared")
+    env = envelope.run_adapter(command, capability, ["--from", start.isoformat(), "--to",
+                                                     end.isoformat()], cwd=contract.root)
+    return market.from_envelope(contract, env, capability)
+
+
 def run_command(resolved, capability: str, *, start: date, end: date) -> dict:
     """Run the adapter of this capability's port over the window."""
     contract = resolved.contract
+    if capability.startswith("market_"):
+        return _market(contract, capability, start, end)
     port = PORTS.get(capability)
     command = contract.adapter(port) if port else None
     note = []

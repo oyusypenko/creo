@@ -13,17 +13,21 @@ interactive session stands in for a missing record, never for anything else.
 from __future__ import annotations
 
 import os
+import re
 import tomllib
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
-from . import credentials, ledgers, minischema, runstore
+from . import credentials, ledgers, minischema, readonly, runstore
 
 CAPS_FILE = Path(__file__).resolve().parents[2] / "reference" / "action-caps.toml"
 ACTION_DATE_HELP = ("default: the UTC date; only it or the day before is accepted "
                     "(CREO_SEO_TEST_CLOCK=1 lifts this: tests only)")
+
+
+_CRAWL_LIMITS = (re.compile(r"\bmax_pages=\d+\b"), re.compile(r"\bspeed=[\w./-]+"))
 
 
 def _ask(what: str) -> dict:
@@ -38,6 +42,12 @@ ACTIONS: dict[str, dict] = {
     "console.bing.submit_url": _ask("submit a URL to Bing"),
     "console.bing.recheck": _ask("ask Bing to check again"),
     "indexnow.ping": _ask("ping IndexNow with changed URLs"),
+    "market.project.create": _ask("create a project in the market data service"),
+    "market.keywords.track": _ask("add tracked searches in the market data service"),
+    "market.competitors.set": _ask("set the competitors in the market data service"),
+    "market.crawl.schedule": _ask("schedule the market data service's crawl of the site"),
+    "market.ai_report.create": _ask("create an AI-visibility report in the market data service"),
+    "market.ai_prompts.set": _ask("set the prompts of an AI-visibility report"),
     "panel.run": {"default": "allowed_monthly", "what": "run the prompt panel"},
     "paid.api_call": {"default": "policy", "what": "call a paid API"},
 }
@@ -55,6 +65,8 @@ FLOOR: dict[str, str] = {
                                      "without eligible structured data.",
     "floor.sitemap_delete_live": "The engine never deletes a live sitemap.",
     "floor.edge_config_write": "The engine never changes CDN, DNS or firewall configuration.",
+    "floor.market_delete": "The engine never deletes a project, a report or tracked data in a "
+                           "market data service.",
 }
 
 
@@ -258,14 +270,20 @@ def window_lines(action: str, cap: dict | None, last_done: str | None,
 
 def decide(resolved, action: str, target: str, *, today: str,
            run_date: str | None = None) -> Decision:
-    """May this action run now? Floor, then caps, then approvals, then default."""
+    """May this action run now? Floor, read-only start, caps, approvals, default."""
     if action in FLOOR or action not in ACTIONS:
         sentence = FLOOR.get(action, "Not a grantable action: the engine never does it.")
         return Decision(False, 1, f"{sentence} No approval can grant it.")
     date.fromisoformat(today)
+    not_now = readonly.action_reason(resolved, action, today)
+    if not_now:
+        return Decision(False, 1, not_now)
     target = normalize_target(target)
     if not target:
         return Decision(False, 1, "a target is required")
+    if action == "market.crawl.schedule" and not all(p.search(target) for p in _CRAWL_LIMITS):
+        return Decision(False, 1, "the target of a crawl schedule names its page cap and crawl "
+                                  'speed, such as "www.example.com max_pages=500 speed=1"')
     run_date = run_date or today
     records = valid_for(load(resolved.contract), action, today)
     paid = resolved.effective["policy"].get("paid_api", "ask") if action == "paid.api_call" else None

@@ -92,3 +92,12 @@ For any check not listed, report its message and detail as printed.
    changes awaiting a verdict, judged changes by evidence level, migration
    status.
 6. "Needs the owner": only what a person has to do.
+- Read-only start: while it is on, change nothing outside the repository and
+  ask for no approval (`${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`,
+  "Read-only start").
+- While `start.read_only` is on, never suggest approvals or console actions.
+
+## Next step
+
+End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`
+prints.

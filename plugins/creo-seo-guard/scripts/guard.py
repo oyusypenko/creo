@@ -46,7 +46,7 @@ def classify(tool_name, tool_input, patterns):
     server, tool = split_name(tool_name)
     compact = "".join(words(server)) + " " + "".join(words(tool))
     if not any(c in compact for c in patterns["context"]):
-        return "none", None
+        return market_write(words(tool), compact, patterns)
     names = words(tool)
     extra = []
     if isinstance(tool_input, dict):
@@ -71,6 +71,23 @@ def classify(tool_name, tool_input, patterns):
     if not verbs:
         return "none", None
     return classify_write(all_words, verbs, compact, patterns)
+
+
+def market_write(names, compact, patterns):
+    """A write to a market data service: create a project, track searches, set
+    competitors, start a crawl. A call whose name starts with a read verb is a read."""
+    if not names or names[0] in patterns["read_verbs"]:
+        return "none", None
+    found = set(names)
+    gone = patterns["market_delete"]
+    if found & set(gone["verbs"]) and found & set(gone["nouns"]) \
+            and any(c in compact for c in patterns["market_context"]):
+        return "floor", "floor.market_delete"
+    for rule in patterns["market"]:
+        if found & set(rule["verbs"]) and found & set(rule["nouns"]) and (
+                not rule["context"] or any(c in compact for c in rule["context"])):
+            return "grantable", rule["action"]
+    return "none", None
 
 
 def classify_write(all_words, verbs, compact, patterns):

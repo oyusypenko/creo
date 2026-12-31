@@ -1,6 +1,6 @@
 # Creo SEO project contract
 
-Status: schema 1, implemented in `plugins/creo-seo`, engine 2.2.0 (see the status
+Status: schema 1, implemented in `plugins/creo-seo`, engine 2.3.0 (see the status
 section of the implementation plan, `docs/seo-geo/IMPLEMENTATION-PLAN.md` in the
 Creo repository). Part of the SEO + GEO plan (`docs/SEO-GEO-PLAN.md` in the Creo
 repository). Everything added in 2.1.0 is optional: a 2.0 contract stays valid and
@@ -166,6 +166,17 @@ key_env = "CRUX_API_KEY"
 access = "export"                  # mcp | export | browser | none
 provider = "example CDN"           # free text, never interpreted
 
+[sources.market_links]             # third-party estimates; also market_keywords,
+access = "mcp"                     # market_ranks, market_ai, market_crawl
+metered = true                     # false: every read of it is free, so the daily run may
+provider = "example-service"       # names the recipe file, when the engine has one
+
+[market]
+competitors = ["rival-one.example", "rival-two.example"]   # at most 5 hosts
+units_per_month = 100000           # optional cap on the service's metered units
+ai_checks_per_month = 150          # optional cap; AI-visibility checks are metered apart
+rows_per_list = 250                # optional, the default
+
 [adapters]
 family_counts = "node scripts/seo/family-counts.mjs"
 index_policy = "node scripts/seo/index-policy.mjs"
@@ -201,6 +212,7 @@ noindex_lookback_days = 90
 request_indexing_per_run = 5
 request_indexing_repeat_days = 30  # may only be raised
 paid_api = "ask"                   # ask | never | capped
+read_only_until_plan = true        # nothing outside the repository changes before stage 4 is done
 domain_review = ["agents/domain-expert"]   # who must agree before a family rule changes
 no_fetch_file = "config/no-fetch.txt"      # domains the engine must never request
 verdict_min_effect = 0.10          # smallest move a verdict counts when no weekly swing is known
@@ -253,6 +265,7 @@ paused = false                     # true stops every run; then paused_reason an
 | `[[families]]` | For module `programmatic`; recommended always | Page families: the unit of measurement, change and hold period |
 | `[sources.*]` | At least one search source, except in stage `prelaunch` | How each capability is provided |
 | `[adapters]` | No | Project commands behind engine ports |
+| `[market]` | No | Competitors and the units cap of the market data service (section 4) |
 | `[stats]` | No | The statistics panel endpoint, per the [panel specification](STATS-PANEL-SPEC.md) |
 | `[funnel]` | For outcome reporting | Ordered conversion steps and the primary one |
 | `[policy]` | No | Limits that tighten engine defaults, and the project's no-fetch list |
@@ -275,10 +288,11 @@ error. `*` marks a key required when its table is present.
 | `[sources.<capability>]` | `access`*, `provider`, `property`, `site`, `credentials_env`, `sample_per_family`, `brand_terms`; `ai_panel` also `command` |
 | `[sources.indexnow]` | `access`*, `key_env`, `key_location` |
 | `[sources.web_vitals]` | `access`*, `key_env` |
-| `[adapters]` | `family_counts`, `index_policy`, `live_check`, `outcomes`, `crawler_summary`, `assistant_usage`, `changed_urls`, `analytics` |
+| `[adapters]` | `family_counts`, `index_policy`, `live_check`, `outcomes`, `crawler_summary`, `assistant_usage`, `changed_urls`, `analytics`, `market_links`, `market_keywords`, `market_ranks`, `market_ai`, `market_crawl`, `market_usage` |
+| `[market]` | `competitors` (at most 5 other hosts), `units_per_month`, `ai_checks_per_month`, `rows_per_list` |
 | `[stats]` | `spec`*, `endpoint`*, `token_env`* |
 | `[funnel]` | `primary`* (the id of one step), `steps`*, each with `id`*, `event`, `source`, `window_days` |
-| `[policy]` | `changes_per_run`, `hold_weeks`, `template_batch_first`, `template_batch_next`, `template_stop_below_indexed`, `noindex_lookback_days`, `request_indexing_per_run`, `request_indexing_repeat_days`, `paid_api`, `domain_review`, `no_fetch_file`, `verdict_min_effect`, `fixes_per_batch`, `fix_scope`, `fix_settle_days` |
+| `[policy]` | `read_only_until_plan`, `changes_per_run`, `hold_weeks`, `template_batch_first`, `template_batch_next`, `template_stop_below_indexed`, `noindex_lookback_days`, `request_indexing_per_run`, `request_indexing_repeat_days`, `paid_api`, `domain_review`, `no_fetch_file`, `verdict_min_effect`, `fixes_per_batch`, `fix_scope`, `fix_settle_days` |
 | `[policy.ai_crawlers]` | `training`, `search`, `user_triggered`, each `allow` or `block` |
 | `[[checks.disabled]]` | `id`*, `reason`*, `date`* |
 | `[alarms]` | `indexed_drop_week`, `sitemap_move`, `ai_sessions_drop`, `ai_zero_click_min_impressions`, `crawler_5xx_share`, `conversions_drop` |
@@ -305,6 +319,7 @@ the effective `policy`, `alarms` and `cadence`.
 | `fixes_per_batch` | 10 | only lower it |
 | `changes_per_run` | 1 | go above 1 only in stage `growth` |
 | `fix_scope` | `family` | set `family` or `site` |
+| `read_only_until_plan` | false | set true or false (section 12, "Read-only start") |
 | `template_stop_below_indexed`, `paid_api`, `verdict_min_effect` | 0.5, `ask`, 0.10 | set any valid value |
 | `[cadence]` `daily`, `weekly_day`, `panel_days`, `baseline_days` | true, `mon`, 28, 90 | set any valid value |
 
@@ -339,6 +354,11 @@ reported as unavailable with the reason.
 | `ai_panel` | Sampled answers for the prompt panel | browser, provider |
 | `algorithm_updates` | Search status feed | built in |
 | `edge_config` | What the CDN or edge in front of the site is set to do: bot rules, AI crawler setting, managed robots.txt, cache, redirects, challenges, HTML rewriting | mcp, export, browser |
+| `market_links` | A data service's estimates: authority, linking domains, new and lost, spam flags, inbound links to failing pages, competitors, link gap | mcp, export, browser, command |
+| `market_keywords` | Its estimates of searches and visits, competitors' top pages, keyword gap | mcp, export, browser, command |
+| `market_ranks` | Positions of tracked searches, ranking URL, AI answer shown and cited | mcp, export, browser, command |
+| `market_ai` | AI-assistant answers citing the site and competitors, cited pages | mcp, export, browser, command |
+| `market_crawl` | The service's own crawl: reached or not, pages, issue counts | mcp, export, browser, command |
 | `indexnow` | Changed-URL pings (a write, under approval) | api |
 | `web_vitals` | Core Web Vitals field data | api |
 
@@ -351,7 +371,34 @@ points to the recipe. `audit run` then runs the edge check (also alone:
 catalog ids `EDG-01` to `EDG-03` are attached only with the module `edge`. A part
 missing from the record is `not_read`, never a pass.
 
-`access = "none"` is accepted by every source. `algorithm_updates` needs no
+**Market data.** The five `market_*` capabilities are a third-party SEO data
+service. The workflow writes a record (`schemas/market-record.schema.json`,
+recipe `reference/console-recipes/<provider>.md`) and stores it with
+`data ingest market_links --file RECORD.json`. Every reading is an estimate: it
+reaches no run record, verdict, gate, panel figure or alarm, and is never added
+to the site's own traffic. `market plan`, `market check` (writes
+`checks/market.json` and `lists/keyword-gap.json`, `lists/link-gap.json`,
+`lists/broken-inbound.json`; a missing reading is `not_read`) and `market
+report` work on the stored readings. `[market].competitors` is the only list of
+other sites that may be recorded. An inbound target counts as broken only when
+the engine's own fetch answers 404 or 410 (at most 50 a run). `market check`
+compares tracked searches with the list under "Target searches" of the plan
+file.
+
+`metered` (default true) says whether reads cost the service's units.
+`market plan --routine baseline` lists every declared capability, `weekly` the
+links, tracked searches, AI citations and crawl state, `daily` only the
+unmetered ones. A `market_usage` record (limits, used, reset date; optionally
+crawl credits, tracked searches, AI checks, whether a project exists and is
+verified) is ingested the same way; `market plan` and `doctor` use it before
+the sum of stored `units_used` and say which. Own and competitor lists
+(`linking_domain`, `ranked`, `top_page`) let the engine compute the link gap
+and keyword gap; a ready-made `link_gap` or `gap` list is used when given.
+With access `command`, `adapters.<capability>` prints an envelope holding the
+record's fields, under the same refusals. `ops due` adds routine `market`
+weekly.
+
+`access = "none" is accepted by every source. `algorithm_updates` needs no
 source and accepts only `none`. `indexnow` and `web_vitals` are settings
 tables rather than readings.
 
@@ -489,6 +536,8 @@ list. While an alarm is open, only a change that addresses it is allowed.
 
 ## 7. Approvals
 
+Under a read-only start (section 12) approvals come after stage 4 of the path.
+
 Standing owner approvals live in the `approvals` file as records. Free-text
 go-aheads in a plan document are converted to records when a project is
 adopted. A broad "go ahead" is not an approval.
@@ -528,6 +577,11 @@ only tighten a cap; when several records match, the smallest number wins.
 | `console.bing.submit_url` | Ask | 10 per day; once per target per day |
 | `console.bing.recheck` | Ask | once per target per 28 days |
 | `indexnow.ping` (changed URLs only) | Ask | once per URL per day |
+| `market.project.create` | Ask | once a month; once per target per 28 days |
+| `market.keywords.track`, `market.competitors.set` | Ask | once a day; once per target per 7 days |
+| `market.crawl.schedule` (the target names `max_pages=` and `speed=`) | Ask | once a month; once per target per 28 days |
+| `market.ai_report.create` | Ask | once a month; once per target per 28 days |
+| `market.ai_prompts.set` | Ask | once a day; once per target per 7 days |
 | `panel.run` (prompt panel in a signed-in browser) | Allowed | once a month |
 | `paid.api_call` | As `policy.paid_api` says | the approval's own `max_per_month` |
 
@@ -561,7 +615,9 @@ releasing, pushing a protected branch, migrations and production writes, URL
 removals, property, user or verification changes, lowering a crawl rate,
 entering a credential or signing in, sending or submitting outreach and
 listings, deleting a live sitemap, Indexing API calls for pages without
-eligible structured data, and any change of CDN, DNS or firewall configuration
+eligible structured data, deleting a project, report or tracked data in a market data service,
+connecting it to another account or verifying ownership
+through DNS, and any change of CDN, DNS or firewall configuration
 (`floor.edge_config_write`: the plan describes the exact setting and the owner
 applies it).
 
@@ -657,6 +713,7 @@ assumed; `setup` lists what it finds.
 - `doctor` checks: the file parses and matches the schema; every mapped path exists; every adapter command resolves and, with `--probe`, returns a valid envelope; the run record's standard columns are present; the approvals file and the ledgers parse; the installed engine supports the contract's schema. It also reports the pause state, changes past their grading date without a verdict, and how many judged changes did what was expected. With an action plan it also
 checks that the plan file exists, the items ledger validates and the rendered
 block is current (`actionplan render` if not), and reports the phase.
+- `doctor` ends with the stage of the path (section 12, "The path") and the next step.
 - The weekly run starts with `doctor` and stops if it fails.
 - The engine's tests run its scripts against fixture projects, one per site type, so a contract field cannot change meaning unnoticed.
 
@@ -695,7 +752,12 @@ reported. The baseline records `run.history` and `changes.history` as
 - Product history and reasoning. They belong in the plan, history and local rules files.
 - Copies of engine recipes. If a recipe breaks, it is fixed in the engine.
 
-## 12. Two plans and two phases
+## 12. Three plans and two phases
+
+A project goes through three plans: the **adoption plan** (stages 1 and 2 of the
+path: connect and prepare, changing preparation files only), the **action plan**
+(stages 3 to 5: audit, confirm, fix) and the **operating plan** (stages 6 and 7:
+strategy, experiments and the routine). The last two keep a file each:
 
 | | Action plan | Operating plan |
 |---|---|---|
@@ -714,12 +776,56 @@ A project is **preparing** while an accepted item is neither verified nor droppe
 otherwise, also when there is no action plan. `ops due`, `doctor`,
 `actionplan status` and the portfolio board report the phase.
 
+### The path
+
+`ops path` computes seven stages from the project's files, grouped under the
+three plans (`--json`: `plan` on each stage, `plans` with each plan's state, and
+`read_only`). A stage is `done`,
+`current` (the first not done) or `later`; a later one may be done already.
+
+| # | Id | Done when |
+|---|---|---|
+| 1 | `connect` | The contract resolves and `doctor` has no failed check |
+| 2 | `prepare` | `local_rules` and `facts` are written, every C1 port is declared, and every module gap is answered: a source declared, or declared with access `none` |
+| 3 | `baseline` | A finished baseline exists |
+| 4 | `action_plan` | A finished baseline exists, no item is `proposed`, and every finding of its register that proposes an item has one (a dropped item counts); with no items the baseline proposed nothing |
+| 5 | `fixes` | Stage 4 is done and every accepted item is verified or dropped |
+| 6 | `strategy` | The plan file has content of its own between `<!-- creo:strategy:start -->` and `<!-- creo:strategy:end -->` (`ops mark-strategy`, after the owner confirms) |
+| 7 | `routine` | Not paused; `schedule.cron` fires every day, or on `weekly_day` when `cadence.daily` is false; the daily ledger or the run record has a line, not a paused one, of the last 8 days (today included) |
+
+A paused contract blocks stages 5 and 7. What cannot be read is not done. With
+all seven done the project is operating.
+
+### Read-only start
+
+With `policy.read_only_until_plan = true` the start is on while stage 4 has
+never been done. Absent means false, so an earlier contract behaves as before;
+`setup write` and `setup adopt` write true. Once the first action plan is
+confirmed (a moment after the first finished baseline with every finding
+answered and nothing proposed) the key has no effect, also when a later
+baseline proposes new items.
+
+While it is on:
+
+- refused with exit 1 and the reason: `changes open`, `changes gate` and
+  `weekly gate` (the run is `measure_only`), `console preview`, `console do` and
+  `console record`, `indexnow ping`, and `approvals check` and `approvals
+  record` for `console.*`, `indexnow.*` and `market.*` actions. `--owner-said` does not lift
+  it. `panel.run` and `paid.api_call` read, and are not affected;
+- approvals come after stage 4: `doctor` reports an empty approvals file as
+  information, not a warning;
+- `ops path`, `doctor` (`start.read_only`), the routine block and the state
+  files of `baseline start`, `weekly start` and `daily start` say so.
+
+With the key true, `actionplan accept` also needs a finished baseline. To lift
+the start: confirm the action plan, or set the key to false.
+
 ## 13. Baseline and findings register
 
 A baseline is a run of its own in the run folder `<runs_dir>/<date>/` with the
 state file `baseline.json`. Steps, in order: `contract`, `harness`, `codebase`,
 `site`, `families`, `search_google`, `search_bing`, `geo_access`, `geo_panel`,
-`offsite`, `edge`, `tracking`, `analysis`. A step whose source is not declared
+`offsite`, `market`, `edge`, `tracking`, `analysis`. A step whose source is not declared
 starts as `not_read` with the reason.
 
 Step `contract` needs no person: every `baseline collect` records a `local_rules`

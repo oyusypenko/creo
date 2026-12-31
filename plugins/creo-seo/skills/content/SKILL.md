@@ -37,6 +37,10 @@ for every sentence: `${CLAUDE_PLUGIN_ROOT}/reference/content/sourcing-rule.md`.
 - The engine sends and publishes nothing; never merge or touch the release
   branch.
 - Unattended: never wait; what needs the owner is listed and skipped.
+- Read-only start: while it is on, change nothing outside the repository and
+  ask for no approval (`${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`,
+  "Read-only start").
+- While it is on, stop with the reason: write no page and open no change.
 
 ## Steps
 
@@ -90,3 +94,8 @@ For listing trackers `engine geo listings --draft` writes starters.
 
 Page or draft, file path, gate result, facts used, "To confirm" items, the
 change id and pull request, or why there is none.
+
+## Next step
+
+End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`
+prints.

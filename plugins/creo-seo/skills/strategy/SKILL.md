@@ -39,8 +39,11 @@ rules: `${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`.
 - Never sign in or type a credential. No composite score.
 - Unattended: never wait; do not write the plan file; report the draft under
   "Needs the owner".
+- Read-only start: while it is on, change nothing outside the repository and
+  ask for no approval (`${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`,
+  "Read-only start").
 
-## The two plans
+## The plan files
 
 This workflow writes Plan 2, the **operating plan** (role `plan`): strategy,
 experiment queue and routine. Plan 1, the **action plan** (role
@@ -64,7 +67,13 @@ experiment queue and routine. Plan 1, the **action plan** (role
    conversion alerts), propose how to capture them, continue with the query map
    and an unranked plan, and do not rank.
 3. **Query map.** Follow `references/query-map.md`
-   (`engine research query-map`). It comes before step 4 because the ranking
+   (`engine research query-map`). With a market data service, its stored
+   keyword gap (`lists/keyword-gap.json`) adds volume and difficulty
+   estimates; use it and the competitors' top pages (`engine market report`,
+   the `market_keywords` reading, "Competitor page types" grouped by the family
+   patterns, else "unmatched") to say which page types earn competitors
+   their visits and to choose target searches, listed one per line under
+   "Target searches" in the plan file. Say "estimate" with its data date. It comes before step 4 because the ranking
    reads the stored map for positions and thin position medians.
 4. **Opportunity.** `engine analyze opportunity --inputs <file>`; see
    `references/query-map.md`. It is a working rubric to calibrate on this site's
@@ -85,9 +94,12 @@ experiment queue and routine. Plan 1, the **action plan** (role
    in the contract state): update its sections in place (a new file has Goal,
    Strategy, Routine, Experiment queue, Need from the owner), keep owner items
    and history it already holds, delete nothing you did not write without saying
-   so. Do not write between the `creo:routine` markers. Then `engine ops render`,
-   which writes the routine table there. It is a working-tree edit; commit or a
-   pull request only when asked, per
+   so. Keep the strategy under one `## Strategy (<date>)` heading and do not
+   write between the `creo:routine` markers. Then `engine ops mark-strategy`,
+   which puts the `creo:strategy` markers around that section (stage 6 of the
+   path is done only with them; keep them when you edit later), and `engine ops
+   render`, which writes the routine table. It is a working-tree edit; commit or
+   a pull request only when asked, per
    `${CLAUDE_PLUGIN_ROOT}/reference/change-workflow.md`.
 
 ## Outline of the strategy
@@ -110,3 +122,8 @@ experiment queue and routine. Plan 1, the **action plan** (role
 
 The build order is the design's default; change it when the site's numbers give
 a reason, and say the reason. A step already done is marked done, with evidence.
+
+## Next step
+
+End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`
+prints.

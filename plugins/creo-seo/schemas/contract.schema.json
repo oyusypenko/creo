@@ -991,6 +991,136 @@
           "required": [
             "access"
           ]
+        },
+        "market_links": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "mcp",
+                "export",
+                "browser",
+                "command",
+                "none"
+              ]
+            },
+            "metered": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "market_keywords": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "mcp",
+                "export",
+                "browser",
+                "command",
+                "none"
+              ]
+            },
+            "metered": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "market_ranks": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "mcp",
+                "export",
+                "browser",
+                "command",
+                "none"
+              ]
+            },
+            "metered": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "market_ai": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "mcp",
+                "export",
+                "browser",
+                "command",
+                "none"
+              ]
+            },
+            "metered": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "access"
+          ]
+        },
+        "market_crawl": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "mcp",
+                "export",
+                "browser",
+                "command",
+                "none"
+              ]
+            },
+            "metered": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "access"
+          ]
         }
       }
     },
@@ -1027,6 +1157,30 @@
           "minLength": 1
         },
         "analytics": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_links": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_keywords": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_ranks": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_ai": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_crawl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_usage": {
           "type": "string",
           "minLength": 1
         }
@@ -1103,6 +1257,9 @@
       "type": "object",
       "x-unknown": "warn",
       "properties": {
+        "read_only_until_plan": {
+          "type": "boolean"
+        },
         "changes_per_run": {
           "type": "integer",
           "minimum": 0
@@ -1329,6 +1486,34 @@
           "minimum": 1
         },
         "baseline_days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "market": {
+      "type": "object",
+      "x-unknown": "warn",
+      "properties": {
+        "competitors": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
+            "x-pattern-hint": "a host name without scheme, port or path"
+          }
+        },
+        "units_per_month": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows_per_list": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "ai_checks_per_month": {
           "type": "integer",
           "minimum": 1
         }

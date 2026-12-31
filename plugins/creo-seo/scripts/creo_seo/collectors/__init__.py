@@ -42,6 +42,13 @@ COLUMNS: dict[str, tuple[str, ...]] = {
     "ai_panel": ("panel_mention_rate", "panel_n", "panel_version"),
     "algorithm_updates": (),
     "edge_config": (),
+    # Third-party estimates: no run-record column, so none can reach a verdict or an alarm.
+    "market_links": (),
+    "market_keywords": (),
+    "market_ranks": (),
+    "market_ai": (),
+    "market_crawl": (),
+    "market_usage": (),
 }
 
 

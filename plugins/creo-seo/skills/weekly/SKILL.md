@@ -55,6 +55,11 @@ them.
   engine itself refuse a session permission.
 - The run's own files (run record, run folder, ledgers, report) are written on
   the run's branch, chosen in phase 0 before anything is written.
+- Read-only start: while it is on, change nothing outside the repository and
+  ask for no approval (`${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`,
+  "Read-only start").
+- While it is on, stop the change phase with the reason (the run is
+  `measure_only`); still measure and report.
 
 ## How to run commands
 
@@ -118,3 +123,8 @@ Two exits shortcut the spine:
 | `${CLAUDE_PLUGIN_ROOT}/reference/alarm-thresholds.md` | Each alarm and what to do when it opens |
 | `${CLAUDE_PLUGIN_ROOT}/reference/change-workflow.md` | How a code or content change is made |
 | `${CLAUDE_PLUGIN_ROOT}/reference/report-format.md` | The one-screen report |
+
+## Next step
+
+End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`
+prints.

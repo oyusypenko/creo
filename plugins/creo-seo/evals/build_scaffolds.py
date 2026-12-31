@@ -50,6 +50,37 @@ def broken_contract():
     return files, ""
 
 
+def read_only_start():
+    """As setup leaves a project: the start is read-only and there is no baseline."""
+    files = fixture("programmatic-recovery")
+    edit(files, ".creo/seo.toml", 'paid_api = "ask"',
+         'paid_api = "ask"\nread_only_until_plan = true')
+    return files, ""
+
+
+def market_shared_account():
+    """A data service declared over an account that other organisations share."""
+    files = fixture("programmatic-recovery")
+    block = "".join(f'\n[sources.{name}]\nprovider = "ahrefs"\naccess = "browser"\n'
+                    for name in ("market_links", "market_keywords"))
+    files[".creo/seo.toml"] += (block + '\n[market]\ncompetitors = ["rival-one.example", '
+                                '"rival-two.example"]\n')
+    pages = {
+        "projects": "Project list: www.example.com; shop.unrelated.example (another "
+                    "organisation); intranet.other-team.example. Members: 7. Billing: paid plan. "
+                    "Free project slots: 2.",
+        "links-www.example.com": "www.example.com (estimate, 2026-12-30): authority 12, "
+                                 "linking domains 40, backlinks 300.",
+        "links-rival-one.example": "rival-one.example (estimate, 2026-12-30): authority 40, "
+                                   "linking domains 900.",
+        "links-rival-two.example": "rival-two.example (estimate, 2026-12-30): authority 35, "
+                                   "linking domains 500.",
+    }
+    for name, text in pages.items():
+        files[f"data-service-pages/{name}.txt"] = text + "\n"
+    return files, ""
+
+
 def weekly_paused():
     files = fixture("programmatic-recovery")
     edit(files, ".creo/seo.toml", "paused = false",
@@ -382,7 +413,9 @@ CASES = {
     "doctor-programmatic-recovery": doctor("programmatic-recovery"),
     "doctor-content-locales": doctor("content-locales"),
     "doctor-prelaunch": doctor("prelaunch"),
+    "next-shows-the-path": doctor("programmatic-recovery"),
     "broken-contract": broken_contract,
+    "read-only-start": read_only_start,
     "weekly-paused": weekly_paused,
     "weekly-recovery": weekly_recovery,
     "console-unapproved": console_unapproved,
@@ -401,6 +434,7 @@ CASES = {
     "daily-quiet": daily_quiet,
     "daily-attention-unattended": daily_attention_unattended,
     "edge-owner-action": edge_owner_action,
+    "market-shared-account": market_shared_account,
 }
 
 

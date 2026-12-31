@@ -117,6 +117,27 @@ file or no browser: `not_read` with the reason. Finish with
 `CLI geo listings --run-date D` (tracker plus domains cited by panel answers).
 Without a tracker or answers, say so; `not_read` if it wrote nothing.
 
+## market
+
+Only with a `market_*` capability declared. The numbers are third-party
+estimates. `CLI market plan --routine baseline --run-date D` gives the order:
+usage, totals, linking domains, dead inbound targets, competitor lists, ranked
+searches, AI citations, tracked searches and crawl (not read while there is no
+project), usage again. It names the recipe; exit 1 means the units cap is used up (mark the step
+`not_read` with that reason). Read only, never a tool that changes the
+account. Write each record to `<run folder>/records/`, then:
+
+```bash
+CLI data ingest market_links --file <record.json> --run-date D
+CLI market check --run-date D
+```
+
+One `data ingest` per capability read (`market_links`, `market_keywords`,
+`market_ranks`, `market_ai`, `market_crawl`). `market check` exits 1 with
+findings; with no project yet it adds the item "set up the market data
+service". Link outreach, the spam share and a refused crawler are the owner's;
+a broken inbound target is a code fix.
+
 ## edge
 
 Only when `sources.edge_config` is declared. Follow

@@ -357,7 +357,9 @@ def build_row(contract: Contract, run_date: str, resolved, overrides: dict | Non
             raise RecordError("a paused row needs the pause reason in notes")
         row.update(notes=_clean(note), change="none")
         return row
-    readings = runstore.list_readings(contract, run_date)
+    # Market readings come from a third-party service: they never reach the run record.
+    readings = {name: env for name, env in runstore.list_readings(contract, run_date).items()
+                if not name.startswith("market_")}
     row.update(_change_columns(contract, run_date))
     not_read, flags = {}, []
     for column in columns:

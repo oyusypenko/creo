@@ -231,3 +231,22 @@ def build(contract, raw: dict, *, min_impressions: int = DEFAULT_MIN_IMPRESSIONS
                 "competing": _competing(rows) if joined else None,
                 "no_click_pages": no_clicks if (raw["page"] or joined) else None})
     return env
+
+
+def add_market(env: dict, gap: dict) -> str:
+    """Put the data service's volume and difficulty beside the map; they rank nothing.
+
+    Returns the line to print. Matching rows get ``*_estimate`` fields.
+    """
+    rows = gap.get("rows") or []
+    by_query = {" ".join(r["keyword"].split()).casefold(): r for r in rows}
+    for row in env["rows"]:
+        found = by_query.get(" ".join(row["query"].split()).casefold())
+        if found:
+            row["volume_estimate"] = found.get("volume")
+            row["difficulty_estimate"] = found.get("difficulty")
+    env["market_gap"] = {"basis": "estimate", "data_date": gap.get("data_date"),
+                         "partial": gap.get("partial"), "rows": rows}
+    partial = ", partial" if gap.get("partial") else ""
+    return (f"keyword gap of the data service: {len(rows)} searches with volume and difficulty "
+            f"(estimate, data {gap.get('data_date')}{partial})")

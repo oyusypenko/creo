@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .. import approvals, credentials, ledgers, live
+from .. import approvals, credentials, ledgers, live, readonly
 from ..collectors import Unavailable
 from ..fetch import FetchError, FetchPolicy, FetchRefused, fetch
 from . import actions, preconditions
@@ -113,6 +113,10 @@ def ping(resolved, urls: list[str], *, today: str, run_date: str | None = None,
         raise ValueError("no URL given: pass --url or --urls")
     out = {"action": ACTION, "urls": urls, "preconditions": [], "sent": [], "refused": [],
            "code": 1, "reason": ""}
+    not_now = readonly.action_reason(resolved, ACTION, today)
+    if not_now:
+        out.update(reason=not_now, refused=[{"url": u, "reason": not_now} for u in urls])
+        return out
     ctx = preconditions.Context(resolved, ACTION, "", today, since=since,
                                 changed_file=changed_file)
     try:

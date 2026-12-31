@@ -458,6 +458,7 @@ def run_surface(args) -> int:
 
 def run_report(args) -> int:
     from .. import runstore
+    from .. import market
     from ..geo import scorecards
 
     resolved = resolved_of(args)
@@ -477,4 +478,9 @@ def run_report(args) -> int:
     lines += show("GEO scorecard", result["geo"])
     for name, block in result["geo"]["engines"].items():
         lines += show(f"GEO, {name}", block)
-    return emit(args, contract, "geo report", {"scorecards": result}, [], lines)
+    data = {"scorecards": result}
+    found = market.geo_lines(contract, run_date)
+    if found:
+        data["market"] = found
+        lines += found
+    return emit(args, contract, "geo report", data, [], lines)

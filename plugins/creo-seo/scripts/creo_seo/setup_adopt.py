@@ -397,7 +397,8 @@ def render_adopted(site: dict, mapping: dict, families: list[dict], scripts: lis
         lines += ["# Scripts found. Use one only after it prints the port's JSON envelope.", "# [adapters]"]
         lines += [f"# {s['port'] or 'unknown_port'} = {sd.toml_string(s['command'])}" for s in scripts]
         lines.append("")
-    lines += ["[policy]", "changes_per_run = 1", 'paid_api = "ask"', ""]
+    lines += ["[policy]", "changes_per_run = 1", 'paid_api = "ask"',
+              "read_only_until_plan = true", ""]
     return "\n".join(lines)
 
 

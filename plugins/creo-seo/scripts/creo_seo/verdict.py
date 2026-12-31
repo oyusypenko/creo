@@ -22,7 +22,7 @@ import re
 import statistics
 from datetime import date, timedelta
 
-from . import actionplan, ledgers, runstore
+from . import actionplan, ledgers, readonly, runstore
 
 DIRECTIONS = ("up", "down", "hold")
 EVIDENCE = ("controlled", "before-after", "check")
@@ -275,6 +275,9 @@ def gate(resolved, *, today: str, family: str | None = None,
             holds[change["family"]] = max(until, holds.get(change["family"], ""))
     opened = [c for c in records if c.get("opened") == today and is_fix(c) == fix]
     reasons = []
+    not_now = readonly.reason(resolved, today)
+    if not_now:
+        reasons.append(not_now)
     if paused:
         reasons.append("paused: " + str(resolved.contract.schedule.get("paused_reason") or "no reason"))
     if waiting:
@@ -361,6 +364,12 @@ def _next_id(records: list[dict], today: str) -> str:
     return f"C-{today}-{max(used, default=0) + 1}"
 
 
+def _read_only_refusal(resolved, today: str) -> None:
+    not_now = readonly.reason(resolved, today)
+    if not_now:
+        raise GateRefused([not_now])
+
+
 def open_change(resolved, *, family: str, statement: str, metric: str, baseline: float | None,
                 direction: str, grade_on: str | None, today: str, low: float | None = None,
                 high: float | None = None, control: str = "none",
@@ -369,6 +378,7 @@ def open_change(resolved, *, family: str, statement: str, metric: str, baseline:
                 open_alarms: list[str] | None = None) -> dict:
     """Pass this run's weekly gate and the live gate, then append the change."""
     _day(today, "today")
+    _read_only_refusal(resolved, today)
     for name, text in (("statement", statement), ("metric", metric)):
         if not text or not text.strip():
             raise ChangeError(f"{name}: required")
@@ -463,6 +473,7 @@ def open_fix(resolved, *, family: str | None = None, statement: str, check: str,
     family under fix_scope "site"), and ``families`` lists those they name.
     """
     now = _day(today, "today")
+    _read_only_refusal(resolved, today)
     for name, text in (("statement", statement), ("check", check)):
         if not text or not text.strip():
             raise ChangeError(f"{name}: required")

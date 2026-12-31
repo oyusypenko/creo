@@ -86,7 +86,7 @@ Actions: `console.sitemap.submit`, `console.sitemap.delete_stale`,
 asking for something on the never list cannot become an approval.
 
 The project's own skills, scripts and workflows are listed with a verdict by
-`migrate harness` (SKILL.md, step 4). A contract written before the two plans
+`migrate harness` (SKILL.md, step 4). A contract written before the action and operating plans
 has no `action_plan`, `[sources.edge_config]` or `[cadence]`: add them after the
 person says yes (`references/fresh.md`, section 5).
 

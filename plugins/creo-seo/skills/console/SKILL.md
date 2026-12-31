@@ -42,6 +42,11 @@ Contract state: !`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" resolve 2>
   `--owner-said`. The run was marked by `weekly start --unattended` (or the
   scheduler's environment), so the engine refuses it too; give `--run-date`.
   Everything else goes under "Needs the owner". Never wait for an answer.
+- Read-only start: while it is on, change nothing outside the repository and
+  ask for no approval (`${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`,
+  "Read-only start").
+- While it is on, stop with the reason the engine gives: no preview workaround,
+  no browser action, no approval asked for.
 
 ## Commands
 
@@ -65,6 +70,8 @@ Inside a weekly run add `--run-date <run date>` (per-run caps count by it).
 | `console.validate_fix` | `--group <id> --verified <URL>` five times | browser |
 | `console.bing.submit_url` | one URL | browser |
 | `console.bing.recheck` | the recommendation's name | browser |
+| `market.project.create`, `market.keywords.track`, `market.competitors.set` | the host, the searches or the competitor | browser |
+| `market.crawl.schedule` | `"<host> max_pages=N speed=N"` | browser |
 | `indexnow.ping` | changed URLs | script |
 
 `console actions` also lists `panel.run` and `paid.api_call`; those belong to
@@ -150,3 +157,8 @@ blocks, deleting a live sitemap, property, user or verification changes,
 crawl-rate or crawl settings, sign-in or credentials, sending outreach or
 listings, Indexing API calls for pages without eligible structured data. The
 engine refuses these (exit 1); no approval changes that.
+
+## Next step
+
+End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`
+prints.

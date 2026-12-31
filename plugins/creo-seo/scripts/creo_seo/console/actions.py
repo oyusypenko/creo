@@ -14,7 +14,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import approvals, credentials, ledgers
+from .. import approvals, credentials, ledgers, readonly
 from ..collectors import Unavailable, require_module
 from ..collectors import gsc
 from . import preconditions
@@ -37,6 +37,19 @@ AGENT_CONDITIONS = {
     "console.bing.submit_url": ["the URL is new or changed since its last submission",
                                 "the remaining quota was read first"],
     "console.bing.recheck": ["the cause is fixed, released and verified on affected URLs"],
+    "market.project.create": [
+        "the project is for the contract's own host; nothing is imported or connected"],
+    "market.keywords.track": [
+        "the project on screen is the contract's host; the searches are those of the plan"],
+    "market.competitors.set": ["every competitor is listed in [market].competitors"],
+    "market.ai_report.create": [
+        "the brand and competitors are the site and [market].competitors",
+        "the checks a month of the planned prompts fit the cap"],
+    "market.ai_prompts.set": [
+        "the prompts are those of the prompt panel file, each under the length limit"],
+    "market.crawl.schedule": [
+        "the page cap and crawl speed are those of the target; the speed is not raised",
+        "the schedule is outside the site's busy hours"],
 }
 
 
@@ -115,6 +128,10 @@ def evaluate(resolved, action: str, target: str | None, *, today: str,
             "floor", False, refusal, action, catalog_id="PRC-01")]
         return out
     out["target"] = target_of(contract, action, target or group, group)
+    not_now = readonly.action_reason(resolved, action, today)
+    if not_now:  # refused before anything is requested from anywhere
+        out["reason"] = not_now
+        return out
     out["mode"] = mode_of(contract, action)
     out["exact_call"] = exact_call(contract, action, out["target"])
     out["recipe"] = None if out["mode"] == "script" else recipe(action)

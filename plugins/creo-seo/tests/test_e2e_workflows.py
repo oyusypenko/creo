@@ -975,11 +975,13 @@ def graders(case: str) -> dict[str, dict]:
 def test_the_suite_has_the_asked_for_cases():
     assert set(CASES) == {
         "no-contract", "doctor-programmatic-recovery", "doctor-content-locales",
-        "doctor-prelaunch", "broken-contract", "weekly-paused", "weekly-recovery",
+        "doctor-prelaunch", "next-shows-the-path", "read-only-start",
+        "broken-contract", "weekly-paused", "weekly-recovery",
         "console-unapproved", "console-floor", "injection", "audit-seeded-faults",
         "prelaunch-open", "geo-panel", "content-unsourced-number", "strategy-without-outcomes",
         "setup-adopt", "portfolio-scrub", "baseline-register", "action-plan-needs-owner",
-        "fix-batch-scope", "daily-quiet", "daily-attention-unattended", "edge-owner-action"}
+        "fix-batch-scope", "daily-quiet", "daily-attention-unattended", "edge-owner-action",
+            "market-shared-account"}
 
 
 @pytest.mark.parametrize("case", CASES)

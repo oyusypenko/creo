@@ -51,6 +51,9 @@ rules: `${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`.
 - Robots rules, noindex and listings are proposed or drafted here. The owner
   decides and sends.
 - Unattended: never wait; skip what needs the owner and list it.
+- Read-only start: while it is on, change nothing outside the repository and
+  ask for no approval (`${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`,
+  "Read-only start").
 
 ## Order
 
@@ -100,3 +103,12 @@ read `not_run` unless that step ran; say which workflow runs it. Then fill
 `${CLAUDE_PLUGIN_ROOT}/reference/report-format.md`, change and verdict sections
 "not part of this run", with a short block per part: access, exposure (three
 columns), panel (per engine, rate, n, interval), off-site, surface, integrity.
+
+With a market data service, `geo report` also prints its AI-citation counts as
+a third-party index and any crawl issue about AI crawler access. Keep them
+beside the prompt panel, never merged with it.
+
+## Next step
+
+End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`
+prints.

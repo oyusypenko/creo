@@ -25,10 +25,27 @@
   "url_nouns": ["url", "urls", "page", "pages"],
   "delete_verbs": ["delete", "remove", "hide", "block"],
   "sitemap_words": ["sitemap", "sitemaps"],
+  "market_context": [
+    "seo", "backlink", "keyword", "competitor", "ranktracker", "siteaudit", "brandradar",
+    "aivisibility", "managementproject"
+  ],
+  "market_delete": {
+    "verbs": ["delete", "remove", "destroy", "purge"],
+    "nouns": ["project", "projects", "keyword", "keywords", "competitor", "competitors", "report", "reports", "prompt", "prompts"]
+  },
+  "market": [
+    {"action": "market.ai_prompts.set", "verbs": ["add", "create", "set", "update", "manage"], "nouns": ["prompt", "prompts"], "context": ["brandradar", "aivisibility"]},
+    {"action": "market.ai_report.create", "verbs": ["add", "create", "set", "update", "manage"], "nouns": ["report", "reports"], "context": ["brandradar", "aivisibility"]},
+    {"action": "market.keywords.track", "verbs": ["add", "create", "set", "track", "update", "manage"], "nouns": ["keyword", "keywords"], "context": []},
+    {"action": "market.competitors.set", "verbs": ["add", "create", "set", "update", "manage"], "nouns": ["competitor", "competitors"], "context": []},
+    {"action": "market.crawl.schedule", "verbs": ["start", "schedule", "create", "run", "trigger", "set", "update"], "nouns": ["crawl", "crawls", "siteaudit"], "context": []},
+    {"action": "market.project.create", "verbs": ["create", "add", "new", "update", "edit"], "nouns": ["project", "projects"], "context": ["management", "seo", "siteaudit", "ranktracker", "backlink", "keyword"]}
+  ],
   "floor": {
     "floor.url_removal": "The engine never requests a URL removal.",
     "floor.property_or_user_change": "The engine never changes properties, users or verification.",
     "floor.crawl_rate": "The engine never lowers a crawl rate.",
-    "floor.sitemap_delete_live": "The engine never deletes a live sitemap."
+    "floor.sitemap_delete_live": "The engine never deletes a live sitemap.",
+    "floor.market_delete": "The engine never deletes a project, a report or tracked data in a market data service."
   }
 }

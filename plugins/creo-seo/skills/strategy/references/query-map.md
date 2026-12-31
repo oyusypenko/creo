@@ -13,6 +13,13 @@ built and read: `${CLAUDE_PLUGIN_ROOT}/reference/research/query-map.md`.
 3. No brand terms in the contract: "brand split not available". Do not guess.
 4. Intent labels and clusters you add are labelled inferred.
 
+## Market data estimates
+
+When a run holds `lists/keyword-gap.json` (from `engine market check`), the
+query map carries it under `market_gap` and marks matching queries with
+`volume_estimate` and `difficulty_estimate`. They rank nothing: priority and
+opportunity come from the site's own numbers.
+
 ## Opportunity
 
 Run `research query-map` first: when this run holds `lists/query-map.json`,

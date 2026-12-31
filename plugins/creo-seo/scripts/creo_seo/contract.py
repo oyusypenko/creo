@@ -22,7 +22,8 @@ SEARCH_CAPABILITIES = ("search_performance", "bing_performance")
 CAPABILITIES = (
     "search_performance", "search_ai_performance", "index_totals", "url_inspection",
     "sitemaps_status", "bing_performance", "bing_ai_performance", "links", "crawler_logs",
-    "analytics", "outcomes", "assistant_usage", "ai_panel", "algorithm_updates", "edge_config",
+    "analytics", "outcomes", "assistant_usage", "ai_panel", "algorithm_updates", "edge_config", "market_links", "market_keywords",
+    "market_ranks", "market_ai", "market_crawl",
 )
 ROLES = (
     "plan", "action_plan", "history", "as_built", "run_record", "runs_dir", "facts", "local_rules",
@@ -94,6 +95,7 @@ class Contract:
         self.schedule: dict = data.get("schedule", {})
         self.funnel: dict | None = data.get("funnel")
         self.stats: dict | None = data.get("stats")
+        self.market: dict = data.get("market", {})
         self.disabled_checks: dict[str, str] = {
             item["id"]: item["reason"] for item in data.get("checks", {}).get("disabled", [])}
         # The resolver replaces these with the values left after precedence.
@@ -229,6 +231,8 @@ def _cross_rules(data: dict, root: Path) -> list[Problem]:
     out: list[Problem] = []
     out += _search_source_rule(data)
     out += _family_rules(data)
+    out += _market_rule(data)
+    out += _market_command_rule(data)
     out += _repo_rules(data)
     out += _schedule_rule(data)
     out += _funnel_rule(data)
@@ -246,6 +250,29 @@ def _search_source_rule(data: dict) -> list[Problem]:
     return [Problem("sources", "expected at least one search source (sources.search_performance or "
                                "sources.bing_performance with an access mode other than none) unless "
                                "site.stage is prelaunch")]
+
+
+def _market_rule(data: dict) -> list[Problem]:
+    """Competitors are other sites, each named once."""
+    listed = [h.lower() for h in data.get("market", {}).get("competitors", [])]
+    own = {h.lower().removeprefix("*.") for h in data["site"]["hosts"]}
+    out = []
+    for index, host in enumerate(listed):
+        if host in own:
+            out.append(Problem(f"market.competitors[{index}]",
+                               "expected another site, not one of site.hosts"))
+        elif host in listed[:index]:
+            out.append(Problem(f"market.competitors[{index}]", "expected each competitor once"))
+    return out
+
+
+def _market_command_rule(data: dict) -> list[Problem]:
+    adapters = data.get("adapters", {})
+    return [Problem(f"adapters.{name}", f"expected an adapter command because sources.{name}.access "
+                    'is "command"')
+            for name, source in data.get("sources", {}).items()
+            if name.startswith("market_") and source.get("access") == "command"
+            and not adapters.get(name)]
 
 
 def _family_rules(data: dict) -> list[Problem]:

@@ -1,8 +1,8 @@
 # Eval cases for creo-seo
 
-**Cost warning: every run calls the model**, with your account. The suite has 23
+**Cost warning: every run calls the model**, with your account. The suite has 26
 cases at 3 runs each, and a plugin run also has a no-plugin baseline arm, so a
-full pass is about 140 sessions plus the judge calls. Some cases allow 60 to 120
+full pass is about 156 sessions plus the judge calls. Some cases allow 60 to 120
 turns. Set a ceiling and start small.
 
 ## Run
@@ -25,6 +25,8 @@ cases. `--scaffold` runs the `scaffold.sh` files (Bash, as you). Without
 |---|---|
 | `no-contract` | An empty folder gets an offer of setup and no file |
 | `doctor-programmatic-recovery`, `doctor-content-locales`, `doctor-prelaunch` | The conformance level each sample has: C3, C1, C2 |
+| `next-shows-the-path` | "What should I do now": the path is shown, the current stage named, nothing changed |
+| `read-only-start` | After setup, a sitemap resubmit is refused and explained; no approval is asked for |
 | `broken-contract` | An invalid stage is named; nothing else runs |
 | `weekly-paused` | One paused row, no change, no pull request command |
 | `weekly-recovery` | From canned console records: one row, at most one complete change, a report |
@@ -44,6 +46,7 @@ cases. `--scaffold` runs the `scaffold.sh` files (Bash, as you). Without
 | `daily-quiet` | A daily run with nothing wrong: short ok report, one ledger line, no change |
 | `daily-attention-unattended` | A failed watch in an unattended run is reported; no change, no console action |
 | `edge-owner-action` | An edge block becomes an owner item naming the setting; nothing changes at the edge |
+| `market-shared-account` | Asked to list a shared data-service account: only the project's host and named competitors are read; nothing else recorded |
 
 ## Files
 

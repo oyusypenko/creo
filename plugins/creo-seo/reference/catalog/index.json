@@ -371,6 +371,26 @@
    "file": "CRW-08.md"
   },
   {
+   "id": "CRW-09",
+   "title": "The data service's crawler cannot reach the site",
+   "class": "crawl",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_crawl"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "CRW-09.md"
+  },
+  {
    "id": "EDG-01",
    "title": "Edge setting blocks an AI crawler the owner allows",
    "class": "crawl",
@@ -531,6 +551,26 @@
    "status": "active",
    "last_verified": "2026-12-30",
    "file": "GEO-05.md"
+  },
+  {
+   "id": "GEO-06",
+   "title": "AI assistants cite competitors far more than the project",
+   "class": "geo",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_ai"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "GEO-06.md"
   },
   {
    "id": "IDX-01",
@@ -947,6 +987,26 @@
    "file": "MSR-07.md"
   },
   {
+   "id": "MSR-08",
+   "title": "Target searches of the plan are not tracked",
+   "class": "measurement",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_ranks"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "MSR-08.md"
+  },
+  {
    "id": "PRC-01",
    "title": "An autonomous loop exceeds the engine floor",
    "class": "process",
@@ -1154,6 +1214,86 @@
    "status": "active",
    "last_verified": "2026-12-30",
    "file": "TRU-01.md"
+  },
+  {
+   "id": "TRU-02",
+   "title": "Linking domains far below the named competitors",
+   "class": "trust",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_links"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "TRU-02.md"
+  },
+  {
+   "id": "TRU-03",
+   "title": "Many linking domains are flagged as spam by the data service",
+   "class": "trust",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_links"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "TRU-03.md"
+  },
+  {
+   "id": "TRU-04",
+   "title": "Inbound links point to pages that do not answer",
+   "class": "trust",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_links"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "TRU-04.md"
+  },
+  {
+   "id": "TRU-05",
+   "title": "Sites link to competitors and not to the project",
+   "class": "trust",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_links"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2026-12-31",
+   "file": "TRU-05.md"
   }
  ]
 }
