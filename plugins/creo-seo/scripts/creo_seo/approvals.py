@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import os
 import tomllib
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
@@ -82,6 +82,9 @@ class Decision:
     conditions: list[str] = field(default_factory=list)
     cap: dict | None = None
     owner_said: str | None = None  # set only for a session permission
+    # Set for an action with a repeat window, when the target is in the ledger.
+    last_done: str | None = None
+    allowed_again: str | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -197,33 +200,60 @@ def _count_limit(entries, limits: dict, today: str, run_date: str, source: str):
     return None, numbers
 
 
-def _target_repeat(entries, target: str, days: int, today: str) -> str | None:
-    now = date.fromisoformat(today)
+def _last_done(entries, target: str) -> date | None:
+    """The latest date the ledger holds for this target."""
+    found = []
     for entry in entries:
         if normalize_target(str(entry.get("target", ""))) != target:
             continue
         try:
-            then = date.fromisoformat(_day(entry))
+            found.append(date.fromisoformat(_day(entry)))
         except ValueError:
             continue
-        if (now - then).days < days:
-            return f"already done for this target on {then}; once per {days} day(s)"
-    return None
+    return max(found, default=None)
+
+
+def _target_repeat(action: str, last: date, days: int, today: str) -> str | None:
+    again = last + timedelta(days=days)
+    if date.fromisoformat(today) >= again:
+        return None
+    done = "requested" if action == "console.request_indexing" else "done"
+    return (f"already {done} for this target on {last}; allowed again on {again} "
+            f"(once per {days} day(s))")
 
 
 def _built_in(resolved, action, target, entries, today, run_date):
+    """(refusal text or None, numbers, the repeat-window dates of the target)."""
     rule = dict(_load_caps().get(action, {}))
-    days = rule.pop("per_target_days", None)
-    limits = {}
     for scope, limit in rule.items():
         if isinstance(limit, str):
-            limit = resolved.effective["policy"][limit.removeprefix("policy.")]
-        limits[scope] = limit
-    refusal, numbers = _count_limit(entries, limits, today, run_date, "built-in")
+            rule[scope] = resolved.effective["policy"][limit.removeprefix("policy.")]
+    days = rule.pop("per_target_days", None)
+    refusal, numbers = _count_limit(entries, rule, today, run_date, "built-in")
+    window = {}
     if days is not None:
         numbers["per_target_days"] = days
-        refusal = refusal or _target_repeat(entries, target, days, today)
-    return refusal, numbers
+        last = _last_done(entries, target)
+        if last is not None:
+            window = {"last_done": last.isoformat(),
+                      "allowed_again": (last + timedelta(days=days)).isoformat()}
+            refusal = refusal or _target_repeat(action, last, days, today)
+    return refusal, numbers, window
+
+
+def window_lines(action: str, cap: dict | None, last_done: str | None,
+                 allowed_again: str | None, today: str) -> list[str]:
+    """What a check or preview of an indexing request says about its repeat window."""
+    if action != "console.request_indexing" or not cap or "per_target_days" not in cap:
+        return []
+    lines = [f"repeat window: once per target per {cap['per_target_days']} day(s)"]
+    if last_done:
+        lines.append(f"last requested on {last_done}, the window ended on {allowed_again}"
+                     if today >= allowed_again else
+                     f"last requested on {last_done}, allowed again on {allowed_again}")
+    else:
+        lines.append("no earlier request for this target is in the ledger")
+    return lines
 
 
 def decide(resolved, action: str, target: str, *, today: str,
@@ -245,9 +275,15 @@ def decide(resolved, action: str, target: str, *, today: str,
     # A refusal line records that nothing happened: it uses up no cap and no repeat window.
     entries = [e for e in ledgers.read_all(ledger)
                if e.get("action") == action and e.get("result") != "refused"]
-    refusal, numbers = _built_in(resolved, action, target, entries, today, run_date)
+    refusal, numbers, window = _built_in(resolved, action, target, entries, today, run_date)
     if refusal:
-        return Decision(False, 1, refusal, cap=numbers)
+        return Decision(False, 1, refusal, cap=numbers, **window)
+    decision = _judge(action, paid, records, entries, numbers, today, run_date)
+    return replace(decision, **window)
+
+
+def _judge(action, paid, records, entries, numbers, today, run_date) -> Decision:
+    """Approvals, then the default, once no cap refuses."""
     if paid not in (None, "capped"):
         return Decision(False, 4, "needs the owner's approval: policy.paid_api asks before "
                                   "every paid call", cap=numbers or None)
@@ -259,7 +295,7 @@ def decide(resolved, action: str, target: str, *, today: str,
     if not records:
         if ACTIONS[action]["default"] == "allowed_monthly":
             return Decision(True, 0, "allowed once a month without an approval", cap=numbers)
-        return Decision(False, 4, "needs the owner's approval")
+        return Decision(False, 4, "needs the owner's approval", cap=numbers or None)
     return _decide_approved(records, entries, numbers, today, run_date)
 
 
@@ -305,9 +341,9 @@ def decide_with_session(resolved, action: str, target: str, *, today: str,
     elif len(words) < 2:
         problem = "--owner-said needs the owner's own words"
     if problem:
-        return Decision(False, 4, f"{decision.reason}; {problem}", cap=decision.cap)
-    return Decision(True, 0, "permission given by the owner in this session",
-                    cap=decision.cap, owner_said=words)
+        return replace(decision, reason=f"{decision.reason}; {problem}")
+    return replace(decision, allowed=True, code=0, owner_said=words,
+                   reason="permission given by the owner in this session")
 
 
 def record(resolved, action: str, target: str, result: str, *, approval_id: str | None,

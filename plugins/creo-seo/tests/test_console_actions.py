@@ -344,3 +344,35 @@ def test_owner_said_is_refused_in_an_unattended_run(web, root, capsys, monkeypat
     assert run(root, "console", "do", *args) == 4
     assert "unattended" in "".join(capsys.readouterr())
     assert run(root, "console", "record", *args, "--result", "ok") == 4
+
+
+def test_preview_shows_the_repeat_window(web, root, capsys):
+    args = ("console", "preview", "console.request_indexing", "--target", GUIDE)
+    assert run(root, *args) == 0
+    assert "repeat window: once per target per 30 day(s)" in capsys.readouterr().out
+    assert run(root, "console", "record", "console.request_indexing", "--target", GUIDE,
+               "--result", "ok") == 0
+    capsys.readouterr()
+    assert run(root, *args) == 1
+    assert "last requested on " in capsys.readouterr().out
+    assert run(root, "--json", *args) == 1
+    decision = json.loads(capsys.readouterr().out)["decision"]
+    assert (decision["last_done"], decision["allowed_again"]) == (TODAY, "2027-02-03")
+
+
+def test_preview_that_needs_approval_still_shows_the_window(web, root, capsys):
+    (root / "docs/seo/approvals.toml").write_text("# none\n", encoding="utf-8")
+    args = ("console", "preview", "console.request_indexing", "--target", GUIDE)
+    assert run(root, *args) == 4
+    out = capsys.readouterr().out
+    assert "repeat window: once per target per 30 day(s)" in out
+    assert "no earlier request for this target is in the ledger" in out
+    with (root / LEDGER).open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps({"at": "2026-10-01T08:00:00Z", "action": "console.request_indexing",
+                                 "target": GUIDE, "result": "ok", "approval": "session",
+                                 "run_date": "2026-10-01", "note": ""}) + "\n")
+    assert run(root, *args) == 4
+    assert "last requested on 2026-10-01, the window ended on" in capsys.readouterr().out
+    assert run(root, "approvals", "check", "console.request_indexing", "--target", GUIDE) == 4
+    out = capsys.readouterr().out
+    assert "NOT allowed" in out and "last requested on 2026-10-01" in out

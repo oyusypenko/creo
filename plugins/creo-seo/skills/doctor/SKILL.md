@@ -33,6 +33,15 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" doctor
 Add `--probe` when the person asks or straight after a setup: it runs each
 project adapter command once, so say that first. Exit 0: no failed check.
 Exit 1: at least one failed. Exit 2: the contract cannot be used.
+`roles.*` means a role file is still the empty template (not written, even
+though it exists); `ports.*` names a missing adapter and what stays unknown
+without it.
+- `schedule.cron`, `schedule.weekly_day`: the scheduled job misses days a routine falls due.
+- `modules.*`: a module is on without the source it reads.
+- `baseline.steps`: what the first baseline will not read, and the key to declare.
+- `schedule.unattended`: sources that need a signed-in browser on a scheduled run.
+- `run.history`, `changes.history`: earlier rows or changes the engine's files do not hold.
+- `prompts.unmapped`: a likely prompt list the contract does not name.
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" changes due

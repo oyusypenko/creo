@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from .. import ledgers
+from .. import approvals, ledgers
 from ..resolver import resolve
 
 
@@ -20,6 +20,11 @@ def register(subparsers) -> None:
     show.set_defaults(func=run_show)
     check = commands.add_parser("validate", help="check every line of the ledgers")
     check.set_defaults(func=run_validate)
+    incoming = commands.add_parser("check-import",
+                                   help="check converted lines before they are appended")
+    incoming.add_argument("--file", required=True, metavar="FILE", help="JSON Lines")
+    incoming.add_argument("--ledger", choices=ledgers.NAMES, default="console-actions")
+    incoming.set_defaults(func=run_check_import)
 
 
 def _contract(args):
@@ -65,4 +70,44 @@ def run_validate(args) -> int:
         print(json.dumps({"ok": not problems, "problems": problems}))
     else:
         print("\n".join(problems) or "ledgers are valid")
+    return 1 if problems else 0
+
+
+def _never_counts(path: Path) -> list[str]:
+    """console-actions lines that pass the schema but that no cap would ever see."""
+    out = []
+    for number, record in enumerate(ledgers.read_all(path), 1):
+        action, target = record.get("action"), str(record.get("target", ""))
+        if action not in approvals.ACTIONS:
+            out.append(f"{path}: record {number}: action: not an action of the engine, "
+                       "so it counts towards no cap")
+        elif action == "console.request_indexing" and "://" not in target:
+            out.append(f"{path}: record {number}: target: not a full URL, so it blocks "
+                       "no repeat")
+    return out
+
+
+def run_check_import(args) -> int:
+    """Read only. Exit 1 a line is not usable, 2 the file cannot be read."""
+    path = Path(args.file)
+    if args.cwd and not path.is_absolute():
+        path = Path(args.cwd) / path
+    try:
+        if not path.is_file():
+            raise ledgers.LedgerError(f"{path}: no such file")
+        count = len(ledgers.read_all(path))
+        problems = ledgers.check_lines(path, args.ledger)
+        if args.ledger == "console-actions":
+            problems += _never_counts(path)
+    except ledgers.LedgerError as exc:
+        print(exc, file=sys.stderr)
+        if args.json:
+            print(json.dumps({"ok": False, "reason": str(exc)}))
+        return exc.code
+    if not count:
+        problems.append(f"{path}: no lines to check")
+    if args.json:
+        print(json.dumps({"ok": not problems, "lines": count, "problems": problems}))
+    else:
+        print("\n".join(problems) or f"{count} line(s) are valid; nothing was appended")
     return 1 if problems else 0

@@ -29,6 +29,8 @@ FIRST, LATER = "2027-01-04", "2027-05-10"
 def engine_home(monkeypatch, tmp_path):
     monkeypatch.setenv("CREO_SEO_HOME", str(tmp_path / "engine-home"))
     monkeypatch.delenv("CREO_SEO_UNATTENDED", raising=False)
+    # The fixtures lack later-level ports; test_readiness covers what the contract lacks.
+    monkeypatch.setattr(baseline, "contract_findings", lambda resolved: [])
 
 
 class Project:

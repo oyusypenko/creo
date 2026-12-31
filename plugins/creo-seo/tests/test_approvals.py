@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -259,3 +261,108 @@ def test_read_only_commands_take_any_date(project, monkeypatch, capsys, command)
     monkeypatch.delenv("CREO_SEO_TEST_CLOCK")
     cli.main(["--cwd", str(project), *command, "--today", "2001-01-01"])
     assert "real date" not in capsys.readouterr().err
+
+
+# -- the repeat window of indexing requests -----------------------------------
+
+INDEXING = "console.request_indexing"
+
+
+def set_repeat_days(project, days):
+    contract = resolved_of(project).contract.path
+    text = contract.read_text()
+    assert "[policy]\n" in text
+    contract.write_text(text.replace("[policy]\n",
+                                     f"[policy]\nrequest_indexing_repeat_days = {days}\n"))
+
+
+def after(days):
+    return (date.fromisoformat(TODAY) + timedelta(days=days)).isoformat()
+
+
+def test_repeat_window_is_30_days_without_the_key(project):
+    approve(project, INDEXING)
+    assert resolved_of(project).effective["policy"]["request_indexing_repeat_days"] == 30
+    log(project, INDEXING)
+    refused = decide(project, INDEXING, today=after(29))
+    assert refused.reason == (f"already requested for this target on {TODAY}; allowed again on "
+                              f"{after(30)} (once per 30 day(s))")
+    assert (refused.last_done, refused.allowed_again) == (TODAY, after(30))
+    allowed = decide(project, INDEXING, today=after(30))
+    assert allowed.allowed and (allowed.last_done, allowed.allowed_again) == (TODAY, after(30))
+
+
+def test_repeat_window_raised_to_90_days(project):
+    approve(project, INDEXING)
+    set_repeat_days(project, 90)
+    log(project, INDEXING)
+    refused = decide(project, INDEXING, today=after(60))
+    assert refused.code == 1 and f"allowed again on {after(90)} (once per 90" in refused.reason
+    with pytest.raises(approvals.ApprovalRefused):
+        log(project, INDEXING, today=after(60))
+    assert decide(project, INDEXING, today=after(91)).allowed
+
+
+def test_a_shorter_repeat_window_is_a_contract_error(project, capsys):
+    set_repeat_days(project, 29)
+    code = cli.main(["--cwd", str(project), "approvals", "check", INDEXING, "--target", PAGE])
+    assert code == 2
+    assert "request_indexing_repeat_days" in capsys.readouterr().err
+
+
+def test_a_2_0_contract_keeps_the_30_day_window(project):
+    contract = resolved_of(project).contract.path
+    assert "request_indexing_repeat_days" not in contract.read_text()
+    resolved = resolved_of(project)
+    assert resolved.effective["policy"]["request_indexing_repeat_days"] == 30
+
+
+def test_check_prints_the_window_and_the_last_request(project, capsys):
+    approve(project, INDEXING)
+    base = ["--cwd", str(project), "approvals", "check", INDEXING, "--target", PAGE]
+    assert cli.main([*base, "--today", TODAY]) == 0
+    out = capsys.readouterr().out
+    assert "repeat window: once per target per 30 day(s)" in out and "last requested" not in out
+    log(project, INDEXING)
+    assert cli.main([*base, "--today", after(1)]) == 1
+    assert f"last requested on {TODAY}, allowed again on {after(30)}" in capsys.readouterr().out
+    assert cli.main([*base, "--today", after(31)]) == 0
+    assert f"last requested on {TODAY}, the window ended on {after(30)}" in capsys.readouterr().out
+    assert cli.main(["--json", *base, "--today", after(31)]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert (data["last_done"], data["allowed_again"]) == (TODAY, after(30))
+
+
+# -- ledger check-import ------------------------------------------------------
+
+def check_import(path, capsys):
+    code = cli.main(["--json", "ledger", "check-import", "--file", str(path)])
+    return code, json.loads(capsys.readouterr().out)
+
+
+def test_check_import_reads_and_writes_nothing(tmp_path, capsys):
+    line = {"at": f"{TODAY}T09:00:00Z", "action": INDEXING, "target": PAGE, "result": "ok"}
+    path = tmp_path / "converted.jsonl"
+    path.write_text(json.dumps(line) + "\n")
+    before = path.read_bytes()
+    code, data = check_import(path, capsys)
+    assert (code, data["ok"], data["lines"]) == (0, True, 1)
+    assert path.read_bytes() == before and list(tmp_path.iterdir()) == [path]
+
+
+@pytest.mark.parametrize("change, word", [
+    ({"result": None}, "result"), ({"action": "request_indexing"}, "counts towards no cap"),
+    ({"target": "/guides/new-page/"}, "not a full URL")])
+def test_check_import_reports_unusable_lines(tmp_path, capsys, change, word):
+    line = {"at": f"{TODAY}T09:00:00Z", "action": INDEXING, "target": PAGE, "result": "ok",
+            **change}
+    path = tmp_path / "converted.jsonl"
+    path.write_text(json.dumps(line) + "\n")
+    code, data = check_import(path, capsys)
+    assert code == 1 and word in " ".join(data["problems"])
+
+
+def test_check_import_never_passes_a_missing_or_empty_file(tmp_path, capsys):
+    assert check_import(tmp_path / "absent.jsonl", capsys)[0] == 2
+    (tmp_path / "empty.jsonl").write_text("")
+    assert check_import(tmp_path / "empty.jsonl", capsys)[0] == 1

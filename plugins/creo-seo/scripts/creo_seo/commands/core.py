@@ -6,7 +6,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from .. import __version__, doctor
+from .. import __version__, doctor, rolestate
 from ..contract import SUPPORTED_SCHEMAS
 from ..resolver import Resolved, resolve
 
@@ -100,6 +100,7 @@ def run_doctor(args) -> int:
         print(json.dumps({"contract": str(resolved.contract.path), "ok": not failed,
                           "failed": failed, "warnings": warned,
                           "checks": [asdict(c) for c in checks],
+                          "roles": rolestate.states(resolved.contract),
                           "loaded_files": [str(p) for p in resolved.loaded_files]}, indent=2))
     else:
         for check in checks:

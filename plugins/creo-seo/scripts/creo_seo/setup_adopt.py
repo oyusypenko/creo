@@ -439,6 +439,21 @@ _LEDGERS = tuple(f"{name}.jsonl" for name in ("changes", "console-actions", "act
                                              "daily"))
 
 
+# What to say about a role file just made from its template: it exists and says nothing.
+_EMPTY_NOTES = {
+    "local_rules": "empty: fill it before the baseline",
+    "facts": "empty: fill it before the baseline",
+    "approvals": "holds no approval record: the owner adds them, the baseline lists this",
+    "plan": "empty: the strategy workflow writes it after the baseline",
+}
+
+
+def empty_notes(paths) -> list[str]:
+    """For the files among ``paths`` that are role templates."""
+    names = {_TEMPLATE_FILES[role]: note for role, note in _EMPTY_NOTES.items()}
+    return [f"{path}: {names[Path(path).name]}" for path in paths if Path(path).name in names]
+
+
 def add_missing(root: Path, mapping: dict, site_name: str) -> dict[str, str]:
     """Map each role not found to its default location; return the files to
     create there, as {path relative to the contract root: content}."""

@@ -61,10 +61,7 @@ def run_harness(args) -> int:
     if args.json:
         print(json.dumps({**document, "written": written}, indent=2))
         return 0
-    for item in document["items"]:
-        print(f"{item['verdict']:<8} {item['type']} {item['path']}: {item['reason']}")
-    if not document["items"]:
-        print("No SEO tooling of the project's own was found.")
+    print("\n".join(migrate.report_lines(document)))
     print(f"saved {written}" if written else "Nothing was written, moved or deleted.")
     return 0
 

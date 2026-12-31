@@ -112,6 +112,12 @@ and use plain `doctor` if the person does not want them run. Exit 1: explain
 each failed check, fix contract mistakes, and report what the project has to
 fix itself. Exit 0 with warnings is normal on a new project (no run yet).
 
+Role files created from templates are empty. Before the baseline, fill the
+local rules and the facts, and decide for each port `doctor` lists whether to
+build an adapter, declare a source or do without. A pause reason states its
+condition in plain words (for example "the project's own weekly run is still in
+charge"), never a step number or name from another document.
+
 ## 7. Report
 
 - What was created or edited, file by file.

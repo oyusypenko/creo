@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from . import alarms, approvals, doctor, envelope, minischema, run_record, runstore, sources
+from . import alarms, approvals, doctor, envelope, minischema, ports, run_record, runstore, sources
 from .contract import CAPABILITIES, Contract
 
 LATE_AFTER_DAYS = 9
@@ -178,6 +178,7 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
         "due": [] if paused else _due(resolved, today),
         "readings": [] if paused else entries,
         "not_declared": missing,
+        "unread_ports": [] if paused else ports.unread(contract, "weekly"),
         "report": str(runstore.run_dir(contract, today) / REPORT),
         "warnings": [f"{c.id}: {c.message}" for c in checks if c.status == "warn"],
     }

@@ -1,6 +1,6 @@
 # Creo SEO project contract
 
-Status: schema 1, implemented in `plugins/creo-seo`, engine 2.1.0 (see the status
+Status: schema 1, implemented in `plugins/creo-seo`, engine 2.2.0 (see the status
 section of the implementation plan, `docs/seo-geo/IMPLEMENTATION-PLAN.md` in the
 Creo repository). Part of the SEO + GEO plan (`docs/SEO-GEO-PLAN.md` in the Creo
 repository). Everything added in 2.1.0 is optional: a 2.0 contract stays valid and
@@ -199,6 +199,7 @@ template_batch_next = 100
 template_stop_below_indexed = 0.5
 noindex_lookback_days = 90
 request_indexing_per_run = 5
+request_indexing_repeat_days = 30  # may only be raised
 paid_api = "ask"                   # ask | never | capped
 domain_review = ["agents/domain-expert"]   # who must agree before a family rule changes
 no_fetch_file = "config/no-fetch.txt"      # domains the engine must never request
@@ -277,7 +278,7 @@ error. `*` marks a key required when its table is present.
 | `[adapters]` | `family_counts`, `index_policy`, `live_check`, `outcomes`, `crawler_summary`, `assistant_usage`, `changed_urls`, `analytics` |
 | `[stats]` | `spec`*, `endpoint`*, `token_env`* |
 | `[funnel]` | `primary`* (the id of one step), `steps`*, each with `id`*, `event`, `source`, `window_days` |
-| `[policy]` | `changes_per_run`, `hold_weeks`, `template_batch_first`, `template_batch_next`, `template_stop_below_indexed`, `noindex_lookback_days`, `request_indexing_per_run`, `paid_api`, `domain_review`, `no_fetch_file`, `verdict_min_effect`, `fixes_per_batch`, `fix_scope`, `fix_settle_days` |
+| `[policy]` | `changes_per_run`, `hold_weeks`, `template_batch_first`, `template_batch_next`, `template_stop_below_indexed`, `noindex_lookback_days`, `request_indexing_per_run`, `request_indexing_repeat_days`, `paid_api`, `domain_review`, `no_fetch_file`, `verdict_min_effect`, `fixes_per_batch`, `fix_scope`, `fix_settle_days` |
 | `[policy.ai_crawlers]` | `training`, `search`, `user_triggered`, each `allow` or `block` |
 | `[[checks.disabled]]` | `id`*, `reason`*, `date`* |
 | `[alarms]` | `indexed_drop_week`, `sitemap_move`, `ai_sessions_drop`, `ai_zero_click_min_impressions`, `crawler_5xx_share`, `conversions_drop` |
@@ -299,6 +300,7 @@ the effective `policy`, `alarms` and `cadence`.
 | `noindex_lookback_days` | 90 | only raise it |
 | `fix_settle_days` | 14 | only raise it |
 | `request_indexing_per_run` | 5 | only lower it |
+| `request_indexing_repeat_days` | 30 | only raise it (a lower value is a contract error, not replaced) |
 | `template_batch_first`, `template_batch_next` | 100 | only lower them |
 | `fixes_per_batch` | 10 | only lower it |
 | `changes_per_run` | 1 | go above 1 only in stage `growth` |
@@ -521,7 +523,7 @@ only tighten a cap; when several records match, the smallest number wins.
 |---|---|---|
 | `console.sitemap.submit` | Ask | once per target per day |
 | `console.sitemap.delete_stale` (the entry answers 404 and is absent from the sitemap index; a live sitemap is never deleted) | Ask | once per target per day |
-| `console.request_indexing` (hand-written pages only) | Ask | `policy.request_indexing_per_run` per run; once per target per 30 days |
+| `console.request_indexing` (hand-written pages only) | Ask | `policy.request_indexing_per_run` per run; once per target per `policy.request_indexing_repeat_days` (30 days) |
 | `console.validate_fix` (cause verified fixed on five examples; never on quality or noindex groups) | Ask | once per target per 28 days |
 | `console.bing.submit_url` | Ask | 10 per day; once per target per day |
 | `console.bing.recheck` | Ask | once per target per 28 days |
@@ -580,8 +582,10 @@ caller: caps and holds cannot be checked against a partly unknown ledger.
 | `console-actions.jsonl` | External action | `at`, `action`, `target`, `result`, `approval` (a record id or `session`), `run_date`, `note` |
 | `changes.jsonl` | Change, again on every update | `id`, `opened`, `family`, `statement`, `metric`, `baseline`, `predicted` (`direction` up, down or hold; `low` and `high` only when the baseline can carry a range), `grade_on`, `grade_on_chosen`, `control` (URLs, `rest-of-family` or `none`), `control_baseline`, `evidence` (controlled, before-after, check), `pr`, `live`, `hold_until`, `addresses` (the alarm), `note`, `verdict` (worked, no effect, worse, inconclusive; verified or failed for a fix), `verdict_date`, `observed`, `control_observed`, `confounders`, `class`, `families`, `items`, `check`, `threshold`, `threshold_source` (`swing` or `verdict_min_effect`), `passed`, `owner_decision`, `state`, `withdrawn_reason`, `withdrawn_date` |
 
-The actions ledger is what prevents a repeat, for example a second indexing
-request for one URL. A refused action may be logged with result `refused`; it
+The actions ledger is what prevents a repeat within the window: an action is
+allowed once per target per window, for example an indexing request for one URL
+once per 30 days unless `policy.request_indexing_repeat_days` raises it. After
+the window the same target is allowed again. A refused action may be logged with result `refused`; it
 counts towards no cap. The changes ledger is what the diagnose phase reads to
 judge the last change and to apply the hold period per family.
 
@@ -664,6 +668,25 @@ block is current (`actionplan render` if not), and reports the phase.
 | C3 Outcome-aware | Funnel, and outcomes from an adapter, a source or a statistics endpoint | Conversion reporting and prioritization |
 | C4 Full | `crawler_summary` or `crawler_logs`, the prompt panel file, and `assistant_usage` where the module is on | The full GEO track |
 
+The levels ask that a file exists, not that it says anything. `doctor` judges
+`local_rules`, `facts`, `approvals`, `plan` and `prompt_panel` as `missing`,
+`template` or `written`, warns for each `template` and adds the count of empty
+files to the level line. A `facts` file without a table row, an approvals file
+without a record and a panel without a prompt of its own are templates. It
+also names each port with no adapter (and no other declared source) together
+with what the engine cannot read or judge without it.
+
+`doctor` also reports setup states that look fine and are not: a cron that does
+not fire every day while `cadence.daily` is true, or misses `weekly_day`
+(`schedule.*`); a module without the source it reads (`modules.*`); the
+baseline steps that will not be read (`baseline.steps`); browser sources under
+a schedule (`schedule.unattended`); dated rows or a written history that the
+run record and the changes ledger do not hold (`run.history`,
+`changes.history`); an unmapped prompt list (`prompts.unmapped`); and how long
+a pause has lasted. The `history` role is judged too, but an empty one is not
+reported. The baseline records `run.history` and `changes.history` as
+`harness` findings.
+
 ## 11. What does not belong in the contract
 
 - Rules that are true for any site. They belong to the engine.
@@ -698,6 +721,11 @@ state file `baseline.json`. Steps, in order: `contract`, `harness`, `codebase`,
 `site`, `families`, `search_google`, `search_bing`, `geo_access`, `geo_panel`,
 `offsite`, `edge`, `tracking`, `analysis`. A step whose source is not declared
 starts as `not_read` with the reason.
+
+Step `contract` needs no person: every `baseline collect` records a `local_rules`
+or `facts` file that is still the template (PRC-07, `harness`), empty approvals
+(info, `decision`) and each port the next conformance level needs (PRC-08,
+`harness`), one finding per role or port.
 
 - `baseline step STEP --status done|not_read|skipped`: `not_read` and `skipped`
   need `--reason`; `done` needs one of the step's output files (`contract` and

@@ -16,7 +16,7 @@ import shlex
 from pathlib import Path
 from types import ModuleType
 
-from . import setup_adopt
+from . import ports, setup_adopt
 from . import setup_detect as sd
 
 MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "migrations"
@@ -157,6 +157,98 @@ def _is_script(path: str) -> bool:
             or _port(path) in ("family_counts", "index_policy", "live_check"))
 
 
+# Tooling lives under these folders; application code under these source roots.
+# The outermost of either decides: scripts/lib is tooling, src/app/tools is not.
+_TOOLING_DIRS = {"scripts", "script", "tools", "bin", "ops", "jobs", "cron", "automation", "ci",
+                 ".ci", ".claude", ".github", ".gitlab", ".circleci", "gsc_toolkit"}
+_SOURCE_DIRS = {"src", "app", "pages", "components", "lib", "types"}
+_TEST_DIRS = {"e2e", "test", "tests", "spec", "specs", "__tests__"}
+_TEST_NAME = re.compile(r"\.(spec|test|e2e)\.[a-z]+$|^test_|_test\.(py|rb)$")
+_JS_SUFFIXES = (".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx")
+_MAX_CANDIDATES = 5
+
+
+def _root_of(path: str) -> str | None:
+    """"tooling", "source" or None, by the outermost folder that says."""
+    for folder in path.split("/")[:-1]:
+        if folder in _TOOLING_DIRS:
+            return "tooling"
+        if folder in _SOURCE_DIRS:
+            return "source"
+    return None
+
+
+def _is_test(path: str) -> bool:
+    *folders, name = path.split("/")
+    return bool(_TEST_DIRS & set(folders) or _TEST_NAME.search(name))
+
+
+def _application_imports(tree: sd.Tree) -> list[tuple[str, str]]:
+    """(importing file, imported module as written, with "/" between its parts)."""
+    out = []
+    for path in tree.files:
+        if _root_of(path) != "source" or sd.in_sample_dir(path):
+            continue
+        if path.endswith(_JS_SUFFIXES):
+            text = tree.read(path)
+            out += [(path, m) for m in re.findall(
+                r"""(?:\bfrom|\bimport|\brequire)\s*\(?\s*['"]([^'"\n]+)['"]""", text)]
+        elif path.endswith(".py"):
+            out += [(path, m.replace(".", "/")) for m in re.findall(
+                r"^\s*(?:from|import)\s+([\w.]+)", tree.read(path), re.MULTILINE)]
+    return out
+
+
+def _imported(path: str, imports: list[tuple[str, str]]) -> bool:
+    stem = path.rsplit(".", 1)[0]
+    parts = stem.split("/")
+    tail = "/".join(parts[-2:])
+    for importer, module in imports:
+        module = re.sub(r"\.(js|mjs|cjs|ts)$", "", module)
+        if module == tail or module.endswith("/" + tail):
+            return True
+        if module == "./" + parts[-1] and importer.rsplit("/", 1)[0] == stem.rsplit("/", 1)[0]:
+            return True
+    return False
+
+
+def _is_site_source(path: str, imports: list[tuple[str, str]]) -> bool:
+    root = _root_of(path)
+    if root:
+        return root == "source"
+    return "/" in path and (_is_test(path) or _imported(path, imports))
+
+
+def _site_item(path: str) -> dict:
+    """Site source is the product: never "replace", and nothing for a person to puzzle over."""
+    port, command = _port(path), _covered(path)
+    more = {"site_source": True}
+    if _is_test(path):
+        return _item(path, "script", "keep", "site test", **more)
+    if port:
+        return _item(path, "script", "adapter", f"site source that holds what the {port} port "
+                     "asks for: leave it and write a small wrapper that prints the port's JSON "
+                     "envelope", port=port, **more)
+    if command:
+        return _item(path, "script", "keep", f"site source: `{command}` checks what it produces, "
+                     "it does not replace it", **more)
+    return _item(path, "script", "keep", "site source", **more)
+
+
+def _ports_report(tree: sd.Tree, contract) -> list[dict] | None:
+    """Ports with no adapter, each with files whose name fits; None without a contract."""
+    if contract is None:
+        return None
+    files = [p for p in tree.files if p.endswith(_SCRIPT_SUFFIXES) and not sd.in_sample_dir(p)
+             and not _is_test(p)]
+    patterns = dict(_PORTS)
+    return [{"port": port.name, "level": f"C{port.level}", "consequence": port.consequence,
+             "candidates": [p for p in files if re.search(
+                 patterns[port.name], p.rsplit("/", 1)[-1].rsplit(".", 1)[0],
+                 re.IGNORECASE)][:_MAX_CANDIDATES]}
+            for port in ports.missing(contract)]
+
+
 def _script_item(path: str) -> dict:
     port, command = _port(path), _covered(path)
     if port:
@@ -258,8 +350,10 @@ def harness(root: Path, contract=None) -> dict:
     """The project's own SEO tooling with a verdict each. Writes nothing."""
     root = Path(root).resolve()
     tree = sd.walk(root)
-    scripts = [_script_item(p) for p in tree.files if _is_script(p)]
-    items = list(scripts)
+    imports = _application_imports(tree)
+    items = [_site_item(p) if _is_site_source(p, imports) else _script_item(p)
+             for p in tree.files if _is_script(p)]
+    scripts = [i for i in items if not i.get("site_source")]
     for path in tree.files:
         found = _prompt_item(tree, path) or _schedule_item(tree, path)
         if found:
@@ -283,4 +377,29 @@ def harness(root: Path, contract=None) -> dict:
         "evidence": i["path"],
         "message": f"{i['verdict']} {i['type'].replace('_', ' ')} {i['path']}: {i['reason']}",
     } for i in items]
-    return {"root": str(root), "items": items, "findings": findings}
+    return {"root": str(root), "items": items, "findings": findings,
+            "ports": _ports_report(tree, contract)}
+
+
+def report_lines(document: dict) -> list[str]:
+    """The text form: one row per item, but kept site source as one count per folder."""
+    lines, folders = [], {}
+    for item in document["items"]:
+        if item.get("site_source") and item["verdict"] == "keep":
+            folder = item["path"].rsplit("/", 1)[0]
+            folders[folder] = folders.get(folder, 0) + 1
+        else:
+            lines.append(f"{item['verdict']:<8} {item['type']} {item['path']}: {item['reason']}")
+    lines += [f"{'keep':<8} {count} site source file(s) under {folder}/"
+              for folder, count in sorted(folders.items())]
+    if not document["items"]:
+        lines.append("No SEO tooling of the project's own was found.")
+    if document["ports"] is None:
+        lines += ["", "Ports with no adapter: not read (no usable contract)"]
+    elif document["ports"]:
+        lines += ["", "Ports with no adapter"]
+        for port in document["ports"]:
+            found = ", ".join(port["candidates"])
+            lines.append(f"  {port['port']}: {port['consequence']}")
+            lines.append(f"    candidates by name: {found}" if found else "    no candidate found")
+    return lines

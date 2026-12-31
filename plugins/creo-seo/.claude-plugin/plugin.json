@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "creo-seo",
   "displayName": "Creo SEO",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "SEO and GEO engine for any site: one project contract and eleven workflows covering two plans (a one-time action plan from a baseline audit, then the operating plan), a daily run that does whatever is due, index governance for large page sets, edge configuration checks, a conversion statistics standard, an AI-search track, and console actions under dated approvals. Project-agnostic; each project keeps only its contract, adapters and its own facts.",
   "author": {
     "name": "oyusypenko",

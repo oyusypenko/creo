@@ -1132,6 +1132,11 @@
           "type": "integer",
           "minimum": 0
         },
+        "request_indexing_repeat_days": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 36500
+        },
         "paid_api": {
           "type": "string",
           "enum": [

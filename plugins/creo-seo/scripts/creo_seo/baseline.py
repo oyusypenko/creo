@@ -26,12 +26,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import catalog, credentials, minischema, runstore
+from . import catalog, credentials, minischema, ports, rolestate, runstore, setup_gaps
 
 STATE_FILE = "baseline.json"
 REGISTER_FILE = "lists/findings.json"
 ADDED_FILE = "lists/findings-added.json"
 HARNESS_FILE = "lists/harness.json"
+CONTRACT_FILE = "lists/contract.json"   # rewritten by every collect
 KINDS_FILE = Path(__file__).resolve().parents[2] / "reference" / "fix-kinds.toml"
 KINDS = ("code", "edge", "console", "schedule", "content", "offsite", "tracking", "harness",
          "decision")
@@ -180,6 +181,23 @@ def declared(contract, step: Step) -> bool:
     return False
 
 
+def _keys(need: str) -> str:
+    """The contract key that would make one need of a step readable."""
+    if need == "prompt_panel":
+        return "paths.prompt_panel with sources.ai_panel"
+    return "[stats]" if need == "stats" else f"sources.{need}"
+
+
+def _not_declared(step: Step) -> str:
+    return (f"not declared in the contract: {', '.join(step.needs)}; to have it read, declare "
+            f"{' or '.join(_keys(n) for n in step.needs)}")
+
+
+def unread_at_start(contract) -> list[tuple[str, str]]:
+    """(step, why) for every step a baseline would start as not_read."""
+    return [(step.name, _not_declared(step)) for step in STEPS if not declared(contract, step)]
+
+
 def _doctor(resolved) -> list[dict]:
     from . import doctor
     return [{"id": c.id, "status": c.status, "message": c.message} for c in doctor.run(resolved)]
@@ -205,8 +223,7 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
         if step.name == "contract":
             entry = {"status": "done", "reason": None}
         elif not known:
-            entry = {"status": "not_read", "auto": True,
-                     "reason": f"not declared in the contract: {', '.join(step.needs)}"}
+            entry = {"status": "not_read", "auto": True, "reason": _not_declared(step)}
         else:
             entry = {"status": "pending", "reason": None}
         state["steps"][step.name] = {**entry, "needs": list(step.needs), "declared": known}
@@ -381,6 +398,42 @@ def add_finding(contract, run_date: str, *, step: str, kind: str, level: str, me
     return row
 
 
+# -- what the contract itself lacks --------------------------------------------
+
+def contract_findings(resolved) -> list[dict]:
+    """Step ``contract``: empty role files, and ports the next level needs."""
+    from . import doctor
+
+    contract = resolved.contract
+    out = []
+
+    def add(catalog_id, kind, level, message, evidence):
+        out.append({"id": "contract", "catalog_id": catalog_id, "kind": kind, "level": level,
+                    "family": None, "state": "measured", "message": message,
+                    "evidence": evidence})
+
+    states = rolestate.states(contract)
+    for role in ("local_rules", "facts", "approvals"):
+        if states.get(role) != "template":
+            continue
+        evidence = contract.role_path(role).relative_to(contract.root).as_posix()
+        if role == "approvals":
+            add("PRC-07", "decision", "info", "paths.approvals: no approval record is written, "
+                "so the engine asks before every external action", evidence)
+        else:
+            add("PRC-07", "harness", "warn", f"paths.{role}: {rolestate.EMPTY_MESSAGE}", evidence)
+    upcoming = doctor.conformance(resolved)["next_level"]
+    where = contract.path.relative_to(contract.root).as_posix()
+    for port in ports.missing(contract):
+        if f"C{port.level}" == upcoming:
+            add("PRC-08", "harness", "warn", f"adapters.{port.name} is not declared: "
+                f"{port.consequence}", f"{where} adapters.{port.name}")
+    for name, message, evidence in (setup_gaps.run_history(contract)
+                                    + setup_gaps.changes_history(contract)):
+        add(None, "harness", "warn", message, evidence)
+    return out
+
+
 # -- collect -------------------------------------------------------------------
 
 def _step_of_file(name: str, check: str) -> str:
@@ -448,6 +501,10 @@ def _read_findings(contract, run_date: str) -> tuple[list[dict], dict[str, dict]
         row = _script_finding(contract, table, raw, "harness", HARNESS_FILE)
         if row:
             rows.append(row)
+    for raw in (runstore.load_json(contract, run_date, CONTRACT_FILE) or {}).get("findings", []):
+        row = _script_finding(contract, table, raw, "contract", CONTRACT_FILE)
+        if row:
+            rows.append(row)
     for raw in (runstore.load_json(contract, run_date, ADDED_FILE) or {}).get("findings", []):
         rows.append({**raw, "check": raw["step"], "source": ADDED_FILE})
     return rows, audits
@@ -458,11 +515,12 @@ def problem(row: dict) -> str:
 
     The catalog id, else the normalized message. Messages written by a person
     or naming a project file (harness) keep their numbers and quoted words.
+    What the contract lacks is one problem per role or port, so the message.
     """
-    if row.get("catalog_id"):
+    if row.get("catalog_id") and row.get("source") != CONTRACT_FILE:
         return row["catalog_id"]
     message = str(row.get("message") or row.get("id") or "")
-    if row.get("source") in (ADDED_FILE, HARNESS_FILE):
+    if row.get("source") in (ADDED_FILE, HARNESS_FILE, CONTRACT_FILE):
         return " ".join(message.lower().split()).rstrip(".")
     return _skeleton(message).rstrip(".")
 
@@ -551,6 +609,8 @@ def collect(resolved, run_date: str) -> dict:
     state = load_state(contract, run_date)
     if state.get("finished_at"):
         return runstore.load_json(contract, run_date, REGISTER_FILE)
+    _save(contract, run_date, CONTRACT_FILE,
+          {"generated_at": _now(), "findings": contract_findings(resolved)})
     rows, audits = _read_findings(contract, run_date)
     steps = _update_steps(contract, run_date, state)
     findings = _merge_rows(rows)
