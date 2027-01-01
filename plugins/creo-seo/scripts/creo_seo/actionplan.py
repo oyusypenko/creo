@@ -19,6 +19,7 @@ LEDGER = "action-items"
 TEMPLATE = Path(__file__).resolve().parents[2] / "templates" / "ACTION-PLAN.md"
 KINDS = ("code", "edge", "console", "schedule", "content", "offsite", "tracking", "harness",
          "decision")
+ADVICE = ("do", "later", "drop")
 STATES = ("proposed", "accepted", "in_progress", "shipped", "verified", "failed", "dropped")
 OPEN_STATES = ("accepted", "in_progress", "shipped", "failed")
 COMMITTED_STATES = (*OPEN_STATES, "verified")
@@ -221,7 +222,7 @@ def reopen(resolved, item_id: str, *, today: str, reason: str) -> dict | None:
 def accept(resolved, ids: list[str] | None, *, today: str, owner_said: str) -> list[dict]:
     """proposed (or failed, for a retry) -> accepted, with the owner's words.
 
-    ``ids`` None means every proposed item.
+    ``ids`` None means every proposed item not advised to be left for later or dropped.
     """
     words = credentials.redact(owner_said.strip())
     if approvals.unattended_run(resolved, today):
@@ -231,7 +232,7 @@ def accept(resolved, ids: list[str] | None, *, today: str, owner_said: str) -> l
     current = items(resolved.contract)
     if ids is None:
         ids = [i["id"] for i in sorted(current.values(), key=sort_key)
-               if i["state"] == "proposed"]
+               if i["state"] == "proposed" and i.get("advice") not in ("later", "drop")]
     wrong = [f"{i} is {current[i]['state']}" for i in ids
              if i in current and current[i]["state"] not in ("proposed", "failed")]
     if wrong:
@@ -244,6 +245,28 @@ def accept(resolved, ids: list[str] | None, *, today: str, owner_said: str) -> l
 def is_owner_action(kind: str, text: str = "") -> bool:
     """Every edge and decision item; console work that is on the floor."""
     return kind in _OWNER_KINDS or (kind == "console" and bool(_CONSOLE_FLOOR.search(text)))
+
+
+def shorten(text: str, limit: int) -> str:
+    """One line of at most ``limit`` characters, cut between words."""
+    text = " ".join(str(text or "").split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 3].rsplit(" ", 1)[0].rstrip(" ,;:.(")
+    return (cut or text[:limit - 3]) + "..."
+
+
+def recommend(resolved, item_id: str, advice: str, because: str, *, today: str) -> dict:
+    """Keep the engine's advice on a proposed item; the owner still decides."""
+    item = items(resolved.contract).get(item_id)
+    if item is None:
+        raise ActionPlanError(f"no action item: {item_id}", 2)
+    if item["state"] != "proposed":
+        raise ActionPlanError(f"{item_id} is {item['state']}: advice is for proposed items")
+    if advice != "do" and not because.strip():
+        raise ActionPlanError(f"--because is required with --recommend {advice}", 2)
+    return edit(resolved, item_id, today=today,
+                fields={"advice": advice, "advice_reason": because.strip()})
 
 
 def _new_record(item_id: str, today: str, *, kind: str, title: str, **fields) -> dict:
@@ -397,6 +420,10 @@ def propose(resolved, *, today: str, run_date: str | None = None,
             key = baseline.problem(finding)
             item = next((i for i in {**current, **updated, **added}.values()
                          if _covers(i, finding, key)), None)
+            # The very finding of a dropped item was answered: it is not asked again.
+            if item is None and any(finding["id"] in i.get("findings", [])
+                                    for i in current.values()):
+                continue
             if item is not None:
                 if item["state"] == "verified":
                     verified_again.append(item["id"])
@@ -408,10 +435,10 @@ def propose(resolved, *, today: str, run_date: str | None = None,
             # One item per role or port: its message says which, the entry's title does not.
             entry = None if finding.get("source") == baseline.CONTRACT_FILE \
                 else entries.get(finding.get("catalog_id"))
-            title = entry.title if entry else " ".join(str(finding.get("message") or key).split())
+            title = entry.title if entry else str(finding.get("message") or key)
             item_id = f"AP-{next_id}"
             added[item_id] = _new_record(
-                item_id, today, kind=finding["kind"], title=title[:160],
+                item_id, today, kind=finding["kind"], title=shorten(title, 160),
                 family=finding.get("family"), findings=[finding["id"]], key=key,
                 catalog_ids=[finding["catalog_id"]] if finding.get("catalog_id") else [],
                 evidence=credentials.redact(str(finding.get("evidence", ""))),

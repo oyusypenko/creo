@@ -87,8 +87,9 @@ refusal; 2 contract or usage error; 3 unavailable; 4 needs the owner's approval.
 4. **Action plan.** Follow `${CLAUDE_SKILL_DIR}/references/action-plan.md`:
    propose, fill, show the owner, accept only with their words, render. When
    the owner must read the plan to confirm it, make the PDF at that moment:
-   write the report of step 6 now, run `CLI report pdf --kind baseline` (it says
-   it is a draft) and give them the link with your question.
+   `CLI report pdf --kind action-plan`. Look at it, then give them the link with
+   your question. For the audit itself write the report of step 6 now and run
+   `CLI report pdf --kind baseline` (it says it is a draft).
 5. **Finish.** `CLI baseline finish --today <date>`. Exit 1 names the steps
    still `pending`: finish or mark them. A finished baseline is frozen and is
    what `ops due` counts.
@@ -98,11 +99,11 @@ refusal; 2 contract or usage error; 3 unavailable; 4 needs the owner's approval.
    steps not read with reasons, a "Market data" part beside the console part
    (what was read with data dates, the findings of `market check`, the
    `market families` table; estimates labelled; "undecided" when the contract
-   does not say), the action plan by kind with progress
-   (`CLI actionplan status`), and "Needs the owner".
-7. **PDF copy.** `CLI report pdf --kind baseline`, after `baseline finish` (run
-   it again when a draft was made earlier). Reply with the link to the PDF and
-   the short summary. Exit 3: no browser can print; give the HTML file it saved
+   does not say), and "Needs the owner". The action plan is its own document: give
+   one line with its counts (`CLI actionplan status`) and do not list its items.
+7. **Two PDFs.** `CLI report pdf --kind baseline` (the audit) and `CLI report pdf
+   --kind action-plan` (the plan), after `baseline finish` (run them again when
+   drafts were made earlier). Reply with both links and the short summary. Exit 3: no browser can print; give the HTML file it saved
    and go on. A missing PDF never blocks or reopens a baseline.
 
 ## After the first baseline

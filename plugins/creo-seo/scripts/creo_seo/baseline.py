@@ -140,7 +140,25 @@ def load_state(contract, run_date: str) -> dict:
     found = runstore.load_json(contract, run_date, STATE_FILE)
     if found is None:
         raise BaselineError(f"no baseline on {run_date}: run `baseline start --today {run_date}`")
+    for step in STEPS:  # an older engine knew fewer steps
+        if step.name not in found["steps"]:
+            entry = {"status": "not_read", "auto": True,
+                     "reason": "this step did not exist when the audit ran"} \
+                if found.get("finished_at") else _first_entry(contract, step)
+            found["steps"][step.name] = {**entry, "needs": list(step.needs),
+                                         "declared": declared(contract, step)}
     return found
+
+
+def _first_entry(contract, step) -> dict:
+    """How a step starts: open, or not read when no source is declared for it."""
+    if step.name == "contract":
+        return {"status": "done", "reason": None}
+    if declared(contract, step):
+        return {"status": "pending", "reason": None}
+    why = UNDECIDED if step.name == "market" and market.undecided(contract) \
+        else _not_declared(step)
+    return {"status": "not_read", "auto": True, "reason": why}
 
 
 def _dated_runs(contract, before: str | None = None) -> list[str]:
@@ -232,16 +250,9 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
         if entry is not None and not entry.get("auto"):
             entry["declared"] = known
             continue
-        if step.name == "contract":
-            entry = {"status": "done", "reason": None}
-        elif not known:
-            why = UNDECIDED if step.name == "market" and market.undecided(contract) \
-                else _not_declared(step)
-            entry = {"status": "not_read", "auto": True, "reason": why}
-        elif step.name == "geo_panel" and fresh_panel:
+        entry = _first_entry(contract, step)
+        if step.name == "geo_panel" and known and fresh_panel:
             entry = {"status": "skipped", "auto": True, "reason": fresh_panel}
-        else:
-            entry = {"status": "pending", "reason": None}
         state["steps"][step.name] = {**entry, "needs": list(step.needs), "declared": known}
     _save(contract, today, STATE_FILE, state, "baseline")
     return state

@@ -1,6 +1,6 @@
 # Creo SEO project contract
 
-Status: schema 1, implemented in `plugins/creo-seo`, engine 2.6.0 (see the status
+Status: schema 1, implemented in `plugins/creo-seo`, engine 2.6.1 (see the status
 section of the implementation plan, `docs/seo-geo/IMPLEMENTATION-PLAN.md` in the
 Creo repository). Part of the SEO + GEO plan (`docs/SEO-GEO-PLAN.md` in the Creo
 repository). Everything added in 2.1.0 is optional: a 2.0 contract stays valid and
@@ -893,7 +893,8 @@ printed by an installed Chromium-family browser; the environment variable
 `actionplan propose` reads the register of the latest run that has one (or
 `--from-run`) and adds `proposed` items: one per catalog id or check, family and
 kind. A finding already covered by an item that is not dropped creates nothing;
-the item gains the finding id. Info findings create no item. A verified item
+the item gains the finding id. The very finding of a dropped item is not proposed
+again; a new finding of the same problem is. Info findings create no item. A verified item
 whose problem is reported again is listed in the output as `verified_again` and
 is not reopened. `actionplan add` writes one by hand; `set` changes its text,
 order, batch and state.
@@ -916,6 +917,10 @@ The engine never starts such an item.
 unattended run; `actionplan set ID --state accepted` on a proposed or failed
 item exits 4. Marking an owner item `verified` needs `--note` saying what was checked and
 is also refused unattended.
+
+`advice` (`do`, `later`, `drop`) with `advice_reason` is the engine's advice on a
+proposed item (`actionplan set ID --recommend drop --because "<why>"`). It decides
+nothing: `accept --all` leaves out what is advised `later` or `drop`.
 
 `actionplan next` gives the next fix batch: the accepted, non-owner items with
 the lowest `batch` number (items without one come last, by `order`), only those

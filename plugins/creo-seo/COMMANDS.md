@@ -35,7 +35,8 @@ The one-time action plan: items worked in batches.
 - `actionplan set <ID>` - change an item's text or state [t]. Options: `--title TITLE`, `--effect EFFECT`, `--verify
   VERIFY`, `--order ORDER`, `--batch BATCH`, `--note NOTE`, `--family FAMILY`, `--owner-action` / `--no-owner-action` (not once work started; edge and decision items are always
   the owner's), `--state
-  proposed|accepted|in_progress|shipped|verified|failed|dropped`, `--reason REASON`
+  proposed|accepted|in_progress|shipped|verified|failed|dropped`, `--reason REASON`, `--recommend do|later|drop`
+  (advice shown to the owner on a proposed item), `--because TEXT`
 - `actionplan accept [<ID>...]` - the owner accepts proposed items [t]. Options: `--all` (every proposed item),
   `--owner-said TEXT` (the owner's own words; never in an unattended run (a run started with
   --unattended, or CREO_SEO_UNATTENDED=1); required)

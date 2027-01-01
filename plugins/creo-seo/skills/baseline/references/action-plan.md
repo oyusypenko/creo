@@ -20,6 +20,9 @@ open item only joins it.
 CLI actionplan set AP-1 --effect "<what gets better, and for which pages>" --verify "<check or command that proves it>" --order 1 --batch 1
 ```
 
+- `title`: say what to do and where, in one line of plain words, such as "Take
+  redirecting awards out of the demand sitemap" (`--title`). A proposed title is the
+  catalog's problem type, and several items may share it: replace every one.
 - `effect`: from the catalog entry and the evidence. No promised number.
 - `verify`: keep the proposed text unless a sharper check exists (an `audit run
   --checks <ID> --family <id>` that reports no fail, a `site page` fact, a
@@ -36,6 +39,10 @@ CLI actionplan set AP-1 --effect "<what gets better, and for which pages>" --ver
   sign-in, say) is marked with `CLI actionplan set <id> --owner-action`
   (`--no-owner-action` undoes it, never on an `edge` or `decision` item), before
   work on it starts. In `effect`, write the exact step the owner takes.
+- Advice: every item gets `CLI actionplan set <id> --recommend do|later|drop
+  --because "<why, in one sentence>"` (`do` needs no reason). Never write advice in
+  `effect` or `note`. A false alarm is `drop`, with what was checked. It decides
+  nothing: the owner does.
 - Invent nothing. An item without a finding in the register or a sentence of
   the owner does not exist. Two items about one defect: drop one with
   `CLI actionplan set <id> --state dropped --reason "duplicate of <id>"` (the same
@@ -44,9 +51,9 @@ CLI actionplan set AP-1 --effect "<what gets better, and for which pages>" --ver
 
 ## 3. Show and ask
 
-Show the proposed items grouped by kind, each with family, batch, evidence and
-effect, then the owner actions, then what was not read. Ask which to accept and
-what to drop, and wait for the answer.
+Make the PDF (`CLI report pdf --kind action-plan`) and give the link. In the
+conversation show only the counts by advice, the owner actions and what was not
+read. Ask which to accept, leave for later or drop, and wait for the answer.
 
 ## 4. Accept
 
@@ -58,7 +65,8 @@ CLI actionplan accept --all --owner-said "<the owner's words>"
 CLI actionplan accept AP-1 AP-3 --owner-said "<the owner's words>"
 ```
 
-Accept exactly what they named. What they rejected: `actionplan set <id>
+`--all` leaves out what is advised `later` or `drop`; such an item is accepted
+only by its id. Accept exactly what they named. What they rejected: `actionplan set <id>
 --state dropped --reason "<their reason>"`. What they did not mention stays
 proposed.
 

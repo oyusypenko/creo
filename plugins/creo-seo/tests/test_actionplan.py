@@ -183,7 +183,33 @@ def test_propose_groups_and_is_idempotent(root):
     assert again["added"] == [] and again["updated"] == [parts["id"]]
     assert actionplan.items(resolved.contract)[parts["id"]]["findings"] == ["a", "b", "g"]
     actionplan.set_state(resolved, [parts["id"]], "dropped", today=TODAY, reason="not wanted")
-    assert len(actionplan.propose(resolved, today="2027-04-04")["added"]) == 1
+    assert actionplan.propose(resolved, today="2027-04-04")["added"] == []  # answered already
+    register(resolved, [finding("a"), finding("h")], run_date="2027-04-04")
+    fresh = actionplan.propose(resolved, today="2027-04-04")["added"]
+    assert [i["findings"] for i in fresh] == [["h"]]
+
+
+def test_advice_decides_nothing_and_accept_all_respects_it(root):
+    resolved = resolve(cwd=root)
+    for name in ("one", "two", "three"):
+        add(resolved, title=name)
+    code, _, err = run_cli(["actionplan", "set", "AP-2", "--recommend", "drop"], cwd=root)
+    assert code == 2 and "--because" in err
+    for item, advice in (("AP-2", "drop"), ("AP-3", "later")):
+        code, _, _ = run_cli(["actionplan", "set", item, "--recommend", advice, "--because",
+                              "a false alarm"], cwd=root)
+        assert code == 0
+    assert actionplan.items(resolved.contract)["AP-2"]["state"] == "proposed"
+    done = actionplan.accept(resolved, None, today=TODAY, owner_said="yes, do them")
+    assert [i["id"] for i in done] == ["AP-1"]
+    assert actionplan.accept(resolved, ["AP-3"], today=TODAY, owner_said="AP-3 too")
+    with pytest.raises(actionplan.ActionPlanError, match="proposed items"):
+        actionplan.recommend(resolved, "AP-1", "drop", "no", today=TODAY)
+
+
+def test_a_long_title_is_cut_between_words():
+    assert actionplan.shorten("one two  three", 20) == "one two three"
+    assert actionplan.shorten("one two three four", 12) == "one two..."
 
 
 def test_findings_added_by_reading_stay_apart(root):

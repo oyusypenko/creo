@@ -262,8 +262,9 @@ plugin does not carry them.
 
 ## PDF reports
 
-The baseline, weekly, audit and geo runs also save their report as a PDF, and so
-can you: `report pdf --kind baseline` (or `action-plan`, `daily`, `--file
+The baseline, weekly, audit and geo runs also save their report as a PDF, and the
+baseline saves its action plan as a second one (what to do, what to leave for
+later, what to drop). By hand: `report pdf --kind baseline` (or `action-plan`, `daily`, `--file
 <markdown>`). The engine prints it with an installed Chromium-family browser,
 offline, on a temporary profile (`CREO_SEO_BROWSER` names one). Without a
 browser it keeps an HTML file to print by hand. The markdown stays the source.

@@ -104,6 +104,17 @@
     "note": {
       "type": "string"
     },
+    "advice": {
+      "type": "string",
+      "enum": [
+        "do",
+        "later",
+        "drop"
+      ]
+    },
+    "advice_reason": {
+      "type": "string"
+    },
     "source_run": {
       "type": [
         "string",

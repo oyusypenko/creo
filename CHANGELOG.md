@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [creo-seo 2.6.1] - 2027-01-01
+
+### Added
+- `actionplan set ID --recommend do|later|drop --because TEXT`: advice on a proposed item, shown in its own sections of the action plan PDF; `accept --all` leaves out what is advised later or drop
+
+### Changed
+- The action plan is no longer inside the audit PDF; it is its own PDF, with counts by advice first, and the baseline makes both
+- The plan PDF gives items that share a title a telling one, and counts duplicates instead of listing them
+
+### Fixed
+- The finding of a dropped item was proposed again as a new item
+- `baseline status` and other steps failed on an audit started by an older engine with fewer steps
+- The PDF cover showed the engine that started the audit instead of the one that made the PDF
+- Long item titles were cut in the middle of a word
+
 ## [creo-seo 2.6.0] - 2027-01-01
 
 Shipping the accepted fixes is a one-time run of its own, and the audit repeats
