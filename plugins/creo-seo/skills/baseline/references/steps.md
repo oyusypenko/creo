@@ -119,24 +119,33 @@ Without a tracker or answers, say so; `not_read` if it wrote nothing.
 
 ## market
 
-Only with a `market_*` capability declared. The numbers are third-party
-estimates. `CLI market plan --routine baseline --run-date D` gives the order:
-usage, totals, linking domains, dead inbound targets, competitor lists, ranked
-searches, AI citations, tracked searches and crawl (not read while there is no
-project), usage again. It names the recipe; exit 1 means the units cap is used up (mark the step
-`not_read` with that reason). Read only, never a tool that changes the
-account. Write each record to `<run folder>/records/`, then:
+The second source of this baseline, beside the search consoles; standing and
+checks in `${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`. Pending with a
+`market_*` capability declared. Not read with the reason "undecided": ask the
+owner whether there is such a service and have the contract say it; unattended,
+report it. The numbers are third-party estimates.
+`CLI market plan --routine baseline --run-date D` gives the order: usage, totals,
+linking domains, dead inbound targets, most-linked pages, competitor lists,
+ranked searches, competing sites when none is named, AI citations and cited
+pages, tracked searches and crawl (not read while there is no project), usage
+again, crawler visits. It names the recipe; exit 1 means the units cap is used up
+(mark the step `not_read` with that reason). Read only, never a tool that changes
+the account. Write each record to `<run folder>/records/`, then:
 
 ```bash
 CLI data ingest market_links --file <record.json> --run-date D
 CLI market check --run-date D
+CLI market families --run-date D
 ```
 
 One `data ingest` per capability read (`market_links`, `market_keywords`,
 `market_ranks`, `market_ai`, `market_crawl`). `market check` exits 1 with
-findings; with no project yet it adds the item "set up the market data
-service". Link outreach, the spam share and a refused crawler are the owner's;
-a broken inbound target is a code fix.
+findings; with no project yet it adds the item "set up the market data service".
+`lists/crawl-second-opinion.json` is not a finding: confirm a sample with an
+engine command before adding one. Link outreach, the spam share, a refused
+crawler and the index-policy decision are the owner's; a dead or unusable linked
+page is a code fix. Competitor suggestions go to the owner; write them to the
+contract only on a yes. Skipping the step takes the owner's reason.
 
 ## edge
 

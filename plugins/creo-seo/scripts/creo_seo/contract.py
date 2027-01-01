@@ -23,7 +23,7 @@ CAPABILITIES = (
     "search_performance", "search_ai_performance", "index_totals", "url_inspection",
     "sitemaps_status", "bing_performance", "bing_ai_performance", "links", "crawler_logs",
     "analytics", "outcomes", "assistant_usage", "ai_panel", "algorithm_updates", "edge_config", "market_links", "market_keywords",
-    "market_ranks", "market_ai", "market_crawl",
+    "market_ranks", "market_ai", "market_crawl", "market_serp",
 )
 ROLES = (
     "plan", "action_plan", "history", "as_built", "run_record", "runs_dir", "facts", "local_rules",
@@ -257,6 +257,10 @@ def _market_rule(data: dict) -> list[Problem]:
     listed = [h.lower() for h in data.get("market", {}).get("competitors", [])]
     own = {h.lower().removeprefix("*.") for h in data["site"]["hosts"]}
     out = []
+    if data.get("market", {}).get("service") == "none" and any(
+            name.startswith("market_") and source.get("access", "none") != "none"
+            for name, source in data.get("sources", {}).items()):
+        out.append(Problem("market.service", 'expected no "none": a market source is declared'))
     for index, host in enumerate(listed):
         if host in own:
             out.append(Problem(f"market.competitors[{index}]",

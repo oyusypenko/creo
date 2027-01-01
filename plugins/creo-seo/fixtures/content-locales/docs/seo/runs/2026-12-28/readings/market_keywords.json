@@ -1,0 +1,45 @@
+{
+  "port": "market_keywords",
+  "spec": 1,
+  "status": "ok",
+  "reason": null,
+  "source": "market data service (mcp)",
+  "access": "mcp",
+  "generated_at": "2027-01-01T10:31:31Z",
+  "data_through": "2026-12-27",
+  "window": null,
+  "caveats": [
+    "estimates of the market data service, not measurements of the site"
+  ],
+  "rows": [
+    {
+      "kind": "ranked",
+      "keyword": "city walking map",
+      "position": 9,
+      "volume": 400,
+      "url": "https://www.example.org/articles/packing-light/"
+    },
+    {
+      "kind": "ranked",
+      "host": "rival-one.example",
+      "keyword": "night train routes",
+      "volume": 900,
+      "url": "https://rival-one.example/articles/night-trains/"
+    },
+    {
+      "kind": "competing_site",
+      "host": "rival-three.example",
+      "shared_keywords": 14
+    }
+  ],
+  "summary": {},
+  "basis": "estimate",
+  "provider": "ahrefs",
+  "scope": "www.example.org",
+  "method": "mcp",
+  "row_limit_hit": false,
+  "units_used": 100,
+  "totals": {
+    "keywords": 3
+  }
+}

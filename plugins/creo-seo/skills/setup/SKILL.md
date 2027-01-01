@@ -82,9 +82,12 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" migrate status
 Follow `references/data-sources.md`: ask, per capability, which console or
 system exists and how it is read, then edit `[sources.*]`, `[adapters]`,
 `[stats]`, `[funnel]` and `[policy]` in the contract with the confirmed
-values only. Ask also whether a third-party SEO data service is there and how
-it is read (`[sources.market_*]`, `[market]`); the provider's set-up procedure
-is `reference/console-recipes/<provider>-setup.md`. Under the read-only start
+values only. Ask once whether a third-party SEO data service is there and how it
+is read (`[sources.market_*]`, `[market]`), and write the answer: a no is
+`[market] service = "none"`; unanswered stays undecided and `doctor` says so.
+With a service and no competitors named, offer the suggestions of `market plan`
+(`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`). The provider's set-up procedure is
+`reference/console-recipes/<provider>-setup.md`. Under the read-only start
 create nothing in it. After each edit:
 
 ```bash
@@ -92,6 +95,10 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" resolve
 ```
 
 Exit 2 means the edit broke the contract: fix it before anything else.
+
+When the service already has a project for the site's host, record only that it
+exists (`project_exists` in the usage record); read nothing about any other
+project (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`).
 
 ## 4. The project's own SEO tooling
 

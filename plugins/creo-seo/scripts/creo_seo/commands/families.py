@@ -12,7 +12,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import credentials, families, index_policy, rollout, runstore
+from .. import credentials, families, index_policy, market_uses, rollout, runstore
 from ..collectors import BadInput, Unavailable
 from ..resolver import resolve
 
@@ -207,6 +207,17 @@ def run_policy(args, resolved) -> int:
     internal = result["internal_links"]
     lines.append(f"internal links: {internal['state']}"
                  + (f" ({internal['reason']})" if internal.get("reason") else ""))
+    excluded = []
+    if urls and contract.adapter("index_policy"):
+        try:
+            rows = index_policy.intentions(resolved, list(dict.fromkeys(urls)),
+                                           today=args.today)["rows"]
+            excluded = [r["url"] for r in rows if r.get("intended") in ("noindex", "gone")]
+        except Unavailable as exc:
+            lines.append(f"link value of excluded pages not checked: {exc}")
+    if excluded:
+        lines += market_uses.value_lines(
+            market_uses.link_value(contract, args.today, excluded))
     _emit(args, result, lines + _finding_lines(result["findings"]))
     if any(f["level"] == "fail" for f in result["findings"]):
         return 1
@@ -243,5 +254,9 @@ def run_removal(args, resolved) -> int:
              for name, c in result["families"].items()]
     lines += [f"not covered: {gap}" for gap in result["gaps"]]
     lines += [f"protected {r['url']}: {r['reason']}" for r in result["urls"] if r["protected"]][:50]
+    if not result["link_value_checked"]:
+        lines.append(market_uses.NOT_CHECKED)
+    lines += [f"keep or redirect {r['url']}: {r['keep_or_redirect']} (estimate)"
+              for r in result["urls"] if "keep_or_redirect" in r][:50]
     _emit(args, result, lines)
     return 1 if result["protected"] else 0

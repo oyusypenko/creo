@@ -383,7 +383,7 @@ def _off_site(contract, run_date: str) -> dict:
 
 
 def run_listings(args) -> int:
-    from .. import envelope, runstore
+    from .. import envelope, market_uses, runstore
     from ..geo import offsite
 
     contract = resolved_of(args).contract
@@ -408,6 +408,9 @@ def run_listings(args) -> int:
     cited = data["cited_when_absent"]
     lines += [f"cited without the brand: {d['domain']} in {d['answers']} of {cited['n']} answers"
               for d in cited["domains"][:20]]
+    data["market_candidates"] = market_uses.listing_candidates(contract, run_date)
+    lines += [f"candidate (estimate): {c['host']} cited {c['citations']} time(s) by AI answers, "
+              f"data {c['data_date']}" for c in data["market_candidates"][:20]]
     lines += [f"draft written: {p}" for p in drafts]
     if drafts:
         lines.append(offsite.SENDER_NOTE)
@@ -458,7 +461,7 @@ def run_surface(args) -> int:
 
 def run_report(args) -> int:
     from .. import runstore
-    from .. import market
+    from .. import market, market_uses
     from ..geo import scorecards
 
     resolved = resolved_of(args)
@@ -480,6 +483,9 @@ def run_report(args) -> int:
         lines += show(f"GEO, {name}", block)
     data = {"scorecards": result}
     found = market.geo_lines(contract, run_date)
+    found += [f"  retrieved, not cited: {r['url']} ({r['retrieved']}; estimate, data "
+              f"{r['data_date']}): a candidate for an answer-first rewrite (/creo-seo:content)"
+              for r in market_uses.rewrite_candidates(contract, run_date)]
     if found:
         data["market"] = found
         lines += found

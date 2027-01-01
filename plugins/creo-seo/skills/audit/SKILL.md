@@ -65,31 +65,39 @@ audited on a local run: read `references/stages.md` first and add its flags.
    links).
 4. **Index policy.** `engine families policy`. Exit 3 means no `index_policy`
    adapter: unavailable.
-5. **Per family.** With several families, start one `creo-seo:seo-auditor`
+5. **Market data.** As much a source as the counts and links above
+   (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`). With a `market_*` capability:
+   `engine market plan --routine audit` (stored readings up to 35 days old are
+   used; only what is due and within the cap is read), the reads it prints with
+   the provider's connector file, `engine data ingest`, then
+   `engine market check` and `engine market families`. Undecided or not read:
+   say so under "Not read"; with `[market] service = "none"` one line is enough.
+6. **Per family.** With several families, start one `creo-seo:seo-auditor`
    agent per family in parallel; see `references/per-family.md`. Each writes
-   `checks/audit.<family>.json`. Wait for all of them.
-6. **One record.** With agents: `engine audit run --merge` joins the family
+   `checks/audit.<family>.json`. Give each its family's market lines and the rows
+   of `lists/page-problems.json`. Wait for all of them.
+7. **One record.** With agents: `engine audit run --merge` joins the family
    files into `checks/audit.json`, which the scorecards read (exit 2: there is
    no family file). With one family or none: `engine audit run`. A later
    `audit run` without `--family` replaces that file.
-7. **Structured data and freshness.** `engine site structured-data <URL>` for one
+8. **Structured data and freshness.** `engine site structured-data <URL>` for one
    page of each family, and `engine site freshness "<glob>"` over the content
    files (the glob is relative to the project root; ask `creo-seo:seo-explorer`
    or use Glob to find them). No content files: say not checked. Locale checks
    are part of `audit run` when the module `locales` is on.
-8. **Raw against rendered HTML.** Follow `references/rendered-html.md`.
-9. **Edge** (only when `sources.edge_config` is declared). If this run has no
+9. **Raw against rendered HTML.** Follow `references/rendered-html.md`.
+10. **Edge** (only when `sources.edge_config` is declared). If this run has no
    edge record, follow `${CLAUDE_PLUGIN_ROOT}/reference/console-recipes/edge-config.md`
    (change nothing), write it and `engine data ingest edge_config --file <record>`,
    then `engine audit run --checks edge` (it leaves the merged audit file alone).
    Not readable: "edge: not read". Findings are `EDG` entries.
-10. **Stage checklist.** Follow `references/stages.md` for `site.stage`, or for
+11. **Stage checklist.** Follow `references/stages.md` for `site.stage`, or for
    the move or opening the person named.
-11. **AI access and integrity.** `engine geo access` and `engine geo integrity`.
+12. **AI access and integrity.** `engine geo access` and `engine geo integrity`.
     The GEO scorecard reads both. Deeper GEO work is `/creo-seo:geo`.
-12. **Confirm absences.** Before reporting anything as missing on the site, fetch
+13. **Confirm absences.** Before reporting anything as missing on the site, fetch
     it a second time (`engine site page <URL>` or `engine fetch get <URL>`).
-13. **Scorecards.** `engine geo report`. It prints a search and a GEO scorecard
+14. **Scorecards.** `engine geo report`. It prints a search and a GEO scorecard
     from the files of this run. `not_run` rows stay visible with their reason.
 
 ## Judging the findings
@@ -124,8 +132,10 @@ examples. End with the few things you would do first and why (inferred), and
 which workflow does them (`/creo-seo:weekly`, `content`, `geo`, `strategy`).
 Change nothing now.
 
-With a market data service, `audit run` also prints, per family, confirmed dead
-inbound targets and the family's share of the keyword gap (estimates).
+With a market data service, `audit run` also prints per family the presence
+line, the pages that cannot be used or that the policy excludes, and the keyword
+gap. The findings of `checks/market.json` go under "Findings by family" like any
+other; add the "Market data" part of the report format.
 
 ## Next step
 

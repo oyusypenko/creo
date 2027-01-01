@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from .. import actionplan, ledgers, verdict
+from .. import actionplan, ledgers, market_uses, verdict
 from ..resolver import resolve
 
 
@@ -55,6 +55,12 @@ def register(subparsers) -> None:
     item.add_argument("--addresses", metavar="ALARM", help="the open alarm this change addresses")
     item.add_argument("--open-alarm", action="append", default=[], metavar="ALARM",
                       help="an alarm that is open (added to those of the last run record row)")
+    item.add_argument("--url", action="append", default=[], metavar="URL",
+                      help="a page the change touches (repeatable)")
+    item.add_argument("--affects", choices=("remove", "noindex", "redirect"),
+                      help="what happens to the pages (all of the family without --url)")
+    item.add_argument("--redirect-plan", metavar="TEXT",
+                      help="required when such pages have links, rankings or AI citations")
 
     item = command("grade", _grade, "append the verdict of one change")
     item.add_argument("change_id")
@@ -187,21 +193,37 @@ def _flags(names) -> str:
     return ", ".join("--" + name.replace("_", "-") for name in names)
 
 
-def _open_fix(resolved, args) -> int:
+def _open_fix(resolved, args, value: list[str], noted: dict) -> int:
     extra = [name for name in EXPERIMENT_ONLY if getattr(args, name) is not None]
     if extra:
         raise verdict.ChangeError(f"a fix has no prediction: drop {_flags(extra)}")
     record = verdict.open_fix(
         resolved, family=args.family, statement=args.statement, check=args.check,
         items=args.item, today=args.today, pr=args.pr, live=args.live, addresses=args.addresses,
-        open_alarms=_open_alarms(resolved, args.today, args.open_alarm))
-    _show(args, {"ok": True, "change": record}, [_line(record)])
+        open_alarms=_open_alarms(resolved, args.today, args.open_alarm), noted=noted)
+    _show(args, {"ok": True, "change": record, "link_value": value}, [_line(record), *value])
     return 0
 
 
+def _link_value(resolved, args) -> list[str]:
+    """Print what the touched pages are worth; refuse to lose it without a plan."""
+    if not (args.url or args.affects):
+        return []
+    families = None if args.url else [args.family] if args.family else None
+    found = market_uses.link_value(resolved.contract, args.today, args.url or None, families)
+    lines = market_uses.value_lines(found)
+    if args.affects and found["pages"] and not (args.redirect_plan or "").strip():
+        raise verdict.GateRefused(
+            [f"--redirect-plan TEXT is required to {args.affects} pages that have value", *lines])
+    return lines
+
+
 def _open(resolved, args) -> int:
+    value = _link_value(resolved, args)
+    extra = {key: given for key, given in (("affects", args.affects),
+                                           ("redirect_plan", args.redirect_plan)) if given}
     if args.change_class == "fix":
-        return _open_fix(resolved, args)
+        return _open_fix(resolved, args, value, extra)
     if args.item or args.check is not None:
         raise verdict.ChangeError("--item and --check belong to --class fix")
     missing = [name for name in ("family", "metric", "direction") if getattr(args, name) is None]
@@ -215,8 +237,8 @@ def _open(resolved, args) -> int:
         control=control[0] if control[0] in ("none", "rest-of-family") else control,
         control_baseline=args.control_baseline, evidence=args.evidence, pr=args.pr,
         live=args.live, addresses=args.addresses,
-        open_alarms=_open_alarms(resolved, args.today, args.open_alarm))
-    _show(args, {"ok": True, "change": record}, [_line(record)])
+        open_alarms=_open_alarms(resolved, args.today, args.open_alarm), noted=extra)
+    _show(args, {"ok": True, "change": record, "link_value": value}, [_line(record), *value])
     return 0
 
 
@@ -250,7 +272,8 @@ def _grade(resolved, args) -> int:
         resolved, args.change_id, today=args.today, observed=args.observed,
         control_observed=args.control_observed, swing_value=args.swing, passed=args.passed,
         confounders=args.confounder, update_ended=args.update_ended, note=args.note)
-    _show(args, {"ok": True, "change": record}, [_line(record)])
+    context = market_uses.context_lines(resolved.contract, args.today)
+    _show(args, {"ok": True, "change": record, "context": context}, [_line(record), *context])
     return 0
 
 

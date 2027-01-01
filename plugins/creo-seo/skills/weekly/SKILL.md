@@ -112,6 +112,21 @@ Two exits shortcut the spine:
   eligible item): skip to the report. Measuring alone is a complete run, and
   "no change this week" is a normal result.
 
+## Market data
+
+With a `market_*` capability the reading plan lists the market reads due this
+week; follow `${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`. Its figures are
+estimates and grade no change.
+
+- The `context:` lines beside a verdict (a competitor moved up, a new AI answer,
+  seasonal demand) are shown with it and never used to reach it.
+- `market check` also gives the owner's ask-to-restore list of lost links and
+  fetches the pages new links point to (measured).
+- Pick the next experiment from "near the first page" of `analyze opportunity`.
+- A change that removes, noindexes or redirects pages: `changes open --affects
+  <what> --url <url>`; pages with links, rankings or AI citations need
+  `--redirect-plan`.
+
 ## Files this skill points at
 
 | File | Holds |

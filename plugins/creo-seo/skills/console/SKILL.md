@@ -158,6 +158,13 @@ crawl-rate or crawl settings, sign-in or credentials, sending outreach or
 listings, Indexing API calls for pages without eligible structured data. The
 engine refuses these (exit 1); no approval changes that.
 
+## Market data
+
+With a market data service (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`), order
+indexing-request candidates of equal priority with `engine market order --urls
+<file>`: linking domains (estimate) break the tie. A change of tracked searches,
+competitors or prompts only through its approval action.
+
 ## Next step
 
 End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`

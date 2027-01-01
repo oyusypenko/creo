@@ -64,6 +64,17 @@ direction = "free"
 default = 14
 direction = "higher"
 
+# A target search is marked out_of_reach when its difficulty (0-100, market data
+# estimate) is this many points above the site's authority estimate.
+[policy.market_difficulty_margin]
+default = 20
+direction = "free"
+
+# A lost linking domain of at least this authority goes on the owner's list.
+[policy.market_lost_link_authority]
+default = 30
+direction = "free"
+
 # Before the action plan is confirmed, nothing outside the repository changes.
 [policy.read_only_until_plan]
 default = false

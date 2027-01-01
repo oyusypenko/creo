@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import catalog, credentials, minischema, ports, readonly, rolestate, runstore, setup_gaps
+from . import market, catalog, credentials, minischema, ports, readonly, rolestate, runstore, setup_gaps
 
 STATE_FILE = "baseline.json"
 REGISTER_FILE = "lists/findings.json"
@@ -57,7 +57,7 @@ def _readings(*names: str) -> tuple[str, ...]:
 _GOOGLE = ("search_performance", "search_ai_performance", "index_totals", "url_inspection",
            "sitemaps_status", "links")
 _BING = ("bing_performance", "bing_ai_performance")
-_MARKET = ("market_links", "market_keywords", "market_ranks", "market_ai", "market_crawl")
+_MARKET = ("market_links", "market_keywords", "market_ranks", "market_ai", "market_crawl", "market_serp")
 
 STEPS = (
     Step("contract", (), (), ("doctor (recorded by baseline start)",)),
@@ -203,6 +203,10 @@ def unread_at_start(contract) -> list[tuple[str, str]]:
     return [(step.name, _not_declared(step)) for step in STEPS if not declared(contract, step)]
 
 
+UNDECIDED = ('market data is undecided: declare [sources.market_*], or write [market] '
+             'service = "none"')
+
+
 def _doctor(resolved) -> list[dict]:
     from . import doctor
     return [{"id": c.id, "status": c.status, "message": c.message} for c in doctor.run(resolved)]
@@ -229,7 +233,9 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
         if step.name == "contract":
             entry = {"status": "done", "reason": None}
         elif not known:
-            entry = {"status": "not_read", "auto": True, "reason": _not_declared(step)}
+            why = UNDECIDED if step.name == "market" and market.undecided(contract) \
+                else _not_declared(step)
+            entry = {"status": "not_read", "auto": True, "reason": why}
         else:
             entry = {"status": "pending", "reason": None}
         state["steps"][step.name] = {**entry, "needs": list(step.needs), "declared": known}

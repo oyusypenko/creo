@@ -142,6 +142,8 @@ Changes with a prediction and a verdict.
   for several URLs)), `--control-baseline CONTROL_BASELINE`, `--evidence controlled|before-after|check`, `--pr PR`,
   `--live YYYY-MM-DD`, `--addresses ALARM` (the open alarm this change addresses), `--open-alarm ALARM` (an alarm that
   is open (added to those of the last run record row))
+  Link value: `--url URL` (repeatable), `--affects remove|noindex|redirect`, `--redirect-plan TEXT` (required, exit 1,
+  when those pages have links, rankings or AI citations)
 - `changes grade <change_id>` - append the verdict of one change [t]. Options: `--observed OBSERVED`, `--not-read` (the
   number could not be read), `--passed`, `--failed`, `--control-observed CONTROL_OBSERVED`, `--swing SWING` (the
   family's normal weekly swing), `--confounder TEXT`, `--update-ended YYYY-MM-DD` (end of an algorithm update in the
@@ -205,8 +207,11 @@ needs the owner's approval.
 Content gate, briefs and the facts file.
 - `content gate <FILE>...` - check content files before a pull request [t]. Options: `--family F` (page family the files
   belong to), `--url-for FILE=URL` (the rendered page of a file (local run or contract host)), `--competitor NAME`
+  New page: `--target SEARCH` (exit 1 when a page already ranks for it), `--new-page-anyway REASON` (recorded)
 - `content brief` - write a content brief into the drafts folder [t]. Options: `--family F` (required), `--topic T`
   (required), `--fact ID` (a confirmed fact id (see: content facts))
+  `--page URL` (refresh of an existing page); without it a second page for a ranked search is refused (exit 1),
+  `--new-page-anyway REASON` overrides. Adds the search research and pages to link from (market data estimates)
 - `content facts` - confirmed facts, or the items to confirm. Options: `--to-confirm`
 - `content add-to-confirm` - append an item under "To confirm" [t]. Options: `--text T` (required), `--where W`
   (required)
@@ -404,10 +409,14 @@ Third-party market data: estimates of a data service, never measurements of the 
 `data ingest market_<links|keywords|ranks|ai|crawl|usage> --file RECORD.json` (exit 1: refused, nothing stored),
 or `data pull market_<name>` through a project adapter when access is `command`.
 - `market plan` - what one routine reads, in order; recipe, units and AI checks used and left, open set-up
-  steps [t]. Options: `--routine baseline|weekly|daily` (default baseline; daily reads only unmetered
-  capabilities), `--today D`, `--run-date D`
-- `market check` - judge the readings; write checks/market.json and lists/keyword-gap.json, link-gap.json,
-  broken-inbound.json [rt]. Options: `--today D`, `--run-date D`, `--base URL` (the local copy standing in for the site)
+  steps [t]. Options: `--routine baseline|audit|weekly|daily` (default baseline; audit reads again only what
+  is older than 35 days; daily reads only unmetered capabilities), `--today D`, `--run-date D`
+- `market check` - judge the readings, and fetch linked, ranking and cited pages (at most 50 a run); write
+  checks/market.json and lists/keyword-gap.json, link-gap.json, broken-inbound.json, page-problems.json,
+  family-presence.json, crawl-second-opinion.json; prints the readings each check used and their age [rt]. Options: `--today D`, `--run-date D`, `--base URL` (the local copy standing in for the site)
+- `market order --urls FILE` - URLs of equal priority, most linking domains first (estimate) [t]
+- `market families` - per page family: listed in sitemaps, indexed (when read), searches ranked, linking
+  domains, AI-cited pages [rt]. Options: `--today D`, `--run-date D`, `--base URL`
 - `market report` - one screen: links, keyword gap, AI citations, moved searches, crawl, units [t].
   Options: `--today D`, `--run-date D`
 
@@ -444,6 +453,7 @@ The AI prompt panel: sampled visibility.
   interactive session; only when there is no standing approval. Never in an unattended
   run (a run started with --unattended, or CREO_SEO_UNATTENDED=1))
 - `panel report` - rates per engine with n and interval [rt]. Options: `--panel FILE` (default: paths.prompt_panel)
+- `panel suggest` - questions where a named competitor is cited and the site is not; prints and saves a list [t]
 
 Exit: 0 ok; 1 refused; 2 usage or input error; 3 unavailable; 4 needs the owner's approval (nothing was run).
 

@@ -1121,6 +1121,32 @@
           "required": [
             "access"
           ]
+        },
+        "market_serp": {
+          "type": "object",
+          "x-unknown": "warn",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "type": "string",
+              "enum": [
+                "mcp",
+                "export",
+                "browser",
+                "command",
+                "none"
+              ]
+            },
+            "metered": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "access"
+          ]
         }
       }
     },
@@ -1181,6 +1207,10 @@
           "minLength": 1
         },
         "market_usage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_serp": {
           "type": "string",
           "minLength": 1
         }
@@ -1359,6 +1389,16 @@
         "fix_settle_days": {
           "type": "integer",
           "minimum": 0
+        },
+        "market_difficulty_margin": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "market_lost_link_authority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
         }
       }
     },
@@ -1495,6 +1535,11 @@
       "type": "object",
       "x-unknown": "warn",
       "properties": {
+        "service": {
+          "enum": [
+            "none"
+          ]
+        },
         "competitors": {
           "type": "array",
           "maxItems": 5,

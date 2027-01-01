@@ -46,7 +46,7 @@ file can mark an entry as ruled out for that site, with a date and evidence.
 ## 2. Seed entries
 
 The entry files are the source of truth; `catalog list` and
-`reference/catalog/INDEX.md` show the current set (67 entries), and
+`reference/catalog/INDEX.md` show the current set (71 entries), and
 `catalog applicable` the ones that run on one site. Candidates that are not yet
 entries are kept in `reference/catalog/CANDIDATES.md`. The tables below are
 the summary the entries started from.

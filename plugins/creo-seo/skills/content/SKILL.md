@@ -83,6 +83,23 @@ for every sentence: `${CLAUDE_PLUGIN_ROOT}/reference/content/sourcing-rule.md`.
    that cannot be finished: `engine changes withdraw <id> --reason "<why>"`.
    Unattended and unable to push: list it under "Needs the owner".
 
+## Market data
+
+With a market data service (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`), estimates:
+
+- Before step 4, when `sources.market_serp` is declared, read the research of the
+  target search by the provider's connector file and store it:
+  `engine data ingest market_serp --file <record.json>`. The brief then carries
+  candidate sections, the kind of page that ranks, the sources AI answers use and
+  up to three pages to link from.
+- `content brief` refuses a new page when a page of the site already ranks for
+  the search or its parent topic: improve that page (`--page <url>`). Override
+  with `--new-page-anyway "reason"` only with the person's reason. "not checked"
+  is not a pass. A draft can be checked too: `content gate <draft> --target
+  "<search>"`.
+- Pages `geo report` lists as retrieved and not cited are candidates for an
+  answer-first rewrite.
+
 ## Trust and outreach text
 
 Listings, pitches, replies, profile texts: write them into the drafts folder

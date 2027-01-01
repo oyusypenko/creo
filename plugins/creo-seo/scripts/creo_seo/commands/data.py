@@ -283,6 +283,8 @@ def _ingest_market(args: argparse.Namespace, resolved) -> int:
     except market.Refused as exc:
         return _stop(args, 1, f"ingest refused, nothing stored: {exc}")
     run_date, _ = _run_date(args)
+    if capability == "market_serp" and not args.variant:
+        args.variant = market.target_slug(record)
     taken = _taken(resolved, args, run_date, capability)
     if taken:
         return _stop(args, 1, taken)

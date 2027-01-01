@@ -9,6 +9,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
+from .. import market
 from ..resolver import resolve
 
 
@@ -38,12 +39,19 @@ def register(subparsers) -> None:
     command.add_argument("--url-for", action="append", default=[], metavar="FILE=URL",
                          help="the rendered page of a file (local run or contract host)")
     command.add_argument("--competitor", action="append", default=[], metavar="NAME")
+    command.add_argument("--target", metavar="SEARCH",
+                         help="the draft is a new page for this search: refuse when a page of the "
+                              "site already ranks for it")
+    command.add_argument("--new-page-anyway", metavar="REASON", help="override, recorded")
     command.add_argument("--today", type=_date)
     command = add("brief", run_brief, "write a content brief into the drafts folder")
     command.add_argument("--family", required=True, metavar="F")
     command.add_argument("--topic", required=True, metavar="T")
     command.add_argument("--fact", action="append", default=[], metavar="ID",
                          help="a confirmed fact id (see: content facts)")
+    command.add_argument("--page", metavar="URL",
+                         help="an existing page is refreshed: no new page check")
+    command.add_argument("--new-page-anyway", metavar="REASON", help="override, recorded")
     command.add_argument("--today", type=_date)
     command = add("facts", run_facts, "confirmed facts, or the items to confirm")
     command.add_argument("--to-confirm", action="store_true")
@@ -86,7 +94,7 @@ def _urls(args, contract) -> dict:
 
 
 def run_gate(args) -> int:
-    from .. import content
+    from .. import content, market_uses
     from ..content import gate
     from ..contract import ContractError
     from ..fetch import FetchRefused
@@ -118,6 +126,11 @@ def run_gate(args) -> int:
         for check in item["checks"]:
             counts[check["check"]][check["status"]] += 1
     failed = any(c["fail"] for c in counts.values())
+    new_page = None
+    if args.target:
+        allowed, new_page = market_uses.guard_new_page(
+            contract, _today(args).isoformat(), args.target, args.new_page_anyway)
+        failed = failed or not allowed
     summary = {"state": "measured", "claim_check": "built-in, to_confirm also geo.facts_fit"
                if gate.shared_check() else "built-in",
                "confirmed": len(facts.confirmed),
@@ -125,10 +138,13 @@ def run_gate(args) -> int:
         {"state": "not_read", "reason": note}
     if args.json:
         print(json.dumps({"command": "content gate", "ok": not failed, "family": args.family,
-                          "facts": summary, "files": files, "counts": counts}, indent=2))
+                          "facts": summary, "files": files, "counts": counts,
+                          "new_page": new_page}, indent=2))
         return 1 if failed else 0
     if note:
         print(f"facts not read: {note}")
+    if new_page:
+        print(new_page)
     for item in files:
         print(item["file"])
         for check in item["checks"]:
@@ -151,21 +167,34 @@ def run_gate(args) -> int:
 
 
 def run_brief(args) -> int:
-    from .. import content
+    from .. import content, market_uses
     from ..content import brief
 
     contract = _contract(args)
+    day, checked = _today(args).isoformat(), None
+    if not args.page:
+        allowed, checked = market_uses.guard_new_page(contract, day, args.topic,
+                                                      args.new_page_anyway)
+        if not allowed:
+            return _failed(checked, 1)
     try:
         path = brief.write(contract, content.load(contract), family_id=args.family,
                            topic=args.topic, fact_ids=args.fact, today=_today(args))
+        research = market_uses.brief_research(contract, day, args.topic, args.family)
+        if research:
+            with path.open("a", encoding="utf-8") as handle:
+                handle.write(research)
     except content.FactsError as exc:
         return _failed(exc, 3)
     except brief.BriefError as exc:
         return _failed(exc, exc.code)
     if args.json:
         print(json.dumps({"command": "content brief", "file": str(path), "family": args.family,
-                          "facts": list(dict.fromkeys(args.fact))}, indent=2))
+                          "facts": list(dict.fromkeys(args.fact)), "new_page": checked},
+                         indent=2))
     else:
+        if checked and market.declared(contract):
+            print(checked)
         print(f"wrote {path}")
     return 0
 

@@ -88,3 +88,20 @@ steps = [
 [policy]
 changes_per_run = 2
 paid_api = "never"
+
+# A third-party SEO data service: estimates, read only.
+[sources.market_links]
+provider = "ahrefs"
+access = "mcp"
+
+[sources.market_keywords]
+provider = "ahrefs"
+access = "mcp"
+
+[sources.market_ai]
+provider = "ahrefs"
+access = "mcp"
+
+[market]
+competitors = ["rival-one.example", "rival-two.example"]
+units_per_month = 100000

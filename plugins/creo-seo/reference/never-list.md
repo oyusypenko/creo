@@ -15,6 +15,8 @@ the step so the owner can do it.
 | Connect a market data service to a search console or another account, import projects from one, verify ownership through DNS, or invite or change its members | Changes who can see and control the site |
 | Add an ownership tag or file, or a service's analytics script, outside an action-plan item the owner accepted | A change to the site that the owner decides |
 | Delete a project, a report or tracked data in a market data service | History cannot be rebuilt |
+| Submit a disavow file | The effect is hard to see and to undo; the owner decides and sends |
+| Change tracked searches, competitors or prompts of a market data service without the approval action | They cost money and change what is measured |
 | Lower a crawl rate, change crawl settings, submit a site move, block a URL, use the Search Console AI-features opt-out | Site-wide effect that is hard to see and hard to undo |
 | Enter a password, key or token anywhere, or sign in | Credentials belong to the owner; a sign-in page means "not read" |
 | Accept terms, or solve a CAPTCHA or bot check | Legal and security steps of a person |

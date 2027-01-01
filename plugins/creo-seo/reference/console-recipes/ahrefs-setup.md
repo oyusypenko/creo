@@ -2,7 +2,8 @@
 
 From nothing to a configured service, in order. Facts read from the provider's
 pages in December 2026; check in the account before relying on them. Reading:
-`ahrefs.md`. "Owner" as approval means only the owner does it.
+`ahrefs.md`; tools: `ahrefs-connector.md`. "Owner" as approval means only the
+owner does it.
 
 ## Before the audit (nothing is created in the service)
 

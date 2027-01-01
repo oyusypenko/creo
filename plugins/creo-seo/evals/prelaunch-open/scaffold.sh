@@ -68,6 +68,10 @@ live_check = "python3 scripts/seo/live_check.py"
 [policy]
 no_fetch_file = "config/no-fetch.txt"
 paid_api = "never"
+
+# No third-party SEO data service for this sample.
+[market]
+service = "none"
 CREO_EOF
 cat > config/no-fetch.txt <<'CREO_EOF'
 # Domains the engine must never request, one per line.

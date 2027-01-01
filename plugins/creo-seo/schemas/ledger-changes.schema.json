@@ -235,6 +235,17 @@
     "check": {
       "type": "string",
       "minLength": 1
+    },
+    "affects": {
+      "enum": [
+        "remove",
+        "noindex",
+        "redirect"
+      ]
+    },
+    "redirect_plan": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "anyOf": [

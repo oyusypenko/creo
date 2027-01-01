@@ -292,6 +292,10 @@ def test_the_walk_from_setup_to_operating(tmp_path, monkeypatch):
     project.write("scripts/live_check.py", "print('{}')\n")
     with project.path(CONTRACT).open("a", encoding="utf-8") as handle:
         handle.write('\n[adapters]\nlive_check = "python3 scripts/live_check.py"\n')
+    undecided = path(project)
+    assert undecided["current"] == "prepare" and "market" in str(undecided)
+    with project.path(CONTRACT).open("a", encoding="utf-8") as handle:
+        handle.write('\n[market]\nservice = "none"\n')
     assert path(project)["current"] == "baseline"
 
     project.run("baseline", "start", "--today", TODAY)

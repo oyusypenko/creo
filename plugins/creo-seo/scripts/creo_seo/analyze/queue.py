@@ -13,10 +13,11 @@ from __future__ import annotations
 
 import re
 from datetime import timedelta
+from urllib.parse import urljoin
 
-from .. import actionplan, catalog, run_record, runstore, verdict
+from .. import actionplan, catalog, live, market, run_record, runstore, verdict
 from ..collectors import parse_day
-from . import ESTIMATED, NOT_READ, declared, item, known, loss, result, tidy, windows
+from . import ESTIMATED, NOT_READ, declared, estimated, item, known, loss, result, tidy, windows
 
 CATALOG_ID = re.compile(r"\b[A-Z]{3}-\d{2}\b")
 RULED_OUT_HEADING = "measured or ruled out"
@@ -151,6 +152,7 @@ def build(resolved, run_date: str, today: str, candidates) -> dict:
     stop = stop_condition(resolved, run_date)
     stored = runstore.load_json(contract, run_date, "lists/opportunity.json")
     known_families = {f.id for f in contract.families}
+    support = market.support(contract, run_date)
 
     # Advice only: accepted items do not block ``verdict.gate``.
     accepted = {i["family"] for i in actionplan.items(contract).values()
@@ -195,8 +197,20 @@ def build(resolved, run_date: str, today: str, candidates) -> dict:
                   if found is None]
         priority = None if cannot else tidy(value * factors["confidence"] * factors["icp_fit"]
                                             / effort)
+        extra = {}
+        volume = support["gap_volume"].get(family)
+        if volume is not None:
+            extra["gap_volume"] = estimated(volume, "keyword gap of the family, market data "
+                                                    "estimate")
+        page = candidate.get("page")
+        links = None
+        if page:
+            links = support["linking_domains"].get(live.canonical_form(
+                urljoin(contract.url.rstrip("/") + "/", page)))
+        if links is not None:
+            extra["linking_domains"] = estimated(links, "market data estimate")
         items.append(item(
-            f"queue:{number}", state=ESTIMATED if priority is not None else NOT_READ,
+            f"queue:{number}", state=ESTIMATED if priority is not None else NOT_READ, **extra,
             catalog_id=ident, evidence=candidate["evidence"], family=family,
             kind=candidate["kind"], direction=candidate["direction"],
             statement=candidate.get("statement"), eligible=not reasons, reasons=reasons,
@@ -206,7 +220,10 @@ def build(resolved, run_date: str, today: str, candidates) -> dict:
             {"value": None, "state": NOT_READ, "reason": "cannot rank: " + ", ".join(cannot)},
             notes=notes))
     items.sort(key=lambda e: (not e["eligible"], e["priority"]["value"] is None,
-                              -(e["priority"]["value"] or 0), int(e["id"].split(":")[1])))
+                              -(e["priority"]["value"] or 0),
+                              -((e.get("gap_volume") or {}).get("value") or 0),
+                              -((e.get("linking_domains") or {}).get("value") or 0),
+                              int(e["id"].split(":")[1])))
     return result("queue", run_date, state=ESTIMATED, items=items, stop_condition=stop,
                   run_gate={"change_allowed": gate["change_allowed"], "reasons": gate["reasons"]},
                   open_alarms=alarms,

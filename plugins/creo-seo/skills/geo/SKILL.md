@@ -95,6 +95,13 @@ baseline workflow (`/creo-seo:baseline`).
   A content change goes to `/creo-seo:content`; a code change follows
   `${CLAUDE_PLUGIN_ROOT}/reference/change-workflow.md`.
 
+With a market data service (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`), also:
+`engine panel suggest` (questions where a competitor is cited and the site is
+not; the owner adds them to the panel), the host candidates `geo listings`
+prints (never contacted), and the pages `geo report` lists as retrieved and not
+cited (offer them to `/creo-seo:content`). A count that cannot separate the two
+is "cited or retrieved", never "citations".
+
 ## Report
 
 Run `engine geo report` last: it reads the files of this run folder and prints a
@@ -105,8 +112,10 @@ read `not_run` unless that step ran; say which workflow runs it. Then fill
 columns), panel (per engine, rate, n, interval), off-site, surface, integrity.
 
 With a market data service, `geo report` also prints its AI-citation counts as
-a third-party index and any crawl issue about AI crawler access. Keep them
-beside the prompt panel, never merged with it.
+a third-party index, any crawl issue about AI crawler access, and under
+integrity the cited pages that cannot be used (from `market check`). Keep them
+beside the prompt panel, never merged with it. What the service counts and what
+it cannot tell: `${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`.
 
 ## Next step
 

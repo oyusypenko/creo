@@ -18,7 +18,7 @@ import json
 from datetime import date, timedelta
 from urllib.parse import urljoin
 
-from . import families, live, runstore
+from . import families, live, market_uses, runstore
 from .collectors import BadInput, parse_day
 
 PLAN_FILE = "rollout.json"
@@ -247,6 +247,11 @@ def removal_check(resolved, urls: list[str], *, today: str, save: bool = True) -
         count = per_family.setdefault(family or "(no family)", {"affected": 0, "protected": 0})
         count["affected"] += 1
         count["protected"] += row["protected"]
+    value = market_uses.link_value(contract, today, [r["url"] for r in rows])
+    worth = {p["url"]: p for p in value["pages"]}
+    for row in rows:
+        if row["url"] in worth:
+            row["keep_or_redirect"] = market_uses.value_text(worth[row["url"]])
     findings = []
     for name, count in per_family.items():
         if count["protected"]:
@@ -259,7 +264,8 @@ def removal_check(resolved, urls: list[str], *, today: str, save: bool = True) -
                            "protected"})
     result = {"lookback_days": lookback, "covered": not gaps, "gaps": gaps,
               "affected": len(rows), "protected": sum(r["protected"] for r in rows),
-              "families": per_family, "urls": rows, "findings": findings}
+              "families": per_family, "urls": rows, "findings": findings,
+              "link_value_checked": value["checked"]}
     if save:
         runstore.save_json(contract, today, "checks/removal.json", result)
     return result

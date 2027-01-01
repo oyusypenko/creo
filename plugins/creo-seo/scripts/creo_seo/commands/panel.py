@@ -36,6 +36,7 @@ def register(subparsers) -> None:
     command.add_argument("--limit", type=_positive, metavar="N")
     command.add_argument("--owner-said", metavar="TEXT", help=OWNER_SAID_HELP)
     add("report", run_report, "rates per engine with n and interval")
+    add("suggest", run_suggest, "questions to consider for the panel, from market data")
 
 
 def _source(contract) -> dict:
@@ -145,6 +146,24 @@ def run_provider(args) -> int:
     if result["stopped"]:
         lines.append(f"stopped: {result['stopped']['reason']}")
     return emit(args, contract, "panel run", result, [], lines, code=code)
+
+
+def run_suggest(args) -> int:
+    """Prints and saves a list; the panel file is never written."""
+    from .. import market_uses, runstore
+    from ..geo import GeoError
+
+    contract = resolved_of(args).contract
+    run_date, _ = dates(args)
+    rows = market_uses.panel_suggestions(contract, run_date)
+    if rows is None:
+        raise GeoError("no market_ai reading with answer rows: nothing to suggest from", 3)
+    path = runstore.save_json(contract, run_date, "lists/panel-suggest.json",
+                              {"basis": "estimate", "rows": rows})
+    lines = [f"{r['question']} (cited: {', '.join(r['competitors'])}; not the site; estimate, "
+             f"data {r['data_date']})" for r in rows] or ["no such question"]
+    lines += [f"saved {path}", "candidates only: the owner adds them to the panel file"]
+    return emit(args, contract, "panel suggest", {"rows": rows}, [], lines)
 
 
 def run_report(args) -> int:

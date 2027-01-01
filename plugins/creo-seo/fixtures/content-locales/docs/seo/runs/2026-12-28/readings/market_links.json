@@ -1,0 +1,53 @@
+{
+  "port": "market_links",
+  "spec": 1,
+  "status": "ok",
+  "reason": null,
+  "source": "market data service (mcp)",
+  "access": "mcp",
+  "generated_at": "2027-01-01T10:31:44Z",
+  "data_through": "2026-12-27",
+  "window": null,
+  "caveats": [
+    "estimates of the market data service, not measurements of the site"
+  ],
+  "rows": [
+    {
+      "kind": "competitor",
+      "host": "rival-one.example",
+      "linking_domains": 240
+    },
+    {
+      "kind": "competitor",
+      "host": "rival-two.example",
+      "linking_domains": 180
+    },
+    {
+      "kind": "linked_page",
+      "url": "https://www.example.org/",
+      "linking_domains": 41
+    },
+    {
+      "kind": "linked_page",
+      "url": "https://www.example.org/articles/packing-light/",
+      "linking_domains": 9
+    },
+    {
+      "kind": "linked_page",
+      "url": "https://www.example.org/articles/old-city-map/",
+      "linking_domains": 5
+    }
+  ],
+  "summary": {},
+  "basis": "estimate",
+  "provider": "ahrefs",
+  "scope": "www.example.org",
+  "method": "mcp",
+  "row_limit_hit": false,
+  "units_used": 100,
+  "totals": {
+    "authority": 18,
+    "linking_domains": 60,
+    "backlinks": 210
+  }
+}

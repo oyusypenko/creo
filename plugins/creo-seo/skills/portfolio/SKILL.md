@@ -46,6 +46,11 @@ Add or remove only what the person names. Exit 2: nothing discovered at the
 path, or the label or project is already listed. A project without a contract
 needs `/creo-seo:setup` first. The list is a user-level file of this machine.
 
+With a market data service (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`): read the totals
+of all listed projects in one batched call (the provider's connector file says
+how and what it costs), each project storing its own. The board shows authority,
+linking domains and AI answers as estimates with their data date.
+
 ## Board
 
 ```bash

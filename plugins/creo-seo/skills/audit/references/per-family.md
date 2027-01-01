@@ -14,6 +14,9 @@ each family's page output out of the main conversation.
   - `site structured-data <URL of one page of the family>`
   - `site page <two or three URLs of the family>`
   - `catalog show <ID>` for each id found
+- With a market data service: the family's `market <family>:` lines and the rows
+  of `lists/page-problems.json` for the family (from `market check`). The agent
+  confirms each with an engine command before reporting it.
 - The local rules that concern the family, quoted from the local rules file.
 - What to return: findings with catalog id, level, state, n, URL and one line of
   handling; what was not run and why. No score.
