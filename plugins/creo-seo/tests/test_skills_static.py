@@ -20,8 +20,8 @@ ALL = SKILLS + PHASES + AGENTS + SHARED
 
 WORKFLOWS = {"setup", "next", "doctor", "audit", "baseline", "daily", "geo", "strategy", "weekly",
              "console", "content", "portfolio", "market"}
-# workflows that write project files (the baseline and daily runs write their reports)
-WRITERS = {"setup", "baseline", "daily", "weekly", "strategy", "content"}
+# workflows that write project files (the baseline, daily, audit and geo runs write their reports)
+WRITERS = {"setup", "baseline", "daily", "weekly", "strategy", "content", "audit", "geo"}
 AGENT_TOOLS = {"seo-explorer": {"Read", "Grep", "Glob"},
                "seo-auditor": {"Read", "Grep", "Glob", "Bash"},
                "geo-analyst": {"Read", "Grep", "Glob", "Bash"},

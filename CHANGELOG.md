@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [creo-seo 2.5.0] - 2027-01-01
+
+Readable PDF copies of the reports. The root `creo` plugin stays at 2.0.0.
+
+### Added
+- `report pdf --kind baseline|action-plan|weekly|daily|audit|geo` and `report pdf --file PATH`, with `--run-date`, `--out` and `--html`; the markdown stays the source
+- The baseline PDF: counts at a glance, what was checked, the action plan with what waits for the owner, the report and the findings; marked as a draft while the baseline is open
+- Printing with an installed Chromium-family browser, offline and sandboxed (`CREO_SEO_BROWSER`); an HTML copy when none can print
+- `doctor` line `reports.pdf`
+
+### Changed
+- The baseline and weekly workflows make the PDF; audit and geo save `audit-report.md` and `geo-report.md` in the run folder and make it (they may now write that one file)
+
 ## [creo-seo 2.4.0] - 2027-01-01
 
 Market data is a full source of the baseline and the audit, beside the search

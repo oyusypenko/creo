@@ -1,6 +1,6 @@
 # Creo SEO project contract
 
-Status: schema 1, implemented in `plugins/creo-seo`, engine 2.4.0 (see the status
+Status: schema 1, implemented in `plugins/creo-seo`, engine 2.5.0 (see the status
 section of the implementation plan, `docs/seo-geo/IMPLEMENTATION-PLAN.md` in the
 Creo repository). Part of the SEO + GEO plan (`docs/SEO-GEO-PLAN.md` in the Creo
 repository). Everything added in 2.1.0 is optional: a 2.0 contract stays valid and
@@ -871,6 +871,12 @@ The kind of work of a finding comes from `reference/fix-kinds.toml`: by catalog
 id, then catalog family prefix, then check name, then step. `--kind` of an added
 finding wins. The kinds are `code`, `edge`, `console`, `schedule`, `content`,
 `offsite`, `tracking`, `harness` and `decision`.
+
+The reports are markdown files in the run folder: `report.md` (weekly),
+`daily-report.md`, `baseline-report.md`, `audit-report.md` and `geo-report.md`.
+`report pdf` adds a PDF beside one (and `action-plan.pdf` beside a baseline's),
+printed by an installed Chromium-family browser; the environment variable
+`CREO_SEO_BROWSER` names one. The copies are never read by the engine.
 
 ## 14. Action items
 
