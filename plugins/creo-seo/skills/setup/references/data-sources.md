@@ -58,8 +58,9 @@ Other entries, only when wanted: `[sources.indexnow]` (`access = "api"`,
 Ask whether the project has a third-party SEO data service (a link index, a
 keyword database, a rank tracker, an index of AI citations, a site crawler),
 which one and how it is read. A free tier usually covers only the owner's own
-verified site. Declare each capability it can give, with `provider` and
-`access`, and name the competitors:
+verified site. Ask also whether its project already tracks searches and has the
+search console connected. Declare every capability it can give, with `provider`
+and `access` (`metered = false` where reading is free), and name the competitors:
 
 ```toml
 [sources.market_links]

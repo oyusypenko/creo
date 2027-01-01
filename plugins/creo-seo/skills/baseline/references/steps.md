@@ -124,12 +124,15 @@ checks in `${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`. Pending with a
 `market_*` capability declared. Not read with the reason "undecided": ask the
 owner whether there is such a service and have the contract say it; unattended,
 report it. The numbers are third-party estimates.
-`CLI market plan --routine baseline --run-date D` gives the order: usage, totals,
-linking domains, dead inbound targets, most-linked pages, competitor lists,
+`CLI market plan --routine baseline --run-date D` gives the order: usage, the
+site's own project, totals, linking domains without spam, domains gained and
+lost, dead inbound targets, most-linked pages, competitor lists,
 ranked searches, competing sites when none is named, AI citations and cited
-pages, tracked searches and crawl (not read while there is no project), usage
-again, crawler visits. It names the recipe; exit 1 means the units cap is used up
-(mark the step `not_read` with that reason). Read only, never a tool that changes
+pages, tracked searches and crawl (not read while there is no project), the
+search console connected to the service (all queries, clicks by day), usage
+again, crawler visits. Read every one: a step left out is named by `market check`.
+It names the recipe; exit 1 means the units cap is used up (still do the free
+reads; mark the step `not_read` with that reason when there are none). Read only, never a tool that changes
 the account. Write each record to `<run folder>/records/`, then:
 
 ```bash
@@ -139,7 +142,9 @@ CLI market families --run-date D
 ```
 
 One `data ingest` per capability read (`market_links`, `market_keywords`,
-`market_ranks`, `market_ai`, `market_crawl`). `market check` exits 1 with
+`market_ranks`, `market_ai`, `market_crawl`), and `search_performance` with
+`--variant queries` and `--variant daily`. An open hint such as "not declared"
+goes to the owner with the line to add. `market check` exits 1 with
 findings; with no project yet it adds the item "set up the market data service".
 `lists/crawl-second-opinion.json` is not a finding: confirm a sample with an
 engine command before adding one. Link outreach, the spam share, a refused
@@ -184,4 +189,7 @@ CLI research query-map --run-date D
 
 Exit 3, or status `not_read` in the output, means that list was not read. The
 lists are evidence, not defects: add a finding only for a confirmed problem.
-`analyze opportunity` belongs to the strategy workflow.
+Exclude the days of machine traffic first (`CLI data exclude-days`); take changes
+in clicks and impressions from `analyze loss`, which leaves them out, and name
+the figure with them beside it. `analyze opportunity` belongs to the strategy
+workflow.

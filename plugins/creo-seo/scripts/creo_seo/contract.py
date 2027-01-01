@@ -85,6 +85,7 @@ class Contract:
         self.name: str = site["name"]
         self.url: str = site["url"]
         self.hosts: list[str] = list(site["hosts"])
+        self.closed_hosts: set[str] = {h.lower() for h in site.get("closed_hosts", [])}
         self.stage: str = site["stage"]
         default_locale = site.get("default_locale")
         self.locales: list[str] = list(site.get("locales") or ([default_locale] if default_locale else []))
@@ -232,6 +233,7 @@ def _cross_rules(data: dict, root: Path) -> list[Problem]:
     out += _search_source_rule(data)
     out += _family_rules(data)
     out += _market_rule(data)
+    out += _closed_hosts_rule(data)
     out += _market_command_rule(data)
     out += _repo_rules(data)
     out += _schedule_rule(data)
@@ -250,6 +252,17 @@ def _search_source_rule(data: dict) -> list[Problem]:
     return [Problem("sources", "expected at least one search source (sources.search_performance or "
                                "sources.bing_performance with an access mode other than none) unless "
                                "site.stage is prelaunch")]
+
+
+def _closed_hosts_rule(data: dict) -> list[Problem]:
+    """A closed host is a second host of the site, never the one with the pages."""
+    site = data["site"]
+    own = {h.lower() for h in site["hosts"]}
+    main = (urlsplit(site["url"]).hostname or "").lower()
+    return [Problem(f"site.closed_hosts[{index}]", "expected one of site.hosts other than the host "
+                    "of site.url")
+            for index, host in enumerate(site.get("closed_hosts", []))
+            if host.lower() not in own or host.lower() == main]
 
 
 def _market_rule(data: dict) -> list[Problem]:

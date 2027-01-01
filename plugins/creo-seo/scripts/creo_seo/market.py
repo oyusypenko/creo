@@ -30,10 +30,16 @@ USAGE = "market_usage"
 # The order of a read: (step, capabilities, needs a project, baseline only, what to read).
 STEPS = (
     ("usage", (), False, False, "the account's limits and usage"),
+    ("project", (), False, False,
+     "the site's own project: does it exist, is the search console connected to it, how many "
+     "searches are tracked (stored with the usage)"),
     ("totals", ("market_links", "market_keywords"), False, False,
      "totals for the site and every competitor in one batched read"),
     ("own_linking", ("market_links",), False, False,
-     "the site's linking domains: live, one link per domain, with the spam flag"),
+     "the site's linking domains that are not flagged as spam: live, one row per domain, and "
+     "their number"),
+    ("link_changes", ("market_links",), False, False,
+     "linking domains gained and lost since {since}, without spam, each with the page linked"),
     ("broken_inbound", ("market_links",), False, False,
      "inbound links to pages that do not answer"),
     ("linked_pages", ("market_links",), False, False,
@@ -52,6 +58,17 @@ STEPS = (
     ("usage_again", (), False, False, "usage again; record the difference"),
 )
 NO_PROJECT = "no project in the service yet"
+# The service can hold the site's own search console figures: measured, first-party, and
+# complete where a browser shows one page of a table. (variant, what to read)
+CONSOLE = "search_performance"
+CONSOLE_READS = (
+    ("queries", "every search query of the last 90 days from the search console connected to "
+                    "the service (first-party, measured)"),
+    ("daily", "clicks and impressions by day for the last 112 days from the same console, so "
+                   "that excluded days can be left out of a comparison"))
+NO_CONSOLE = "the search console is not connected to the project in the service"
+FIRST_CHANGES_DAYS = 90  # how far back gained and lost links go when nothing was read before
+NEW_LINKS_SHOWN = 10
 RETRIEVED = "the counts include answers that only retrieved a page, without citing it"
 _AI_ISSUE = re.compile(r"\bAI\b|\bLLM|ai[ _-](bot|crawler|search|agent)", re.IGNORECASE)
 GAP_RATIO = 0.5          # far below: under half of the competitors' median
@@ -65,14 +82,15 @@ LISTS = {"keyword_gap": "lists/keyword-gap.json", "link_gap": "lists/link-gap.js
          "page_problems": "lists/page-problems.json",
          "family_presence": "lists/family-presence.json",
          "crawl_second_opinion": "lists/crawl-second-opinion.json",
-         "lost_links": "lists/lost-links.json"}
+         "lost_links": "lists/lost-links.json", "new_links": "lists/new-links.json",
+         "tracked_searches": "lists/tracked-searches.json"}
 RECIPES = Path(__file__).resolve().parents[2] / "reference" / "console-recipes"
 
 # check name -> catalog id, in the order of the report
 CHECKS = {"market_authority": "TRU-02", "market_spam_domains": "TRU-03",
           "market_broken_inbound": "TRU-04", "market_link_gap": "TRU-05",
           "market_ai_citations": "GEO-06", "market_crawler": "CRW-09",
-          "market_tracked": "MSR-08", "market_link_value": "TRU-06",
+          "market_tracked": "MSR-08", "market_positions": None, "market_link_value": "TRU-06",
           "market_page_problems": "IDX-11", "market_presence": "TRU-07",
           "market_policy": "IDX-12", "market_setup": None,
           "market_gained_links": "TRU-06", "market_lost_links": None}
@@ -80,7 +98,8 @@ CHECKS = {"market_authority": "TRU-02", "market_spam_domains": "TRU-03",
 USES = {"market_authority": ("market_links",), "market_spam_domains": ("market_links",),
         "market_broken_inbound": ("market_links",), "market_link_gap": ("market_links",),
         "market_ai_citations": ("market_ai",), "market_crawler": ("market_crawl",),
-        "market_tracked": ("market_ranks",), "market_link_value": ("market_links",),
+        "market_tracked": ("market_ranks",), "market_positions": ("market_ranks",),
+        "market_link_value": ("market_links",),
         "market_page_problems": ("market_keywords", "market_ai", "market_links"),
         "market_presence": ("market_links", "market_keywords", "market_ai"),
         "market_policy": ("market_links", "market_keywords", "market_ai"),
@@ -253,7 +272,52 @@ def hints(contract, run_date: str) -> list[str]:
             out.append("the service's crawler is refused; the edge decision is the owner's")
         elif found.get("project_exists") and (not crawl or _total(crawl, "pages_crawled") == 0):
             out.append("the service's crawl never ran")
+    if have and found.get("console_connected") is False:
+        out.append(f"{NO_CONSOLE}; connecting it is the owner's act")
+    tracked = found.get("tracked_used")
+    for capability in CAPABILITIES:
+        if have and capability not in ON_DEMAND and contract.source(capability) is None:
+            what = f"; the service tracks {tracked} searches nobody reads" \
+                if capability == "market_ranks" and tracked else ""
+            out.append(f"{capability} is not declared, so it is not read{what}: declare it, or "
+                       'write access = "none"')
     return out
+
+
+def _stored(contract, run_date: str, variant: str) -> str | None:
+    """The newest run that holds this cut of the console's figures."""
+    for day in _runs(contract):
+        env = runstore.load_reading(contract, day, CONSOLE, variant) if day <= run_date else None
+        if env and env.get("status") != "unavailable":
+            return day
+    return None
+
+
+def console_steps(contract, run_date: str) -> list[dict]:
+    """Console figures read through the service, where no script already reads the console."""
+    access = (contract.source(CONSOLE) or {}).get("access")
+    if access not in ("browser", "mcp", "csv") or not any(
+            contract.source(c)["access"] == "mcp" for c in declared(contract)):
+        return []
+    found = usage(contract, run_date) or {}
+    why = NO_PROJECT if found.get("project_exists") is False else \
+        NO_CONSOLE if found.get("console_connected") is False else None
+    steps = []
+    for variant, text in CONSOLE_READS:
+        last = _stored(contract, run_date, variant)
+        if last and (date.fromisoformat(run_date) - date.fromisoformat(last)).days < REFRESH_DAYS:
+            continue
+        steps.append({"step": f"console_{variant}", "capabilities": [CONSOLE], "not_read": why,
+                      "read": f"{text}: data ingest {CONSOLE} --variant {variant}"})
+    return steps
+
+
+def changes_since(contract, run_date: str) -> str:
+    """From when gained and lost links are read: the reading before, else a fixed time back."""
+    before = (date.fromisoformat(run_date) - timedelta(days=1)).isoformat()
+    last = latest(contract, "market_links", before, max_age=None)
+    return last["run_date"] if last else (
+        date.fromisoformat(run_date) - timedelta(days=FIRST_CHANGES_DAYS)).isoformat()
 
 
 def plan(contract, run_date: str, routine: str = "baseline") -> dict:
@@ -271,8 +335,9 @@ def plan(contract, run_date: str, routine: str = "baseline") -> dict:
             continue
         source = contract.source(capability)
         last = latest(contract, capability, run_date, max_age=None)
-        # The audit uses a stored reading as long as the checks accept it.
-        wait = FRESH_DAYS + 1 if routine == "audit" else REFRESH_DAYS
+        # The audit uses a stored reading as long as the checks accept it; a free one is renewed.
+        wait = FRESH_DAYS + 1 if routine == "audit" and metered(contract, capability) \
+            else REFRESH_DAYS
         next_day = None if last is None else (
             date.fromisoformat(last["run_date"]) + timedelta(days=wait)).isoformat()
         reads.append({"capability": capability, "access": source["access"],
@@ -290,19 +355,26 @@ def plan(contract, run_date: str, routine: str = "baseline") -> dict:
     no_project = (usage(contract, run_date) or {}).get("project_exists") is False
     due = [r["capability"] for r in reads if r["due"]]
     steps = []
+    console = console_steps(contract, run_date)
     for name, capabilities, project, baseline_only, text in STEPS:
         mine = [c for c in capabilities if c in (due if routine == "audit" else chosen)]
         if name == "competing_sites" and (named or routine == "weekly"):
             continue
-        if routine == "audit" and not due:
+        if name == "project" and routine == "daily":
             continue
+        if routine == "audit" and not due and not (name == "project" and console):
+            continue  # the console reads need the project, and cost nothing
         if not chosen or (capabilities and not mine) or (baseline_only and routine != "baseline"):
             continue
-        steps.append({"step": name, "capabilities": mine, "read": text,
+        steps.append({"step": name, "capabilities": mine,
+                      "read": text.format(since=changes_since(contract, run_date)),
                       "not_read": NO_PROJECT if project and no_project else None})
     logs = contract.source("crawler_logs") or {}
     if routine == "daily":
         steps = _daily_steps(contract, steps)
+    else:  # free and first-party: read even when every metered reading is still good
+        last = [s for s in steps if s["step"] == "usage_again"]
+        steps = [s for s in steps if s not in last] + console + last
     if steps and logs.get("access") == "mcp" and routine in ("baseline", "audit"):
         steps.append({"step": "crawler_visits", "capabilities": ["crawler_logs"],
                       "read": "crawler visits with their status codes (first-party, measured): "
@@ -426,9 +498,14 @@ def _authority(links: dict | None, out: _Result) -> None:
 def _spam(links: dict | None, out: _Result) -> None:
     check = "market_spam_domains"
     spam, total = _total(links, "spam_domains"), _total(links, "linking_domains")
+    real = _total(links, "real_linking_domains")
+    if spam is None and real is not None and total is not None:
+        spam = max(total - real, 0)
     if spam is None:  # count the flags on the site's own linking domains
-        flagged = [r["spam"] for r in _own(links, "linking_domain") if r.get("spam") is not None]
-        if flagged:
+        flagged = list({r["domain"]: r["spam"] for r in _own(links, "linking_domain")
+                        if r.get("spam") is not None and r.get("change") != "lost"}.values())
+        # A list without one flagged domain, shorter than the total, was read without spam.
+        if flagged and (any(flagged) or total is None or total <= len(flagged)):
             spam, total = sum(flagged), len(flagged)
     if spam is None or not total:
         return out.unread(check, _no_reading("market_links") if links is None else
@@ -501,7 +578,8 @@ def _theirs(contract, env: dict | None, kind: str) -> dict[str, list[dict]]:
 def _computed_link_gap(contract, links: dict | None) -> list[dict] | None:
     """Domains that link to two or more competitors and are not in the site's own list."""
     theirs = _theirs(contract, links, "linking_domain")
-    own = {r["domain"].lower() for r in _own(links, "linking_domain", contract)}
+    own = {r["domain"].lower() for r in _own(links, "linking_domain", contract)
+           if r.get("change") != "lost"}
     if len(theirs) < 2 or not (own or _total(links, "linking_domains") == 0):
         return None
     found: dict[str, dict] = {}
@@ -657,6 +735,35 @@ def _tracked(contract, env: dict | None, out: _Result) -> None:
         out.passed(check)
 
 
+def _positions(env: dict | None, out: _Result) -> list[dict] | None:
+    """Every tracked search with its position; none found is a content gap, not a fault."""
+    check = "market_positions"
+    if not _was_read(env, "tracked", "tracked"):
+        out.unread(check, _no_reading("market_ranks"))
+        return None
+    rows = sorted(({k: r.get(k) for k in ("keyword", "position", "previous_position", "url",
+                                          "volume", "country")} for r in _rows(env, "tracked")),
+                  key=lambda r: (r["position"] is None, r["position"] or 0,
+                                 -(r["volume"] or 0), r["keyword"]))
+    out.passed(check)
+    absent = [r["keyword"] for r in rows if r["position"] is None]
+    if absent:
+        more = f" and {len(absent) - 5} more" if len(absent) > 5 else ""
+        out.add(check, "info", f"{len(absent)} of {len(rows)} tracked searches show no position "
+                f"(estimate): {', '.join(absent[:5])}{more}; the list for the strategy is "
+                f"{LISTS['tracked_searches']}", _evidence(env, "market_ranks"))
+    return rows
+
+
+def _name_undeclared(contract, out: _Result) -> None:
+    """An undeclared capability is the reason a check was not read: say that instead."""
+    for row in out.findings:
+        needs = USES.get(row["id"], ())
+        if row["state"] == "not_read" and needs and not set(needs) & set(declared(contract)):
+            row["message"] = (f"{row['id']}: not read: {', '.join(needs)} "
+                              "not declared in the contract")
+
+
 def _console_links(contract, links: dict | None, run_date: str, out: _Result) -> dict:
     """The console's count and the service's, side by side; a note, never a finding."""
     console = latest(contract, "links", run_date)
@@ -749,6 +856,7 @@ def check(resolved, run_date: str, *, base: str | None = None) -> dict:
         out.unread("market_tracked", NO_PROJECT)
     else:
         _tracked(contract, readings["market_ranks"], out)
+    tracked = _positions(readings["market_ranks"], out)
     if no_project:
         where = setup_file(contract)
         out.add("market_setup", "warn", "set up the market data service"
@@ -763,6 +871,10 @@ def check(resolved, run_date: str, *, base: str | None = None) -> dict:
     market_joined.presence_check(table, out)
     market_joined.gained_links(contract, view, links, out)
     lost = market_joined.lost_links(resolved, links, out)
+    gained = market_joined.new_links(links)
+    _name_undeclared(contract, out)
+    out.notes += [f"the service may hold this and it was not read: {s['read']}"
+                  for s in console_steps(contract, run_date) if not s["not_read"]]
     counts = _console_links(contract, links, run_date, out)
     lists = {}
     newest = max((e for e in readings.values() if e), default={},
@@ -777,7 +889,8 @@ def check(resolved, run_date: str, *, base: str | None = None) -> dict:
                             ("link_gap", gap, links), ("broken_inbound", broken, links),
                             ("page_problems", pages, newest),
                             ("crawl_second_opinion", opinion, crawl),
-                            ("lost_links", lost, links)):
+                            ("lost_links", lost, links), ("new_links", gained, links),
+                            ("tracked_searches", tracked, readings["market_ranks"])):
         if rows is None:
             continue
         lists[name] = _save_list(contract, run_date, name, rows, env, env.get("row_limit_hit"))
@@ -861,7 +974,24 @@ def _links_lines(contract, env: dict | None) -> list[str]:
               for h in contract.market.get("competitors", [])]
     lines.append(f"  new {_shown(_total(env, 'new_linking_domains'))}, lost "
                  f"{_shown(_total(env, 'lost_linking_domains'))} linking domains [{tag}]")
+    if _total(env, "real_linking_domains") is not None:
+        lines.append(f"  not flagged as spam: {_total(env, 'real_linking_domains')} linking "
+                     f"domains [{tag}]")
+    gained = market_joined.new_links(env) or []
+    lines += [f"  new: {r['domain']}, authority {_shown(r['authority'])}"
+              + (f", links to {r['url']}" if r["url"] else "") + f" [{tag}]"
+              for r in gained[:NEW_LINKS_SHOWN]]
+    if len(gained) > NEW_LINKS_SHOWN:
+        lines.append(f"  and {len(gained) - NEW_LINKS_SHOWN} more new linking domains")
     return lines
+
+
+def _placed(env: dict | None) -> list[str]:
+    rows = _rows(env, "tracked")
+    if not rows:
+        return []
+    placed = sum(r.get("position") is not None for r in rows)
+    return [f"Tracked searches with a position: {placed} of {len(rows)} [{_tag(env)}]"]
 
 
 def _moves(env: dict) -> list[str]:
@@ -1055,7 +1185,7 @@ def report(contract, run_date: str) -> tuple[dict, list[str]]:
         lines += [] if gap else [f"  none [{_tag(keywords)}]"]
     lines += ["AI answers by assistant, cited or retrieved:" if _total(
                   readings.get("market_ai"), "includes_retrieved") else "AI citations by assistant:", *_ai_lines(readings.get("market_ai")),
-              "Tracked searches that moved:", *(_moves(ranks) if ranks else ["  not read"]),
+              *_placed(ranks), "Tracked searches that moved:", *(_moves(ranks) if ranks else ["  not read"]),
               "Crawl:"]
     if crawl is None:
         lines.append("  not read")

@@ -91,6 +91,13 @@
               }
             }
           }
+        },
+        "volume": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
         }
       }
     }

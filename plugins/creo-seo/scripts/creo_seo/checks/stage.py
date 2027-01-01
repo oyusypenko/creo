@@ -175,7 +175,7 @@ def opening(context: Context) -> list[dict]:
         elif rules is not None:
             searchers = ["*", *(c["token"] for c in matrix() if c["class"] == "search")]
             blocked = [a for a in searchers if not rules.is_allowed(a, "/")]
-            if blocked:
+            if blocked and not context.no_pages(host):
                 add("fail", f"still closed by robots.txt for {', '.join(blocked)}", robots_url)
         main = host == urlsplit(context.view.public_origin).hostname
         if main and not (rules and rules.sitemaps):
@@ -183,7 +183,7 @@ def opening(context: Context) -> list[dict]:
         home = context.page(context.origin(host) + "/")
         if not home.read:
             add("fail", f"not read: {home.facts['reason']}", home.url, "not_read")
-        else:
+        elif not context.no_pages(host):
             if home.status != 200:
                 add("fail", f"the home address answers {home.status}", home.url)
             for source in live.noindex_sources(home.facts):

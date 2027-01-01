@@ -67,9 +67,10 @@ Run all parts for `all` or no argument, else the named part and the report.
 
 1. `engine market plan --routine baseline` (`weekly` in a weekly run). Read
    usage first and store it with `engine data ingest market_usage`. Exit 1:
-   nothing is left of the cap; skip to step 4.
+   nothing is left of the cap; do only the free reads, then step 3.
 2. Read in the order it prints, for the capabilities it lists as due, following
-   the recipe it names, write the record into the run folder, then
+   the recipe it names (the search console connected to the service is stored as
+   `search_performance`, variants `queries` and `daily`), write the record into the run folder, then
    `engine data ingest <capability> --file <record.json>`. A refused record
    (exit 1) is fixed by leaving out what was refused, never by renaming it.
 3. Read usage again, then `engine market check`. For each catalog id run `engine catalog show <ID>`

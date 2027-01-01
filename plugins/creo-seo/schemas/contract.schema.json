@@ -33,6 +33,14 @@
           },
           "minItems": 1
         },
+        "closed_hosts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*\\.)?[A-Za-z0-9.-]+$",
+            "x-pattern-hint": "a host name without scheme, port or path"
+          }
+        },
         "stage": {
           "type": "string",
           "enum": [

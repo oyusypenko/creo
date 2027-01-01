@@ -357,6 +357,8 @@ def gained_links(contract, view, links: dict | None, out) -> None:
         r["url"] for r in (links or {}).get("rows", [])
         if r.get("kind") == "linking_domain" and r.get("change") == "new" and r.get("url")))
     if not targets:
+        if (links or {}).get("totals", {}).get("new_linking_domains") == 0:
+            return out.passed(check)
         return out.unread(check, "the reading names no target page of a new link")
     unread = 0
     for url in targets[:GAINED_CAP]:
@@ -370,7 +372,7 @@ def gained_links(contract, view, links: dict | None, out) -> None:
         elif live.noindex_sources(facts):
             problem = "is marked noindex"
         if problem:
-            out.add(check, "fail", f"a page that gained a link this week {problem}", url,
+            out.add(check, "fail", f"a page that gained a link {problem}", url,
                     state="measured", family=getattr(contract.family_for(url), "id", None))
     if unread < len(targets[:GAINED_CAP]):
         out.passed(check)
@@ -381,12 +383,25 @@ def gained_links(contract, view, links: dict | None, out) -> None:
                          f"(cap {GAINED_CAP})")
 
 
+def new_links(links: dict | None) -> list[dict] | None:
+    """Linking domains gained since the reading before, without the flagged ones."""
+    rows = [r for r in (links or {}).get("rows", []) if r.get("kind") == "linking_domain"
+            and r.get("change") == "new" and not r.get("host") and not r.get("spam")]
+    if not rows and (links or {}).get("totals", {}).get("new_linking_domains") != 0:
+        return None
+    return sorted(({"domain": r["domain"], "authority": r.get("authority"), "url": r.get("url")}
+                   for r in rows), key=lambda r: (-(r["authority"] or 0), r["domain"]))
+
+
 def lost_links(resolved, links: dict | None, out) -> list[dict] | None:
     """Lost linking domains above the authority threshold: the owner's list."""
     check = "market_lost_links"
     rows = [r for r in (links or {}).get("rows", [])
             if r.get("kind") == "linking_domain" and r.get("change") == "lost"]
     if not rows:
+        if (links or {}).get("totals", {}).get("lost_linking_domains") == 0:
+            out.passed(check)
+            return []
         out.unread(check, "the reading lists no lost linking domain")
         return None
     floor = resolved.effective["policy"]["market_lost_link_authority"]

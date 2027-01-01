@@ -244,6 +244,17 @@ class Context:
                 self.cache[key] = (None, None, url)
         return self.cache[key]
 
+    def no_pages(self, host: str) -> str | None:
+        """Why this host may stay closed to crawlers, or None when it has pages to show."""
+        key = ("no_pages", host)
+        if key not in self.cache:
+            why = live.serves_no_pages(self.contract, self.view, host)
+            if why and host.lower() not in self.contract.closed_hosts and any(
+                    urlsplit(e.loc).hostname == host.lower() for e in self.sitemaps.urls):
+                why = None  # a sitemap lists pages on it
+            self.cache[key] = why
+        return self.cache[key]
+
     @property
     def sitemaps(self):
         if "sitemaps" not in self.cache:

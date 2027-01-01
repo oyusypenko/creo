@@ -61,31 +61,35 @@ def crawler_classes(context: Context) -> list[dict]:
         _, rules, url = context.robots(host)
         if rules is None:
             continue
+        closed = None
+        if not all(rules.is_allowed(c["token"], "/") for c in matrix() if c["class"] in CLASSES):
+            closed = context.no_pages(host)
+        if closed:
+            out.append(finding("robots_classes", "info", f"{host} keeps crawlers out and has no "
+                               f"pages to show them ({closed}): nothing to fix, as long as public "
+                               "pages carry their content without it", url=url))
+            continue
         for name in CLASSES:
             tokens = [c["token"] for c in matrix() if c["class"] == name]
             blocked = [t for t in tokens if not rules.is_allowed(t, "/")]
             wanted = chosen.get(name)
             if wanted == "allow" and blocked:
-                out.append(finding("robots_classes", "fail", f"the owner allows {name} crawlers, "
-                                   f"robots.txt blocks: {', '.join(blocked)}",
+                out.append(finding("robots_classes", "fail", f"{host}: the owner allows {name} "
+                                   f"crawlers, robots.txt blocks: {', '.join(blocked)}",
                                    url=url, catalog="GEO-05"))
             elif wanted == "block" and len(blocked) < len(tokens):
                 open_ones = [t for t in tokens if t not in blocked]
-                out.append(finding("robots_classes", "warn", f"the owner blocks {name} crawlers, "
-                                   f"robots.txt leaves open: {', '.join(open_ones)}",
+                out.append(finding("robots_classes", "warn", f"{host}: the owner blocks {name} "
+                                   f"crawlers, robots.txt leaves open: {', '.join(open_ones)}",
                                    url=url, catalog="GEO-05"))
             elif wanted is None and name == "search" and blocked:
-                out.append(finding("robots_classes", "fail", "search crawlers blocked with no "
-                                   f"recorded decision: {', '.join(blocked)}",
+                out.append(finding("robots_classes", "fail", f"{host}: search crawlers blocked with "
+                                   f"no recorded decision: {', '.join(blocked)}",
                                    url=url, catalog="GEO-05"))
             elif wanted is None:
                 state = f"blocks {', '.join(blocked)}" if blocked else "allows all of them"
-                out.append(finding("robots_classes", "info", f"owner has not chosen for {name} "
-                                   f"crawlers; robots.txt {state}", url=url, catalog="GEO-05"))
-        for agent in ("Googlebot", "Bingbot"):
-            if not rules.is_allowed(agent, "/") and chosen.get("search") != "block":
-                out.append(finding("robots_classes", "fail", f"{agent} is blocked from the site "
-                                   "root", url=url))
+                out.append(finding("robots_classes", "info", f"{host}: owner has not chosen for "
+                                   f"{name} crawlers; robots.txt {state}", url=url, catalog="GEO-05"))
     return out
 
 

@@ -12,6 +12,7 @@ Engine <version>, stage <stage>. Data dates: Google <date>, Bing <date>.
 
 ## What changed in the numbers
 - <metric>: <now> vs <before> (<state>, n where sampled)
+  (excluded days left out on both sides; with them: <now> vs <before>)
 
 ## Market data (third-party estimates)
 - <reading>: <what changed or what `market check` found>, estimate, data <date>

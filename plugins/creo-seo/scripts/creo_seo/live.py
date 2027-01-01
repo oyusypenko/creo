@@ -109,6 +109,32 @@ def _facts(page: PageFacts) -> dict:
     return data
 
 
+def serves_no_pages(contract, view: View, host: str) -> str | None:
+    """Why crawlers may be kept out of a second host: it has no pages for people.
+
+    An API or a tool server answers with data, or with nothing at its root. None: the host
+    serves pages, or nothing shows that it does not (a refused or failed request is no proof).
+    """
+    host = host.lower()
+    if host == (urlsplit(view.public_origin).hostname or "").lower():
+        return None
+    if host in contract.closed_hosts:
+        return "site.closed_hosts names it as closed on purpose"
+    url = f"{urlsplit(view.public_origin).scheme}://{host}/"
+    try:
+        response, _ = get(url, view)
+    except (FetchRefused, FetchError):
+        return None
+    status, kind = response.status, response.headers.get("content-type", "").split(";")[0].strip()
+    if status in (403, 429) or status >= 500:
+        return None
+    if status in (401, 404, 405, 410):
+        return f"its root address answers {status}"
+    if status == 200 and kind and "html" not in kind.lower():
+        return f"its root address answers with {kind}, not a page"
+    return None
+
+
 def page_facts(url: str, policy: FetchPolicy, user_agent: str | None = None, *,
                view: View | None = None) -> dict:
     """Status, redirects, headers and PageFacts of one URL.

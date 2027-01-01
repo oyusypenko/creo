@@ -76,6 +76,18 @@ def from_tables(tables: list[dict]) -> dict:
     return raw
 
 
+def from_reading(env: dict) -> dict:
+    """The query rows of a stored reading; its page rows when it has them."""
+    def rows(name: str) -> list[dict]:
+        return [{name: r[name], **{m: r.get(m) for m in ("clicks", "impressions", "position")}}
+                for r in env.get("rows") or []
+                if r.get("breakdown") == name and r.get(name) and not r.get("date")]
+
+    cut = any(str(c).startswith("truncated") for c in env.get("caveats") or [])
+    return {"query_page": [], "query": rows("query"), "page": rows("page"),
+            "truncated": ["the stored reading"] if cut else []}
+
+
 def _total(values: list) -> int | float | None:
     return None if any(v is None for v in values) else sum(values)
 

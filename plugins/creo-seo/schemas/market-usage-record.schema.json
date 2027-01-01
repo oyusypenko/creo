@@ -97,6 +97,12 @@
     "key_expiry_date": {
       "type": "string",
       "format": "date"
+    },
+    "console_connected": {
+      "type": [
+        "boolean",
+        "null"
+      ]
     }
   }
 }

@@ -20,7 +20,8 @@ owner does it.
 
 ### Step 3. Declare it in the contract
 - Who: agent, confirmed by the owner. Where: repository. Stage: 2. Approval: owner.
-- `sources.market_*` (provider, access, `metered`), `[market].competitors`,
+- All five `sources.market_*` (provider, access; `metered = false` on
+  `market_ranks`, whose reads are free), `[market].competitors`,
   `units_per_month`, `ai_checks_per_month`, `rows_per_list`.
 - Reports about a host need no project on a paid plan; the free tier covers
   only verified own sites.
@@ -88,6 +89,12 @@ owner does it.
   changes: an action-plan item). The record, file or tag must stay.
 - Check: `ownership_verified: true` in the next usage record.
 
+### Step 10a. Connect the search console (optional, recommended)
+- Who: owner. Where: browser, project settings. Stage: 4. Approval: owner.
+- Gives the service read access to that console account. In return the audit gets
+  every search query and daily figures, free of units.
+- Check: `console_connected: true` in the next usage record.
+
 ### Step 11. Leave the provider's IndexNow submission off
 - Who: owner. Where: browser. Stage: 4. Approval: owner.
 - When the project pings IndexNow through the engine there is one sender and
@@ -121,10 +128,11 @@ owner does it.
 | 8 AI-visibility report | `market.ai_report.create`, `market.ai_prompts.set` | 6 |
 | 9 Crawl | `market.crawl.schedule` | 5 |
 | 10 Verification | owner | 4 |
+| 10a Search console | owner | 4 |
 | 11 IndexNow off | owner | 4 |
 | 12 Analytics script | owner | 5 |
 | 13 Alerts | owner | 7 |
 
-Never, whatever is asked: delete a project, report or tracked data; connect the
-service to a search console or another account; import projects from one;
+The engine never does, whatever is asked: delete a project, report or tracked
+data; connect the service to a search console or another account; import projects from one;
 verify through DNS; invite or change members.

@@ -16,7 +16,7 @@ with the week's evidence under the contract's `runs_dir`.
 | `timezone` | As the console states it; `unknown` if not stated |
 | `retrieved_at` | UTC time of the read |
 | `data_through` | Last date with data (the data date) |
-| `method` | `page text`, `embedded series`, `table cells`, `screenshot`, `export file` |
+| `method` | `page text`, `embedded series`, `table cells`, `screenshot`, `export file`, `connector` (read through a connected server) |
 | `rows_seen` | Rows you actually collected |
 | `rows_reported` | The count the console states; empty if it states none |
 | `truncated` | `true`, `false` or `unknown` |

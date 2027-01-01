@@ -25,6 +25,7 @@ CATALOG_STEPS = {
     "crawled": ("IDX-04", "IDX-05", "IDX-07", "IDX-10"),
     "kept": ("IDX-01", "IDX-09", "CNT-01", "CNT-02", "CNT-03", "CNT-04", "CNT-05", "CNT-07"),
 }
+DAILY_LAG = 3
 SERIES = (  # source, capability, metrics
     ("google", "search_performance", ("impressions", "clicks")),
     ("bing", "bing_performance", ("impressions", "clicks")),
@@ -76,6 +77,11 @@ def sources(contract, run_date: str, today: date, since: date | None) -> list[di
             out.append(item(f"loss-source:{name}", state=NOT_READ, evidence=None, source=name,
                             reason=f"no stored {capability} reading", metrics={}))
             continue
+        # Totals may be a day or two newer than the daily rows the windows are summed from.
+        daily = windows.data_date([r for r in readings
+                                   if any(x.get("breakdown") == "date" for x in r.rows)])
+        if daily and daily < end and (end - daily).days <= DAILY_LAG:
+            end = daily
         lengths = list(LENGTHS)
         extra = _since_length(end, since)
         if extra and extra not in lengths:

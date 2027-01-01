@@ -252,6 +252,13 @@
           "null"
         ],
         "minimum": 0
+      },
+      "real_linking_domains": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
       }
     }
   }

@@ -430,11 +430,11 @@ Third-party market data: estimates of a data service, never measurements of the 
 `data ingest market_<links|keywords|ranks|ai|crawl|usage> --file RECORD.json` (exit 1: refused, nothing stored),
 or `data pull market_<name>` through a project adapter when access is `command`.
 - `market plan` - what one routine reads, in order; recipe, units and AI checks used and left, open set-up
-  steps [t]. Options: `--routine baseline|audit|weekly|daily` (default baseline; audit reads again only what
+  steps, also console figures the service holds (free, `search_performance` variants `queries`, `daily`) [t]. Options: `--routine baseline|audit|weekly|daily` (default baseline; audit reads again only what
   is older than 35 days; daily reads only unmetered capabilities), `--today D`, `--run-date D`
 - `market check` - judge the readings, and fetch linked, ranking and cited pages (at most 50 a run); write
   checks/market.json and lists/keyword-gap.json, link-gap.json, broken-inbound.json, page-problems.json,
-  family-presence.json, crawl-second-opinion.json; prints the readings each check used and their age [rt]. Options: `--today D`, `--run-date D`, `--base URL` (the local copy standing in for the site)
+  family-presence.json, crawl-second-opinion.json, tracked-searches.json, new-links.json, lost-links.json; prints the readings each check used and their age [rt]. Options: `--today D`, `--run-date D`, `--base URL` (the local copy standing in for the site)
 - `market order --urls FILE` - URLs of equal priority, most linking domains first (estimate) [t]
 - `market families` - per page family: listed in sitemaps, indexed (when read), searches ranked, linking
   domains, AI-cited pages [rt]. Options: `--today D`, `--run-date D`, `--base URL`

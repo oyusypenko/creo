@@ -132,8 +132,9 @@ def to_reading(resolved, record: dict, excluded: dict[str, str]) -> dict:
     source = resolved.contract.source(capability) or {}
     access = source.get("access")
     metrics = METRICS.get(capability, {})
-    label = "mcp" if access == "mcp" else "browser"
-    caveats = [MCP_CAVEAT if access == "mcp" else CAVEAT]
+    connected = access == "mcp" or record["method"] == "connector"
+    label = "mcp" if connected else "browser"
+    caveats = [MCP_CAVEAT if connected else CAVEAT]
     declared = source.get("property") or source.get("site")
     if declared and record.get("property") and record["property"] != declared:
         caveats.append("the property in the record differs from the contract's")

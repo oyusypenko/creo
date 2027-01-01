@@ -185,17 +185,19 @@ def _robots_url(view, url: str | None) -> str:
 
 
 def _robots_findings(contract, parsed, url: str, lost_level: str,
-                     closed_otherwise: bool = False) -> list[dict]:
+                     closed_otherwise: bool = False, no_pages: str | None = None) -> list[dict]:
     """``closed_otherwise``: the shared rule (checks.stage.closed_by) already found
-    the site closed, so an open robots.txt is no finding."""
+    the site closed, so an open robots.txt is no finding. ``no_pages``: why this host has
+    nothing for crawlers, so a closed robots.txt is none either."""
     out = []
+    host = urlsplit(url).hostname
     closed = _closed_expected(contract)
     for agent in () if closed and closed_otherwise else GENERAL_AGENTS:
         allowed = parsed.is_allowed(agent, "/")
         if closed and allowed:
             out.append(_finding("fail", "LCH-01", f"prelaunch site is open to {agent}", url))
-        elif not closed and not allowed and contract.stage != "prelaunch":
-            out.append(_finding("fail", None, f"{agent} is blocked from the site root", url))
+        elif not closed and not allowed and not no_pages and contract.stage != "prelaunch":
+            out.append(_finding("fail", None, f"{agent} is blocked from the root of {host}", url))
     for agent in parsed.groups:
         lost = parsed.lost_rules(agent)
         if lost:
@@ -240,7 +242,13 @@ def run_robots(args) -> int:
         state = ", ".join(f"{p} {'allowed' if ok else 'blocked'}" for p, ok in row["allowed"].items())
         lines.append(f"  {agent} (group {row['group'] or 'none'}): {state}")
     lines += [f"sitemap: {s}" for s in parsed.sitemaps]
-    return _emit(args, contract, "robots", data, _robots_findings(contract, parsed, url, "warn"), lines)
+    why = None
+    if not all(parsed.is_allowed(agent, "/") for agent in GENERAL_AGENTS):
+        why = live.serves_no_pages(contract, view, urlsplit(url).hostname)
+    if why:
+        lines.append(f"closed to crawlers and has no pages to show them ({why}): nothing to fix")
+    return _emit(args, contract, "robots", data,
+                 _robots_findings(contract, parsed, url, "warn", no_pages=why), lines)
 
 
 # -- sitemaps ---------------------------------------------------------------
