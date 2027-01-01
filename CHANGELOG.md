@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [creo-seo 2.7.0] - 2027-01-01
+
+### Added
+- Baseline, audit and weekly read what the data service already holds of the site: every search query and daily clicks from a connected search console (free, measured), all tracked searches with and without a position, and linking domains gained and lost
+- Lists `tracked-searches.json` and `new-links.json`; `market report` shows both
+- `market plan` names a `market_*` capability the contract leaves out, and `market check` names a free console read that was not done
+- `research query-map` works from a stored query list, so a console read in a browser no longer needs an export file
+- `site.closed_hosts`: hosts the owner keeps closed to crawlers, such as an API
+
+### Changed
+- The site's linking domains are read without the ones flagged as spam, so spam no longer fills the list
+- The report compares clicks and impressions without excluded days, and gives both figures
+
+### Fixed
+- An API or tool server that blocks crawlers in robots.txt was reported as a failure of the site; a host without pages is now a note, and messages name the host
+- A blocked Googlebot or Bingbot was reported twice for one host
+- The row limit could drop gained and lost links from a record
+- A lost link still counted as an existing one in the link gap
+- "No link was gained" or "lost" was reported as not read
+- `analyze loss` read nothing when the console total was a day newer than the daily figures
+
 ## [creo-seo 2.6.1] - 2027-01-01
 
 ### Added

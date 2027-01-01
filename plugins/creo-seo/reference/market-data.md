@@ -45,7 +45,7 @@ service = "none"                  # there is no such service
 | `market_links` | competitor, linking_domain, linked_page, broken_inbound, link_gap | TRU-02 authority, TRU-03 spam domains, TRU-04 dead targets, TRU-05 link gap, TRU-06 link value lost |
 | `market_keywords` | competitor, top_page, ranked, gap, competing_site | keyword gap list, IDX-11 unusable ranking pages, competitor suggestions |
 | `market_ai` | assistant, competitor, cited_page | GEO-06 citations behind, IDX-11 unusable cited pages |
-| `market_ranks` | tracked | MSR-08 target searches |
+| `market_ranks` | tracked | MSR-08 target searches; the list of all tracked searches with and without a position |
 | `market_crawl` | issue (with up to ten URLs) | CRW-09 crawler refused, the second opinion |
 | `market_serp` | keyword, question, result, ai_source (one reading per target search; public result hosts only) | content research |
 | `market_usage` | one row | the units left; `market_setup` when no project exists |
@@ -65,11 +65,27 @@ adapter IDX-12 is not read, and a page excluded on purpose may show in TRU-06 or
 IDX-11. `market check` says for every check which readings it used and how old
 each is. Lists are in the run folder under `lists/`: `page-problems.json`,
 `family-presence.json`, `crawl-second-opinion.json`, `keyword-gap.json`,
-`link-gap.json`, `broken-inbound.json`.
+`link-gap.json`, `broken-inbound.json`, `tracked-searches.json`, `new-links.json`,
+`lost-links.json`.
 
 The ranking of `analyze opportunity` and `analyze queue` takes two columns from
 the readings, both estimates: the search volume of the family's keyword gap and
 the linking domains of the page. They only break ties.
+
+## The site's own figures in the service
+
+A service project can hold a connected search console and tracked searches.
+`market plan` asks for both in every baseline, audit and weekly run, before
+anything is called missing.
+
+- The console's figures are measured, not estimates: capability
+  `search_performance`, variants `queries` (all searches) and `daily`. Asked for
+  when the console is read by browser, connector or export; a script already
+  reads everything. They feed `research query-map` and `analyze loss`.
+- An undeclared `market_*` capability is named by `market plan`: what the service
+  has and the contract leaves out is not read.
+- Links flagged as spam fill a list fast: the own list is read without them, and
+  their share is the total less `real_linking_domains`.
 
 ## Where market data is used
 
@@ -107,7 +123,8 @@ make no finding.
 
 After the reads: `market check`, then `market families`. When
 `sources.crawler_logs.access = "mcp"` the plan also lists crawler visits: these
-are first-party and measured, stored with `data ingest crawler_logs`.
+are first-party and measured, stored with `data ingest crawler_logs`. Free reads
+(`metered = false`) are renewed after 7 days, also in an audit.
 
 ## Budget
 

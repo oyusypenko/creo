@@ -137,11 +137,12 @@ def usage_reading(record: dict, access: str) -> dict:
 
 
 def capped(record: dict, limit: int) -> tuple[dict, bool]:
-    """The record with at most ``limit`` rows in each list (kind and host); was any cut?"""
+    """The record with at most ``limit`` rows in each list (kind, host, change); was any cut?"""
     seen: dict[tuple, int] = {}
     rows = []
     for row in record["rows"]:
-        key = (row["kind"], str(row.get("host", "")).lower(), str(row.get("assistant", "")))
+        key = (row["kind"], str(row.get("host", "")).lower(), str(row.get("assistant", "")),
+               str(row.get("change", "live")))
         seen[key] = seen.get(key, 0) + 1
         if seen[key] <= limit:
             rows.append(row)

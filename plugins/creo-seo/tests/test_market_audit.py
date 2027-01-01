@@ -276,7 +276,7 @@ def test_the_audit_routine_reads_only_what_is_old_and_within_the_cap(project, tm
     plan = market.plan(contract, TODAY, "audit")
     due = {r["capability"] for r in plan["reads"] if r["due"]}
     assert due == {"market_ranks", "market_crawl"}
-    assert {c for s in plan["steps"] for c in s["capabilities"]} == due
+    assert {c for s in plan["steps"] for c in s["capabilities"]} == due | {market.CONSOLE}
     later = market.plan(contract, "2027-02-20", "audit")
     assert all(r["due"] for r in later["reads"])
     assert ingest(project, tmp_path, "market_ranks", record({}, [], units_used=5000)) == 0

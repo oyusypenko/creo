@@ -108,6 +108,20 @@ def _finish(args, contract, run_date: str, name: str, env: dict, lines: list[str
     return 3 if failed else 0
 
 
+def _stored_queries(contract, run_date: str):
+    """The fullest query list among the readings of the last 35 days."""
+    from .. import market
+    from ..analyze import windows
+    oldest = (date.fromisoformat(run_date) - timedelta(days=market.FRESH_DAYS)).isoformat()
+
+    def count(reading) -> int:
+        return sum(r.get("breakdown") == "query" for r in reading.rows)
+
+    found = [r for r in windows.load(contract, "search_performance", run_date)
+             if r.run_date >= oldest and count(r)]
+    return max(found, key=count, default=None)
+
+
 def _export_help(contract, run_date: str) -> str:
     folder = runstore.run_dir(contract, run_date) / "exports"
     return ("in Search Console open Performance, Search results, set the date range to the last "
@@ -146,13 +160,20 @@ def run_query_map(args: argparse.Namespace) -> int:
     else:
         folder = runstore.run_dir(contract, run_date)
         paths = [Path(f) for f in args.file] or exports.find(contract, folder, "search_performance")
-        if not paths:
-            raise Unavailable(f"no export file (access {access}): {_export_help(contract, run_date)}")
-        raw = query_map.from_tables(exports.read_tables(paths))
-        access = "csv"
-        caveats.append("export file: it carries its own date range; values shown as not "
-                       "available can appear as 0")
-        if args.start or args.end:
+        stored = None if paths else _stored_queries(contract, run_date)
+        if not paths and stored is None:
+            raise Unavailable(f"no stored query list and no export file (access {access}): "
+                              f"{_export_help(contract, run_date)}")
+        if stored:
+            raw = query_map.from_reading(stored.env)
+            access, window = stored.env.get("access") or access, stored.env.get("window")
+            caveats.append(f"from the stored reading {stored.ref}")
+        else:
+            raw = query_map.from_tables(exports.read_tables(paths))
+            access = "csv"
+            caveats.append("export file: it carries its own date range; values shown as not "
+                           "available can appear as 0")
+        if paths and (args.start or args.end):
             caveats.append("--from and --to do not apply to an export file")
     runstore.save_json(contract, run_date, RAW_FILE,
                        collectors.scrub({"access": access, "window": window, **raw}))

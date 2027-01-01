@@ -23,7 +23,8 @@ Units are for 100 rows, counted as the larger of 50 and rows x field costs.
 |---|---|---|---|---|
 | usage | `subscription-info-limits-and-usage` | none | usage record | 0 |
 | totals, all sites in one call | `batch-analysis` | `targets` (`url`, `mode`, `protocol`); `url,domain_rating,refdomains,refdomains_dofollow,backlinks,org_traffic,org_keywords` | `competitor` rows and totals of links and keywords | 144 for 6 sites |
-| linking domains | `site-explorer-referring-domains` | `history=live`; `domain,domain_rating,is_spam,links_to_target,dofollow_links` | `linking_domain` | 500 |
+| the site's project | `site-audit-projects` | `project_url` = the host; use that row only | `project_exists`; its `project_id` for the reads below | 0 |
+| linking domains | `site-explorer-referring-domains` | `history=live`, where `is_spam` eq false for the own site; `domain,domain_rating,is_spam,links_to_target` | `linking_domain`; their number in `real_linking_domains` when the list was not cut | 400 |
 | dead inbound | `site-explorer-broken-backlinks` | `aggregation=1_per_domain`, where `http_code_target` eq 404; `url_from,url_to,http_code_target,domain_rating_source,is_dofollow,is_spam` | `broken_inbound` | 600 |
 | most-linked pages | `site-explorer-pages-by-backlinks` | `history=live`, `order_by refdomains_target:desc`; `url_to,http_code_target,refdomains_target` | `linked_page` | 700 |
 | ranked searches | `site-explorer-organic-keywords` | `keyword,best_position,volume,keyword_difficulty,best_position_url` | `ranked` | 2300 |
@@ -31,7 +32,7 @@ Units are for 100 rows, counted as the larger of 50 and rows x field costs.
 | competing sites | `site-explorer-organic-competitors` | `country` required; `competitor_domain,keywords_common,share,domain_rating` | `competing_site` (`host`, `shared_keywords`) | 400 |
 | cited pages | `brand-radar-cited-pages-entities` | one `data_source` a call; `url,cited_responses,responses` | `cited_page` (`citations` = `cited_responses`, only above 0) | 300 per assistant, 0 with `prompts=custom` |
 | citation totals | `brand-radar-citations-overview-entities` | one `data_source` a call; `url_groups` on each entity; `brand,total` | `assistant`, `competitor` | 0 with `prompts=custom`, else at least 50 |
-| tracked searches | `rank-tracker-overview` | `project_id`, `device`, `date`, `date_compared`; `keyword,position,url,serp_features,best_position_kind` | `tracked` | 0 |
+| tracked searches | `rank-tracker-overview` | `project_id`, `device`, `date`, `date_compared`; `keyword,position,position_prev,url,volume,country,serp_features,best_position_kind`; a search not found has `position` null, never 0 | `tracked` | 0 |
 | AI answer of one search | `rank-tracker-serp-overview` | one call per keyword; own URL where `type` has `ai_overview` | `cited` of the `tracked` row | 0 |
 | crawl health | `site-audit-projects` | `project_id` | `pages_crawled` from `total` | 0 |
 | crawl issues | `site-audit-issues` | `project_id`; `name` to `type`, `crawled` to `count`, `importance` to `severity` | `issue` | 50 a call |
@@ -58,9 +59,15 @@ are public search results; record nothing else about them.
 - `rank-tracker-competitors-overview` (free of units): `competitors_list` to
   `rivals` of the `tracked` row (named competitors only, `position`, previous);
   `keyword_is_frozen` of `rank-tracker-overview` to `frozen`.
-- New and lost links: `site-explorer-all-backlinks` with `history=since:<date>`;
-  `url_from,url_to,first_seen_link,is_lost`: a `linking_domain` row with
-  `change` new (set `url` to `url_to`) or lost (400).
+- Gained and lost linking domains since the date the plan prints:
+  `site-explorer-referring-domains`, `history=since:<date>`, where `is_spam` eq
+  false; `domain,domain_rating,is_spam,first_seen,last_seen` (500).
+  `first_seen` on or after the date: `change` new. `last_seen` filled: `change`
+  lost. Write no second row for a domain of the live list: give that row the
+  `change`. For the page a new one links to: `site-explorer-all-backlinks`,
+  `aggregation=1_per_domain`, where `first_seen_link` gte the date and `is_spam`
+  eq false; `url_from,url_to`; `url` = `url_to`. Write the counts in
+  `new_linking_domains` and `lost_linking_domains`; 0 when none was found.
 - Crawl totals: `health_score` of `site-audit-projects`. The tool documentation
   names no page-cap field: set `page_cap` and `cap_hit` only when the project's
   crawl settings or status show them.
@@ -69,7 +76,26 @@ are public search results; record nothing else about them.
   (`url,domain_rating,refdomains`: 7 units a site, at least 50); AI counts are one
   `site-explorer-ai-responses-count` call per site (cited or retrieved).
 
-## Two traps
+## The search console through the connector
+
+When the owner connected the search console to the project, these two reads give
+Google's own figures, measured and free of units. They fill what a browser table
+cuts off. Store each as a browser-read record
+(`console-recipes/browser-read-record.md`): capability `search_performance`,
+`console = "google-search-console"`, `method = "connector"`, `totals = {}`,
+`data_through` = the last day with data (often a day behind the console).
+
+| Read | Tool | Parameters | Rows, then `data ingest search_performance --variant` |
+|---|---|---|---|
+| all searches | `gsc-keywords` | `project_id`, `date_from`, `date_to` (90 days), `limit=5000` | `breakdown: query`, `query` (= `keyword`), `clicks`, `impressions`, `position`: `queries` |
+| by day | `gsc-performance-history` | `project_id`, `date_from`, `date_to` (112 days), `history_grouping=daily` | `breakdown: date`, `date` (first ten characters), `clicks`, `impressions`: `daily` |
+
+- An error or no row: write `console_connected: false` in the usage record. An
+  answer: `true`. Never connect it: that is the owner's act.
+- Totals of 7 days, pages and index counts still come from the console itself.
+  `gsc-pages` may return far fewer pages than the console: never use its count.
+
+## Three traps
 
 - **`site-explorer-ai-responses-count` is not a count of citations.** Its
   `citations` counts answers with a matching URL **whether or not it was cited**,
@@ -81,6 +107,10 @@ are public search results; record nothing else about them.
   from it.
 - **`site-explorer-pages-by-traffic` returns a histogram, not pages** (page
   counts per traffic range). For a list of pages read `site-explorer-top-pages`.
+- **Estimates that can be far off.** The visit estimate of a site with many rare
+  searches can be near zero while the console counts thousands of clicks.
+  Difficulty can differ between two tools for one search: compare searches only
+  within one list. Volume of names and rare searches is often 0: that is unknown.
 
 ## Crawler visits
 

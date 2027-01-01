@@ -14,7 +14,7 @@ creo/
   CLAUDE.md                            # Project instructions (this file)
   .claude-plugin/plugin.json           # Plugin manifest (v2.0.0; depends on creo-seo)
   .claude-plugin/marketplace.json      # Marketplace: creo, creo-seo, creo-seo-guard
-  plugins/creo-seo/                    # SEO and GEO engine (v2.6.1), the canonical home of all SEO code
+  plugins/creo-seo/                    # SEO and GEO engine (v2.7.0), the canonical home of all SEO code
     skills/                            # 15 workflows: setup next doctor baseline baseline-ship-fixes baseline-recheck audit geo market strategy weekly daily console content portfolio
     agents/                            # seo-explorer, seo-auditor, geo-analyst, seo-writer
     scripts/creo_seo.py                # entry point of the engine (package scripts/creo_seo/)

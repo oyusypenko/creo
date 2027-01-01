@@ -97,7 +97,8 @@ refusal; 2 contract or usage error; 3 unavailable; 4 needs the owner's approval.
    `${CLAUDE_PLUGIN_ROOT}/reference/report-format.md` (change and verdict
    sections "not part of this run"), then add: counts by kind and level, the
    steps not read with reasons, a "Market data" part beside the console part
-   (what was read with data dates, the findings of `market check`, the
+   (what was read with data dates, the findings of `market check`, the links
+   gained and lost, the tracked searches with and without a position, the
    `market families` table; estimates labelled; "undecided" when the contract
    does not say), and "Needs the owner". The action plan is its own document: give
    one line with its counts (`CLI actionplan status`) and do not list its items.

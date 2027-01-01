@@ -34,7 +34,9 @@ the `market_ranks` rows.
 
 1. Add the missing searches in the service (`market.keywords.track`, under
    approval).
-2. A search with no position is a gap to plan content for, not a fault.
+2. A search with no position is a gap to plan content for, not a fault. All
+   tracked searches are in `lists/tracked-searches.json`, also when the plan
+   names no target searches yet.
 
 ## Do not
 

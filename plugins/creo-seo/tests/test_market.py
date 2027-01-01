@@ -459,7 +459,9 @@ def unmetered(project, capability):
 
 def test_each_routine_has_its_reads(project, capsys):
     steps, reads = steps_of(project, "baseline")
-    assert steps == [s[0] for s in market.STEPS if s[0] != "competing_sites"] and reads == CAPS
+    console = ["console_queries", "console_daily"]
+    names = [s[0] for s in market.STEPS if s[0] != "competing_sites"]
+    assert steps == names[:-1] + console + names[-1:] and reads == CAPS
     steps, reads = steps_of(project, "weekly")
     assert "market_keywords" not in reads and "competitor_linking" not in steps
     assert steps[0] == "usage" and steps[-1] == "usage_again" and "crawl" in steps
@@ -500,7 +502,8 @@ def test_ai_checks_and_hints_from_usage(project, tmp_path, capsys):
     assert found["ai_checks"]["left"] == 60
     assert found["hints"] == ["no project for the site in the service yet"]
     not_read = {s["step"]: s["not_read"] for s in found["steps"] if s["not_read"]}
-    assert not_read == {"tracked": market.NO_PROJECT, "crawl": market.NO_PROJECT}
+    assert not_read == dict.fromkeys(("tracked", "crawl", "console_queries", "console_daily"),
+                                     market.NO_PROJECT)
     assert found["setup"] == "reference/console-recipes/ahrefs-setup.md"
     capsys.readouterr()
     run(project, "market", "plan", "--today", TODAY)

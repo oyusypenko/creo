@@ -6,7 +6,7 @@ built and read: `${CLAUDE_PLUGIN_ROOT}/reference/research/query-map.md`.
 ## Query map
 
 1. `engine research query-map` (API access pulls 90 days; otherwise it reads an
-   export in the run folder, and its exit 3 message says what to export and
+   export in the run folder, else the fullest stored query list, and its exit 3 message says what to export and
    where). Use `--exclude` only for noise the local rules name.
 2. Read `lists/query-map.json`: priorities, queries by landing page,
    `competing` (a candidate to look at, not a proven problem), `no_click_pages`.
@@ -18,7 +18,8 @@ built and read: `${CLAUDE_PLUGIN_ROOT}/reference/research/query-map.md`.
 When a run holds `lists/keyword-gap.json` (from `engine market check`), the
 query map carries it under `market_gap` and marks matching queries with
 `volume_estimate` and `difficulty_estimate`. They rank nothing: priority and
-opportunity come from the site's own numbers.
+opportunity come from the site's own numbers. `lists/tracked-searches.json` shows
+the tracked searches without a position: candidates for target searches.
 
 ## Opportunity
 

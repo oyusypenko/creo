@@ -18,7 +18,8 @@ The service flags a large share of the site's linking domains as spam.
 ## Check
 
 `market check`: flagged domains are 30 percent or more of the linking domains in
-one `market_links` reading.
+one `market_links` reading: `spam_domains`, or the total less
+`real_linking_domains`.
 
 ## Causes
 
@@ -28,7 +29,7 @@ one `market_links` reading.
 
 ## Confirm
 
-- Look at a sample of the flagged domains.
+- Look at a sample of the flagged domains; a flag can be wrong.
 - Read the console's manual actions report: none means no penalty is shown.
 
 ## Handling

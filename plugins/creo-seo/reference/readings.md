@@ -96,6 +96,14 @@ Optional: `frozen` and `rivals` on tracked rows, `url` (the page a link points t
 rows, `health_score`, `page_cap` and `cap_hit` in the crawl totals. Hosts of `result`, `ai_source`,
 `cited_domain` and `competing_site` rows are public search results and need not be named competitors.
 
+## Full lists from a connected service (variants `queries` and `daily`)
+
+`search_performance.queries` holds `breakdown: query` rows of 90 days and
+`search_performance.daily` holds `breakdown: date` rows of 112 days, from a search
+console connected to a data service or read by hand. `research query-map` uses the
+stored reading with the most queries when there is no export file. `analyze loss`
+sums the daily rows, so it can leave excluded days out.
+
 ## Page tables for a 28-day comparison (variants `last28` and `prev28`)
 
 A console or export reading has no daily rows per page. For a comparison, save

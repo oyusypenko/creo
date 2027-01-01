@@ -68,7 +68,8 @@ audited on a local run: read `references/stages.md` first and add its flags.
 5. **Market data.** As much a source as the counts and links above
    (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`). With a `market_*` capability:
    `engine market plan --routine audit` (stored readings up to 35 days old are
-   used; only what is due and within the cap is read), the reads it prints with
+   used; only what is due and within the cap is read, and the free reads: tracked
+   searches, all queries and daily clicks of the connected console), the reads it prints with
    the provider's connector file, `engine data ingest`, then
    `engine market check` and `engine market families`. Undecided or not read:
    say so under "Not read"; with `[market] service = "none"` one line is enough.

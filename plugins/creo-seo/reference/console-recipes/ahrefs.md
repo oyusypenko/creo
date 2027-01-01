@@ -50,13 +50,16 @@ usage; browser: Account settings, Limits and usage). Store it:
 {"provider": "ahrefs", "data_date": "2027-01-03", "method": "mcp",
  "units_limit": 200000, "units_used": 3100, "reset_date": "2027-02-01",
  "ai_checks_limit": 150, "ai_checks_used": 40,
- "project_exists": true, "ownership_verified": false}
+ "project_exists": true, "ownership_verified": false,
+ "console_connected": true, "tracked_used": 40}
 ```
 
 `data ingest market_usage --file usage.json`. Also optional:
 `crawl_credits_limit`, `crawl_credits_used`, `tracked_limit`, `tracked_used`.
 Leave out what you did not read. Nothing about members, billing or other
-projects. `project_exists` and `ownership_verified` are about this host only.
+projects. `project_exists`, `ownership_verified` and `console_connected` are
+about this host only. Look before writing false: a project may hold tracked
+searches and a connected search console that nobody told you about.
 
 ## Rules
 
@@ -82,7 +85,9 @@ Tool names change: match on what they read.
 | Read | Report group | Record |
 |---|---|---|
 | totals, site and competitors | batch analysis: one call for all targets | `competitor` rows and totals of `market_links`, `market_keywords` |
-| own linking domains | referring domains, live, one per domain, with the spam flag | `linking_domain` rows (no `host`) |
+| own linking domains | referring domains, live, one per domain, without the flagged ones | `linking_domain` rows (no `host`), `real_linking_domains` |
+| gained and lost linking domains | referring domains since the date the plan prints | `linking_domain` rows with `change` |
+| all searches, clicks by day | the search console connected to the project | `search_performance`, variants `queries` and `daily` (`ahrefs-connector.md`) |
 | most-linked pages | best by links, live | `linked_page` |
 | competing sites | organic competitors | `competing_site` |
 | inbound dead | broken backlinks, or best-by-links filtered to 404 | `broken_inbound` |
@@ -133,7 +138,9 @@ feeds `sessions_ai`. It undercounts assistants that send no referrer.
 
 The provider's crawlers (link index and site audit) may be refused by robots
 rules or the edge (an HTTP 403). Record `reached: false` and `http_status` in
-`market_crawl`. Do not work around it: the decision is the owner's.
+`market_crawl`. Do not work around it: the decision is the owner's. Links,
+tracked searches and the connected search console do not need the crawler to get
+in; its copy of the site's pages and its site crawl do.
 
 ## Check in the account
 

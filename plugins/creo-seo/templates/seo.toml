@@ -12,6 +12,7 @@ engine = ">=2.0, <3.0"             # engine versions this contract was written f
 name = "{{SITE_NAME}}"
 url = "{{SITE_URL}}"               # https://www.example.com
 hosts = ["{{SITE_HOST}}"]          # every host of the product; base of the fetch allowlist
+# A host kept closed to crawlers on purpose (an API, a private app) is also named in closed_hosts.
 stage = "{{STAGE}}"                # prelaunch | launch | growth | recovery
 locales = ["{{LOCALE}}"]
 default_locale = "{{LOCALE}}"

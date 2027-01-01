@@ -46,6 +46,9 @@ only their answer with `--training`. Record nothing yourself; tell them the
 contract line to add. Unattended: put it under "Needs the owner" and generate
 no file. Never choose for them.
 
+The choice is about hosts with pages. An API or tool server that blocks every
+crawler is correct and no question for the owner.
+
 ## Proposing a robots file
 
 In stage `prelaunch` a closed site is the expected state, not an access defect.

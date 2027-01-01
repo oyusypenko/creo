@@ -23,7 +23,9 @@ A block meant to stop training also removes the site from assistant search, or t
 3. For each bot, compute the effective rule; a named group replaces the `*` group.
 4. Require a recorded decision for each class: training, search, user-triggered.
 5. Where `crawler_logs` is declared, compare status codes per bot with the decision.
-6. Edge rules that robots.txt cannot show are read from logs or confirmed by the owner.
+6. A second host without pages (an API, a tool server) may block every bot: the check says so
+   and asks nothing. A private host that does serve pages goes into `site.closed_hosts`.
+7. Edge rules that robots.txt cannot show are read from logs or confirmed by the owner.
 
 ## Causes
 
@@ -50,6 +52,8 @@ A block meant to stop training also removes the site from assistant search, or t
 
 The seed list records none. In line with the engine's rules:
 - Do not treat training and search bots as one: they control different things.
+- Do not open an API host to crawlers to pass this check: its data would use up crawling and can
+  appear in search in place of the pages.
 - Do not judge access from robots.txt alone: edge rules can block what the file allows.
 
 ## Verdict

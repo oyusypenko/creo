@@ -34,6 +34,7 @@ an HTTP 403 on the home page.
 
 1. Decision for the owner: let the crawler through at the edge, or do without
    the service's crawl. The engine describes the setting and changes nothing.
+   Links, tracked searches and a connected search console work without it.
 
 ## Do not
 

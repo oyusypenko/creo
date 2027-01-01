@@ -1,6 +1,6 @@
 # Creo SEO project contract
 
-Status: schema 1, implemented in `plugins/creo-seo`, engine 2.6.1 (see the status
+Status: schema 1, implemented in `plugins/creo-seo`, engine 2.7.0 (see the status
 section of the implementation plan, `docs/seo-geo/IMPLEMENTATION-PLAN.md` in the
 Creo repository). Part of the SEO + GEO plan (`docs/SEO-GEO-PLAN.md` in the Creo
 repository). Everything added in 2.1.0 is optional: a 2.0 contract stays valid and
@@ -44,6 +44,7 @@ engine = ">=2.1, <3.0"             # this example uses keys added in 2.1
 name = "example"
 url = "https://www.example.com"
 hosts = ["www.example.com", "app.example.com", "api.example.com"]
+closed_hosts = ["api.example.com"] # kept closed to crawlers on purpose
 stage = "recovery"                 # prelaunch | launch | growth | recovery
 locales = ["en", "de"]
 default_locale = "en"
@@ -282,7 +283,7 @@ error. `*` marks a key required when its table is present.
 | Table | Keys |
 |---|---|
 | top level | `schema`*, `engine` |
-| `[site]` | `name`*, `url`*, `hosts`*, `stage`*, `locales`, `default_locale`, `modules` |
+| `[site]` | `name`*, `url`*, `hosts`*, `closed_hosts`, `stage`*, `locales`, `default_locale`, `modules` |
 | `[repo]` | `base_branch`*, `integrate`, `pr_target`, `release_branch`, `branch_pattern`, `pr_title`, `commit_attribution`, `doc_commit` |
 | `[repo.commands]` | `worktree_new`, `worktree_reuse`, `local_up`, `local_url` (a loopback URL), `local_down`, `verify`, `land` (required with `integrate = "command"`), `merge`, `release` |
 | `[paths]` | `plan`, `action_plan`, `history`, `as_built`, `run_record`, `runs_dir`, `facts`, `local_rules`, `approvals`, `ledgers_dir`, `prompt_panel`, `drafts_dir`, `upstream_outbox`, `product_context` (one path or a list) |
@@ -335,6 +336,13 @@ checks or uses administrator rights is refused.
 
 While `[policy.ai_crawlers]` is absent, checks report that the owner has not
 chosen, and `geo robots` exits 4 unless `--training` is given.
+
+`site.closed_hosts` names hosts the owner keeps closed to crawlers: an API, a
+tool server, a private application. Each is one of `hosts`, never the host of
+`url`. A robots.txt that blocks crawlers there is no fault, whatever
+`[policy.ai_crawlers]` says about the site. Without the key, a second host whose
+root answers 401, 404, 405, 410 or with data instead of a page, and which no
+sitemap lists, is treated the same way.
 
 Modules select which engine checks and catalog entries apply: `programmatic`,
 `locales`, `gated-content`, `edge` (CDN or worker in front of the site),
@@ -408,12 +416,17 @@ the engine's own fetch answers 404 or 410 (at most 50 a run). `market check`
 compares tracked searches with the list under "Target searches" of the plan
 file.
 
+Where `search_performance` is read by browser, connector or export, `market plan`
+also asks for the console figures the service holds: `data ingest
+search_performance --variant queries` and `--variant daily`, with `method =
+"connector"`; they are measured, not estimates.
+
 `metered` (default true) says whether reads cost the service's units.
 `market plan --routine baseline` lists every declared capability, `weekly` the
 links, tracked searches, AI citations and crawl state, `daily` only the
 unmetered ones. A `market_usage` record (limits, used, reset date; optionally
-crawl credits, tracked searches, AI checks, whether a project exists and is
-verified) is ingested the same way; `market plan` and `doctor` use it before
+crawl credits, tracked searches, AI checks, whether a project exists, is
+verified and has the search console connected) is ingested the same way; `market plan` and `doctor` use it before
 the sum of stored `units_used` and say which. Own and competitor lists
 (`linking_domain`, `ranked`, `top_page`) let the engine compute the link gap
 and keyword gap; a ready-made `link_gap` or `gap` list is used when given.

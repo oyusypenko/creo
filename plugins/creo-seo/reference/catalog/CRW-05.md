@@ -42,7 +42,8 @@ an API or asset host. Crawl of pages that depend on it may render incompletely.
 1. Template: render public content on the server so crawlers need no authenticated calls.
 2. Template: stop exposing internal URLs as links or in markup.
 3. Edge setting: disallow non-content API paths in that host's own robots.txt, keeping what
-   rendering needs.
+   rendering needs. Blocking the whole host is right when public pages carry their main content
+   and links in the served HTML: check raw HTML of one page per family first (CRW-06).
 4. Edge setting: keep previous asset versions available after a release.
 
 ## Do not

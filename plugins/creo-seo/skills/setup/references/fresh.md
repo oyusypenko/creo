@@ -31,7 +31,8 @@ If no agent can be started, check the same points yourself.
 
 Show one table: value, proposal, evidence, "to confirm". Include:
 
-- site name, canonical URL, every host
+- site name, canonical URL, every host; which hosts stay closed to crawlers on
+  purpose, such as an API or a private application (`site.closed_hosts`)
 - stage: `prelaunch` (not public), `launch` (first months), `growth`,
   `recovery` (traffic or indexing was lost). Files cannot tell this.
 - locales and modules

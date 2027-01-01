@@ -107,7 +107,8 @@
         "embedded series",
         "table cells",
         "screenshot",
-        "export file"
+        "export file",
+        "connector"
       ]
     },
     "rows_seen": {
