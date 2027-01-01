@@ -113,7 +113,7 @@ def _page(args, resolved) -> tuple[str, Path]:
         register = runstore.load_json(contract, day, baseline.REGISTER_FILE)
         items = _ledger_items(contract)
         if state and state.get("engine_version"):
-            common["version"] = state["engine_version"]
+            common["started"] = state["engine_version"]
     if args.kind == "action-plan":
         findings = {f.get("id"): f for f in [*(register or {}).get("unverified", []),
                                              *(register or {}).get("findings", [])]}

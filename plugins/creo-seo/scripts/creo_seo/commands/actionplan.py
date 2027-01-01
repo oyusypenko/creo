@@ -52,10 +52,13 @@ def register(subparsers) -> None:
     change.add_argument("--owner-action", action=argparse.BooleanOptionalAction, default=None,
                         help="who acts; edge and decision items are always the owner's")
     change.add_argument("--reason")
+    change.add_argument("--recommend", choices=actionplan.ADVICE,
+                        help="the advice shown to the owner on a proposed item")
+    change.add_argument("--because", metavar="TEXT", help="why, with --recommend")
 
     accept = command("accept", "the owner accepts proposed items", run_accept)
     accept.add_argument("ids", nargs="*", metavar="ID")
-    accept.add_argument("--all", action="store_true", help="every proposed item")
+    accept.add_argument("--all", action="store_true", help="every proposed item, except those advised later or drop")
     accept.add_argument("--owner-said", required=True, metavar="TEXT",
                         help="the owner's own words; never in an unattended run (a run "
                              "started with --unattended, or CREO_SEO_UNATTENDED=1)")
@@ -126,7 +129,14 @@ def run_set(args, resolved) -> int:
         raise actionplan.ActionPlanError("--reason goes with --state", 2)
     if args.owner_action is not None and args.state:
         raise actionplan.ActionPlanError("--owner-action and --state are separate calls", 2)
-    if not fields and not args.state and args.owner_action is None:
+    if args.because and not args.recommend:
+        raise actionplan.ActionPlanError("--because goes with --recommend", 2)
+    if args.recommend and args.state:
+        raise actionplan.ActionPlanError("--recommend and --state are separate calls", 2)
+    if args.recommend:
+        item = actionplan.recommend(resolved, args.id, args.recommend, args.because or "",
+                                    today=args.today)
+    if not fields and not args.state and args.owner_action is None and not args.recommend:
         raise actionplan.ActionPlanError("nothing to change", 2)
     if args.state == "accepted" and current["state"] in ("proposed", "failed"):
         raise actionplan.ActionPlanError(

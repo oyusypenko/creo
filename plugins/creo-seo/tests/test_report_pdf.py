@@ -242,13 +242,14 @@ def test_the_baseline_pdf_and_its_page(project, monkeypatch):
     page = out.with_suffix(".html").read_text(encoding="utf-8")
     words = Read(page.split("<body>")[1]).words
     for expected in ("At a glance", "What was checked", "Bing search console", "a sign-in page",
-                     "Not read", "Waiting for you", "Reason: not wanted", "message number 1",
+                     "Not read", "separate document", "2 items", "message number 1",
                      "message number 2", "Info findings, as counts", "no catalog id",
                      "lists/findings.json", "Alarms"):
         assert expected in words, expected
     assert "Draft:" not in words and "dropped title" not in words
     assert "message number 3" not in words and "s3cretvalue" not in page
-    assert words.index("Waiting for you") < words.index("AP-2") < words.index("AP-1: Fix it")
+    assert "AP-1" not in words and "Fix it" not in words
+    assert "audit started on engine 2.5.0" in words
     assert "search_bing" not in words
     assert not re.search(r"(?i)\bscore\b", words)
     args = (Path(os.environ["CREO_SEO_BROWSER"] + ".args")).read_text()
@@ -262,9 +263,19 @@ def test_a_draft_says_how_many_steps_are_open_and_missing_parts_are_said(project
     project.pdf("--kind", "baseline", "--html")
     words = Read((project.folder() / "baseline-report.html").read_text().split("<body>")[1]).words
     assert "Draft: 2 steps are still open." in words
-    assert "Findings: not read." in words and "no items are recorded yet" in words
-    assert "No action items are recorded yet." in words
+    assert "Findings: not read." in words \
+        and "No action items are recorded yet." in words
     assert "Findings by level" not in words
+
+
+def test_an_audit_of_an_older_engine_with_fewer_steps_still_reads(project):
+    for finished, wanted in ((True, "not_read"), (False, "pending")):
+        make_baseline(project, finished=finished)
+        state = runstore.load_json(project.contract, DAY, baseline.STATE_FILE)
+        del state["steps"]["codebase"]
+        runstore.save_json(project.contract, DAY, baseline.STATE_FILE, state)
+        assert baseline.load_state(project.contract, DAY)["steps"]["codebase"]["status"] == wanted
+        project.run("baseline", "status", "--today", DAY)
 
 
 def test_action_plan_goes_to_the_newest_baseline(project):
@@ -274,6 +285,35 @@ def test_action_plan_goes_to_the_newest_baseline(project):
     project.pdf("--kind", "action-plan", "--html")
     assert (project.folder() / "action-plan.pdf").is_file()
     assert "AP-1" in (project.folder() / "action-plan.html").read_text()
+
+
+def test_the_action_plan_sorts_by_advice_and_names_shared_titles(project):
+    make_baseline(project, findings=[finding(1, "fail"), finding(2, "fail")])
+
+    def add(kind, title, *extra):
+        project.run("actionplan", "add", "--kind", kind, "--title", title, "--today", DAY, *extra)
+
+    def change(item, *extra):
+        project.run("actionplan", "set", item, *extra, "--today", DAY)
+
+    add("code", "Same title", "--finding", "F1")
+    add("code", "Same title", "--finding", "F2")
+    for kind, title in (("decision", "Decide it"), ("code", "Wait"), ("code", "False alarm"),
+                        ("code", "Twice"), ("code", "Unwanted")):
+        add(kind, title)
+    change("AP-4", "--recommend", "later", "--because", "after the switch")
+    change("AP-5", "--recommend", "drop", "--because", "checked: the page is right")
+    change("AP-6", "--state", "dropped", "--reason", "duplicate of AP-1")
+    change("AP-7", "--state", "dropped", "--reason", "not wanted")
+    project.pdf("--kind", "action-plan", "--html")
+    words = Read((project.folder() / "action-plan.html").read_text().split("<body>")[1]).words
+    parts = ["by advice", "For you to do or decide", "AP-3: Decide it", "For the engine to do Not yet in a batch",
+             "AP-1: Message number 1", "AP-2: Message number 2", "Advice: leave for later",
+             "after the switch", "Advice: drop", "checked: the page is right", "Already dropped",
+             "Reason: not wanted", "1 duplicate(s)"]
+    places = [words.index(p) for p in parts]
+    assert places == sorted(places)
+    assert "Twice" not in words and "Problem type: Same title" in words
 
 
 @pytest.mark.parametrize("kind, name", [("weekly", "report.md"), ("daily", "daily-report.md"),

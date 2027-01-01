@@ -57,7 +57,8 @@ No finished audit exists yet: this is not the skill; run `/creo-seo:baseline`.
 6. Write `<run folder>/recheck-report.md`: the four counts; came back (say "came
    back"); new problems; now passing; steps not read with reasons; "Needs the
    owner"; next step (`/creo-seo:baseline-ship-fixes` when items wait).
-7. `CLI report pdf --kind recheck`. Exit 3: give the saved HTML file and go on.
+7. `CLI report pdf --kind recheck`, and `--kind action-plan` when there are new
+   proposals (the plan is never repeated in the audit). Exit 3: give the saved HTML file and go on.
 
 ## Next step
 

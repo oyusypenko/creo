@@ -81,6 +81,8 @@ th, td { border-bottom: 0.5pt solid #ccc; padding: 4px 7px 4px 0; text-align: le
 th { border-bottom: 1pt solid #555; }
 th.right, td.right { text-align: right; }
 th.center, td.center { text-align: center; }
+.advice td:first-child { white-space: nowrap; }
+.advice td:nth-child(2) { width: 50%%; }
 .title { border-bottom: 2pt solid #14507a; padding-bottom: 8px; }
 .subtitle { font-size: 13pt; margin: 2px 0; }
 .meta, .note { color: #555; font-size: 9pt; }
@@ -171,57 +173,130 @@ def _pages(row: dict) -> str:
     return f"Pages: {text(row.get('family')) or 'whole site'}"
 
 
-def _card(item: dict, findings: dict) -> str:
-    wrong = _messages(item, findings) or text(item.get("title"))
+def _headings(items: list[dict], findings: dict) -> dict[str, str]:
+    """One telling title per item: a title that several items share says too little."""
+    titles = [clean(i.get("title")) for i in items]
+    out = {}
+    for item in items:
+        title = clean(item.get("title"))
+        if titles.count(title) > 1:
+            first = next((m for f in item.get("findings") or []
+                          if (m := clean(findings.get(f, {}).get("message")))), "")
+            if first.split(" ")[0].isalpha():  # an address or a path keeps its letters
+                first = first[:1].upper() + first[1:]
+            title = actionplan.shorten(first, 110) or title
+        out[item["id"]] = title
+    return out
+
+
+def _card(item: dict, findings: dict, heading: str) -> str:
+    title = clean(item.get("title"))
     facts = [text(ITEM_STATES.get(item.get("state"), item.get("state"))),
              "For you to do" if item.get("owner_action") else "For the engine to do",
              text(KIND_LABELS.get(item.get("kind"), item.get("kind"))),
              _pages(item)]
-    rows = [("What is wrong", wrong)]
+    if heading != title:
+        facts.append(f"Problem type: {text(title)}")
+    rows = [("What is wrong", _messages(item, findings) or text(title))]
     if clean(item.get("evidence")):
         rows.append(("Seen at", text(item["evidence"])))
     rows.append(("What fixing it achieves",
                  text(item.get("effect")) or '<span class="note">not written yet</span>'))
     rows.append(("How it is checked",
                  text(item.get("verify")) or '<span class="note">not written yet</span>'))
+    if clean(item.get("advice_reason")) and item.get("state") == "proposed":
+        rows.append(("Why this advice", text(item["advice_reason"])))
     if item.get("state") == "failed" and clean(item.get("reason")):
         rows.append(("Why it failed", text(item["reason"])))
     listed = "".join(f"<dt>{name}</dt><dd>{value}</dd>" for name, value in rows)
-    return (f'<div class="card"><h4>{text(item["id"])}: {text(item.get("title"))}</h4>'
+    return (f'<div class="card"><h4>{text(item["id"])}: {text(heading)}</h4>'
             f'<p class="facts">{" &middot; ".join(facts)}</p><dl>{listed}</dl></div>')
+
+
+def _advice(item: dict) -> str | None:
+    """later or drop, while the owner has not decided."""
+    found = item.get("advice") if item.get("state") == "proposed" else None
+    return found if found in ("later", "drop") else None
+
+
+def _advised(items: list[dict], headings: dict, findings: dict) -> str:
+    rows = "".join(
+        f"<tr><td>{text(i['id'])}</td><td><b>{text(headings[i['id']])}</b>"
+        f'<div class="note">{_pages(i)}</div></td>'
+        f"<td>{text(i.get('advice_reason'))}</td></tr>" for i in items)
+    return ('<table class="advice"><thead><tr><th>Item</th><th>What</th><th>Why</th></tr></thead>'
+            f"<tbody>{rows}</tbody></table>")
 
 
 def plan_section(items: list[dict] | None, findings: dict) -> str:
     """``items`` None: there is no ledger to read."""
-    out = "<h2>The action plan</h2>"
     if not items:
-        return out + "<p>No action items are recorded yet.</p>"
+        return "<p>No action items are recorded yet.</p>"
     items = sorted(items, key=actionplan.sort_key)
     live = [i for i in items if i.get("state") != "dropped"]
-    owner = [i for i in live if i.get("owner_action") and i.get("state") != "verified"]
-    rest = [i for i in live if i not in owner]
-    out += "<h3>Waiting for you</h3>"
-    out += "".join(_card(i, findings) for i in owner) or "<p>Nothing is waiting for you.</p>"
+    dropped = [i for i in items if i.get("state") == "dropped"]
+    repeats = [i for i in dropped if clean(i.get("reason")).lower().startswith("duplicate")]
+    headings = {**_headings(live, findings), **_headings(dropped, findings)}
+    later = [i for i in live if _advice(i) == "later"]
+    unwanted = [i for i in live if _advice(i) == "drop"]
+    work = [i for i in live if _advice(i) is None]
+    owner = [i for i in work if i.get("owner_action") and i.get("state") != "verified"]
+    rest = [i for i in work if i not in owner]
+    proposed = [i for i in live if i.get("state") == "proposed"]
+    states = [i.get("state") for i in live]
+    out = "<h2>At a glance</h2>"
+    if proposed:
+        advised = [("To do", sum(_advice(i) is None for i in proposed)),
+                   ("Leave for later", len(later)), ("Drop", len(unwanted))]
+        out += '<p class="group">Waiting for your decision, by advice</p>' + _figures(advised)
+    decided = [(ITEM_STATES[s], states.count(s)) for s in actionplan.STATES
+               if s in states and s != "proposed"]
+    if decided:
+        out += '<p class="group">Already decided</p>' + _figures(decided)
+    if proposed:
+        out += ("<p>Nothing is changed before you accept it. Answer with the item numbers: which "
+                "to do, which to leave for later, which to drop.</p>")
+    out += "<h2>For you to do or decide</h2>"
+    out += "".join(_card(i, findings, headings[i["id"]]) for i in owner) \
+        or "<p>Nothing is waiting for you.</p>"
     batches: dict = {}
     for item in rest:
         batches.setdefault(item.get("batch"), []).append(item)
+    if batches:
+        out += "<h2>For the engine to do</h2>"
     for batch, members in batches.items():
         name = f"Batch {batch}" if batch is not None else "Not yet in a batch"
-        out += f"<h3>{text(name)}</h3>" + "".join(_card(i, findings) for i in members)
-    dropped = [i for i in items if i.get("state") == "dropped"]
+        out += f"<h3>{text(name)}</h3>" + "".join(
+            _card(i, findings, headings[i["id"]]) for i in members)
+    if later:
+        out += "<h2>Advice: leave for later</h2>" + _advised(later, headings, findings)
+    if unwanted:
+        out += "<h2>Advice: drop</h2>" + _advised(unwanted, headings, findings)
     if dropped:
-        rows = "".join(f"<li>{text(i['id'])}: {text(i.get('title'))}. Reason: "
-                       f"{text(i.get('reason')) or 'not recorded'}</li>" for i in dropped)
-        out += f"<h3>Dropped</h3><ul>{rows}</ul>"
+        out += "<h2>Already dropped</h2>"
+        shown = [i for i in dropped if i not in repeats]
+        if shown:
+            out += "<ul>" + "".join(
+                f"<li>{text(i['id'])}: {text(headings[i['id']])}. Reason: "
+                f"{text(i.get('reason')) or 'not recorded'}</li>" for i in shown) + "</ul>"
+        if repeats:
+            out += (f'<p class="note">{len(repeats)} duplicate(s) of other items were dropped '
+                    "and are not listed here; the action plan file names them.</p>")
     return out
 
 
 def action_plan_page(*, site: str, date: str, version: str, stage: str, items: list[dict] | None,
-                     findings: dict) -> str:
+                     findings: dict, started: str | None = None) -> str:
     body = title_block(site, "SEO action plan",
-                       [f"baseline of {date}", f"engine {version}", f"stage {stage}"])
+                       [f"baseline of {date}", *_engine(version, started), f"stage {stage}"])
     body += plan_section(items, findings)
     return document(title=f"{site}: SEO action plan", site=site, date=date, body=body)
+
+
+def _engine(version: str, started: str | None) -> list[str]:
+    """The engine that made the page, and the one the audit began on when it differs."""
+    return [f"engine {version}"] + ([f"audit started on engine {started}"]
+                                    if started and started != version else [])
 
 
 # -- the baseline -------------------------------------------------------------
@@ -232,7 +307,7 @@ def _figures(pairs: list[tuple[str, object]]) -> str:
         for name, value in pairs) + "</div>"
 
 
-def _glance(register: dict | None, items: list[dict] | None, steps: dict) -> str:
+def _glance(register: dict | None, steps: dict) -> str:
     out = "<h2>At a glance</h2>"
     if register is None:
         out += "<p>Findings: not read. This run has no findings register yet.</p>"
@@ -240,12 +315,6 @@ def _glance(register: dict | None, items: list[dict] | None, steps: dict) -> str
         levels = [f.get("level") for f in register.get("findings", [])]
         out += '<p class="group">Findings by level</p>' + _figures(
             [(LEVEL_LABELS[x], levels.count(x)) for x in baseline.LEVELS])
-    if not items:
-        out += "<p>Action plan: no items are recorded yet.</p>"
-    else:
-        states = [i.get("state") for i in items]
-        out += '<p class="group">Action plan items by state</p>' + _figures(
-            [(ITEM_STATES[s], states.count(s)) for s in actionplan.STATES if s in states])
     if not steps:
         return out + "<p>Steps: not read. This run has no step record.</p>"
     found = [s.get("status") for s in steps.values()]
@@ -321,9 +390,18 @@ def _findings(register: dict | None, register_path: str) -> str:
     return out
 
 
+def _plan_pointer(items: list[dict] | None) -> str:
+    """The plan is a document of its own; the audit only says where it is."""
+    live = sum(i.get("state") != "dropped" for i in items or [])
+    if not live:
+        return '<p class="note">No action items are recorded yet.</p>'
+    return (f'<p class="note">What to do about it is in a separate document, the action plan '
+            f"({live} items): <code>action-plan.pdf</code>.</p>")
+
+
 def baseline_page(*, site: str, date: str, version: str, stage: str, state: dict | None,
                   register: dict | None, items: list[dict] | None, markdown: str,
-                  register_path: str) -> str:
+                  register_path: str, started: str | None = None) -> str:
     steps = (state or {}).get("steps") or (register or {}).get("steps") or {}
     draft = ""
     if state is None:
@@ -336,12 +414,10 @@ def baseline_page(*, site: str, date: str, version: str, stage: str, state: dict
             draft = f"Draft: {open_steps} steps are still open."
         else:
             draft = "Draft: the baseline is not marked as finished yet."
-    findings = {f.get("id"): f for f in [*(register or {}).get("unverified", []),
-                                         *(register or {}).get("findings", [])]}
     report = report_markdown.render(credentials.redact(markdown), shift=1, drop_title=True)
     body = (title_block(site, "SEO baseline",
-                        [date, f"engine {version}", f"stage {stage}"], draft)
-            + _glance(register, items, steps) + _steps(steps) + plan_section(items, findings)
+                        [date, *_engine(version, started), f"stage {stage}"], draft)
+            + _glance(register, steps) + _plan_pointer(items) + _steps(steps)
             + "<h2>The report</h2>" + (report or "<p>The report file is empty.</p>")
             + _findings(register, register_path))
     return document(title=f"{site}: SEO baseline {date}", site=site, date=date, body=body)
