@@ -1,6 +1,6 @@
 ---
 name: daily
-description: The daily watch and the dispatcher of the one scheduled job - runs what is due (daily, weekly, prompt panel, baseline), reports what needs attention and changes nothing on the site by itself. Use for the scheduled daily run or to ask what is due today; requires a project contract (.creo/seo.toml).
+description: The daily watch and the dispatcher of the one scheduled job - runs what is due (daily, weekly, prompt panel, re-audit), reports what needs attention and changes nothing on the site by itself. Use for the scheduled daily run or to ask what is due today; requires a project contract (.creo/seo.toml).
 argument-hint: "[unattended] [--contract path]"
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" *)
 ---
@@ -82,8 +82,11 @@ holds `.creo/`. Use the date of `daily start` for `--today` everywhere.
 
 ## Attention
 
-- `changes_due` and `fixes_unverified` are what the weekly run grades: name the
-  ids.
+- `changes_due` is what the weekly run grades: name the ids.
+- `fixes_unverified` is finished by `/creo-seo:baseline-ship-fixes`: name the
+  ids and that command.
+- Routine `recheck` in `ops due` runs last, as `/creo-seo:baseline-recheck`.
+  Marked report-only (it has its own job), only report that it is late.
 - A failed deploy check, a conversion alert or an unavailable watch: report it
   first, with the finding ids and catalog ids. Unattended: report it and stop
   the daily part there; do not diagnose by changing things (no edit, no console
@@ -99,7 +102,8 @@ and unattended when this run is. Each is done by following its own file:
 |---|---|
 | `weekly` | `${CLAUDE_PLUGIN_ROOT}/skills/weekly/SKILL.md`; unattended: `weekly start --unattended` |
 | `panel` | the panel part of `${CLAUDE_PLUGIN_ROOT}/skills/geo/SKILL.md` (`references/panel.md` there); by hand in a browser: `${CLAUDE_PLUGIN_ROOT}/skills/baseline/references/chat-assistants.md` |
-| `baseline` | `${CLAUDE_PLUGIN_ROOT}/skills/baseline/SKILL.md`; unattended: `baseline start --unattended`, accept nothing |
+| `baseline` | only before the first audit: `${CLAUDE_PLUGIN_ROOT}/skills/baseline/SKILL.md`; unattended: `baseline start --unattended`, accept nothing |
+| `recheck` | last: `${CLAUDE_PLUGIN_ROOT}/skills/baseline-recheck/SKILL.md`; unattended: `baseline start --unattended`, accept nothing |
 
 `${CLAUDE_SKILL_DIR}` inside those files means that skill's own folder. A due
 routine that cannot run (no browser, paid call not approved, refused) is one

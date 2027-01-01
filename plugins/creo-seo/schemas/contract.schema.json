@@ -148,6 +148,14 @@
             "land": {
               "type": "string",
               "minLength": 1
+            },
+            "merge": {
+              "type": "string",
+              "minLength": 1
+            },
+            "release": {
+              "type": "string",
+              "minLength": 1
             }
           }
         }
@@ -1390,6 +1398,10 @@
           "type": "integer",
           "minimum": 0
         },
+        "fix_rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
         "market_difficulty_margin": {
           "type": "integer",
           "minimum": 0,
@@ -1485,6 +1497,10 @@
           "type": "string",
           "minLength": 1
         },
+        "audit_cron": {
+          "type": "string",
+          "minLength": 1
+        },
         "task": {
           "type": "string",
           "minLength": 1
@@ -1526,6 +1542,10 @@
           "minimum": 1
         },
         "baseline_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "audit_days": {
           "type": "integer",
           "minimum": 1
         }

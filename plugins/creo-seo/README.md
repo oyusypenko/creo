@@ -3,7 +3,7 @@
 An SEO and GEO (AI search) engine for any site, as a Claude Code plugin.
 Scripts measure and hold the rules; the model interprets the readings and writes the change.
 Each project keeps one contract file (`.creo/seo.toml`), its adapter commands and its own facts.
-Changes to the site go out as a pull request (or the project's own landing command), never as a merge.
+Changes to the site go out as a pull request (or the project's own landing command); only the owner-started fix run merges, and only the commit the owner approved.
 A missing number is reported as missing, never as zero.
 
 ## The path
@@ -16,8 +16,8 @@ the engine computes where a project stands from the project's own files.
 | Question | How do we move to the engine? | What is broken, and how do we fix it? | How do we grow from here? |
 | Stages | 1 and 2 | 3, 4 and 5 | 6 and 7 |
 | What it does | Connects the project and prepares everything the audit needs | Audits everything once, lists the problems, fixes the accepted ones | Sets the goal, strategy, experiments and the routine |
-| What it changes | Only preparation files in the repository: contract, rules, facts, adapters, ledgers, the project's own SEO tooling. Nothing on the site, in a console or at the edge | The site (and settings the owner changes), one verified batch at a time | The site, one measured experiment at a time, and the routine |
-| When it ends | When stage 2 is done and the audit can start | When every accepted item is verified or dropped; a new baseline about every 90 days can add items | It does not end |
+| What it changes | Only preparation files in the repository: contract, rules, facts, adapters, ledgers, the project's own SEO tooling. Nothing on the site, in a console or at the edge | The site (and settings the owner changes), verified batches in one fix run | The site, one measured experiment at a time, and the routine |
+| When it ends | When stage 2 is done and the audit can start | When every accepted item is verified or dropped; a re-audit about every 28 days can add items | It does not end |
 
 The adoption plan prepares the audit; the action plan fixes what the audit
 found; the operating plan keeps improving the site.
@@ -50,7 +50,7 @@ flowchart LR
 | 2 Fill in what setup left empty | Local rules, facts, the live check, data sources | The owner, by hand | checked with `/creo-seo:doctor` | Rules and facts written, C1 ports declared, no module gap undecided |
 | 3 Audit everything once | Codebase, site, consoles, AI search, edge and tracking into one register | The engine; the owner signs in where needed | `/creo-seo:baseline` | A finished baseline exists |
 | 4 Confirm the action plan | Each proposed item is accepted or dropped | The owner; nothing is accepted without their words | `/creo-seo:baseline` | A finished baseline, no item `proposed`, and `actionplan propose` would add nothing |
-| 5 Ship the fixes | One batch of fixes a run, each verified by its check | The engine; the owner merges and does owner items | `/creo-seo:weekly` | Every accepted item is verified or dropped |
+| 5 Ship the fixes | Every accepted fix in one run, each verified by its check | The engine; the owner approves each merge and does owner items | `/creo-seo:baseline-ship-fixes` | Every accepted item is verified or dropped |
 | 6 Write the operating plan | Goal, strategy and experiment queue | The engine drafts, the owner confirms | `/creo-seo:strategy` | The plan file holds a confirmed strategy |
 | 7 Switch on the daily job | One scheduled job runs what is due | The owner creates the schedule | `/creo-seo:setup`, then `/creo-seo:daily` | Not paused, the schedule fires, a run left a line in the last 8 days |
 
@@ -73,10 +73,38 @@ Action plan: What is broken, and how do we fix it?
 5  Ship the fixes                 later    no confirmed action plan yet
 Operating plan: How do we grow from here?
 6  Write the operating plan       later    no confirmed strategy in docs/seo/PLAN.md
-7  Switch on the daily job        done     scheduled, last line 2026-12-28
+7  Switch on the daily job        done     scheduled, last line 2026-12-28; the re-audit runs in the daily job
 You are here: 3 Audit everything once
 Next: Run /creo-seo:baseline.
 ```
+
+### What re-verifies each audit step
+
+The first baseline happens once. Afterwards the re-audit
+(`/creo-seo:baseline-recheck`, every `cadence.audit_days`, default 28) runs every
+step again and compares with the last register. "part" means the routine reads
+some of what the step reads.
+
+| Audit step | Daily watch | Weekly run | Re-audit |
+|---|---|---|---|
+| `contract` | no | no | yes |
+| `harness` | no | no | yes |
+| `codebase` | no | no | yes |
+| `site` | part: deploy check | part: `site verify` | yes |
+| `families` | no | yes: counts, coverage, `audit run` | yes |
+| `search_google` | no | yes | yes |
+| `search_bing` | no | yes | yes |
+| `geo_access` | no | no | yes |
+| `geo_panel` | no | no | yes: a panel younger than `panel_days` is reused |
+| `offsite` | no | no | yes |
+| `market` | part: unmetered readings | yes: what is due | yes: metered readings only when old |
+| `edge` | no | no | yes |
+| `tracking` | part: conversions | yes | yes |
+| `analysis` | no | part: what the week needs | yes |
+
+The prompt panel also has its own routine every `cadence.panel_days`. Shipping
+fixes is none of these: `/creo-seo:baseline-ship-fixes` is a one-time run the
+owner starts.
 
 ## Three layers
 
@@ -126,18 +154,20 @@ hold period and a verdict; a run may open one by default. While accepted action
 items are open the project is `preparing`, otherwise `operating`. Details:
 [contract, sections 12 to 16](docs/PROJECT-CONTRACT.md).
 
-## The thirteen workflows
+## The fifteen workflows
 
 | Workflow | What it does |
 |---|---|
 | `/creo-seo:setup` | Detects the project and creates the contract; on a project with SEO files it maps them where they are (adopt mode) |
 | `/creo-seo:next` | Shows where the project stands on [the path](#the-path) and the one next step; reads only |
 | `/creo-seo:doctor` | Validates the contract, mapped paths and adapters; prints the capability matrix and conformance level |
-| `/creo-seo:baseline` | The full first audit: one findings register and the action plan the owner confirms; repeated each quarter |
+| `/creo-seo:baseline` | Once: the first full audit, one findings register and the action plan the owner confirms |
+| `/creo-seo:baseline-ship-fixes` | Once: ships every accepted fix, verifies it locally, merges on the owner's approval, checks it live, does the console work and audits again |
+| `/creo-seo:baseline-recheck` | Recurring: runs every audit step again, compares with the last register; read-only, accepts nothing |
 | `/creo-seo:audit` | Technical and on-page checks per page family, stage checklists, findings with catalog ids |
 | `/creo-seo:geo` | AI search: agent access, first-party exposure, the prompt panel, listings and integrity |
 | `/creo-seo:strategy` | Funnel, query map and a ranked queue from the site's own numbers |
-| `/creo-seo:weekly` | The recurring run: measure, diagnose, a fix batch and at most one experiment by default, report |
+| `/creo-seo:weekly` | The recurring run: measure, diagnose, at most one experiment by default, open fixes named, report |
 | `/creo-seo:daily` | Watches and reports, then runs whatever routine is due; opens no change |
 | `/creo-seo:console` | Search Console, Bing Webmaster Tools and IndexNow actions, each checked against approvals |
 | `/creo-seo:content` | Briefs, drafts and the content gate (facts, intent, internal links, scaled content) |
@@ -288,7 +318,8 @@ engine, not published standards; the owner can change them.
 
 Full list with reasons: [reference/never-list.md](reference/never-list.md).
 
-- Merge, release, push a protected or release branch, run a migration or write to production.
+- Merge or release without the owner's approval of that exact commit in an interactive session, or other than through `fixes merge` and `fixes release`.
+- Push a protected or release branch, run a migration or write to production.
 - Change CDN, DNS or firewall configuration.
 - Remove URLs, delete a live sitemap, change properties, users or verification, or change crawl settings.
 - Sign in, enter a credential, accept terms or solve a bot check.

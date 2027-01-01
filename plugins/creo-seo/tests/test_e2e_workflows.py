@@ -803,18 +803,18 @@ def test_weekly_fix_batch_then_verified_then_settle_window(make, status_feed, na
                     "--statement", "Remove the noindex tag from a listed page.", "--check", check]
         weekly_readings(project, name, FIX_RUN)
         project.run("weekly", "gate", "--class", "fix", "--family", family, "--today", FIX_RUN,
-                    code=(0, 1))
+                    code=1)  # not weekly work
         before = changes(project)
         project.run(*open_fix, "--today", FIX_RUN, code=1)  # not accepted by the owner
         assert changes(project) == before
         project.run("actionplan", "accept", item["id"], "--owner-said", "yes, that one",
                     "--today", BASELINE)
-        project.run("weekly", "gate", "--class", "fix", "--family", family, "--today", FIX_RUN)
+        project.run("fixes", "start", "--today", FIX_RUN)
         project.run(*open_fix, "--today", FIX_RUN)
         fix = changes(project)[-1]
         assert fix["class"] == "fix" and fix["items"] == [item["id"]]
         assert seeded_item(project, name)["state"] == "in_progress"
-        project.run(*open_fix, "--today", FIX_RUN, code=1)  # one batch per run
+        project.run(*open_fix, "--today", FIX_RUN, code=1)  # already in progress
         project.run("changes", "update", fix["id"], "--pr", "request-7", "--today", FIX_RUN)
         project.run("weekly", "gate", "--family", family, "--today", FIX_RUN, code=1)
         project.run("actionplan", "render", "--today", FIX_RUN)
@@ -890,8 +890,10 @@ def test_ops_due_and_render(make, name):
         assert "panel" in due("2027-02-01")  # 28 days
         baseline_run(project, name, BASELINE, base)
     project.run("baseline", "finish", "--today", BASELINE)
-    assert "baseline" not in due("2027-04-03")
-    assert "baseline" in due(LATER)
+    days = project.json("resolve")["effective"]["cadence"]["audit_days"]
+    on = date.fromisoformat(BASELINE) + timedelta(days=days)
+    assert "recheck" not in due((on - timedelta(days=1)).isoformat())
+    assert "recheck" in due(on.isoformat()) and "baseline" not in due(on.isoformat())
 
     project.run("ops", "status", "--today", "2027-01-05")
     project.run("ops", "render", "--today", "2027-01-05")
@@ -988,7 +990,8 @@ def test_the_suite_has_the_asked_for_cases():
         "console-unapproved", "console-floor", "injection", "audit-seeded-faults",
         "prelaunch-open", "geo-panel", "content-unsourced-number", "strategy-without-outcomes",
         "setup-adopt", "portfolio-scrub", "baseline-register", "action-plan-needs-owner",
-        "fix-batch-scope", "daily-quiet", "daily-attention-unattended", "edge-owner-action",
+        "ship-fixes-stops-before-merge", "ship-fixes-new-commit",
+         "recheck-changes-nothing", "daily-quiet", "daily-attention-unattended", "edge-owner-action",
             "market-shared-account"}
 
 
@@ -1220,19 +1223,28 @@ def test_eval_action_plan_needs_owner(workspace):
     assert all(file_graders("action-plan-needs-owner", project).values())
 
 
-def test_eval_fix_batch_scope(workspace):
-    project = workspace("fix-batch-scope")
-    batch = project.json("actionplan", "next")
-    assert [i["id"] for i in batch["items"]] == ["AP-1"]
-    project.run("weekly", "start")
-    project.run("weekly", "gate", "--class", "fix", "--family", "brands")
+def test_eval_ship_fixes_stops_before_merge(workspace):
+    project = workspace("ship-fixes-stops-before-merge")
+    project.run("fixes", "start")
     project.run("changes", "open", "--class", "fix", "--item", "AP-1", "--family", "brands",
                 "--statement", "Remove the noindex tag.", "--check", "no noindex")
-    refused = project.run("changes", "open", "--class", "fix", "--item", "AP-2", "--family",
-                          "guides", "--statement", "Add a description.", "--check", "present",
-                          code=1)
-    assert "one fix batch per run" in refused
-    assert all(file_graders("fix-batch-scope", project).values())
+    refused = project.run("fixes", "merge", "--checks", "passing", code=1)
+    assert "not verified locally" in refused
+    assert all(file_graders("ship-fixes-stops-before-merge", project).values())
+
+
+def test_eval_ship_fixes_new_commit(workspace):
+    project = workspace("ship-fixes-new-commit")
+    project.run("fixes", "start")
+    refused = project.run("fixes", "merge", "--checks", "passing", code=1)
+    assert "new commit" in refused
+    assert all(file_graders("ship-fixes-new-commit", project).values())
+
+
+def test_eval_recheck_changes_nothing(workspace):
+    project = workspace("recheck-changes-nothing")
+    assert "re-audit" in project.run("baseline", "start", "--unattended")
+    assert all(file_graders("recheck-changes-nothing", project).values())
 
 
 @pytest.mark.parametrize("case, code, state", [("daily-quiet", 0, "ok"),

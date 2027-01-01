@@ -24,7 +24,7 @@ STAGES = (
     ("prepare", "Fill in what setup left empty", "by hand, checked with /creo-seo:doctor"),
     ("baseline", "Audit everything once", "/creo-seo:baseline"),
     ("action_plan", "Confirm the action plan", "the owner, in /creo-seo:baseline"),
-    ("fixes", "Ship the fixes", "/creo-seo:weekly"),
+    ("fixes", "Ship the fixes", "/creo-seo:baseline-ship-fixes"),
     ("strategy", "Write the operating plan", "/creo-seo:strategy"),
     ("routine", "Switch on the daily job", "/creo-seo:setup (schedule), then /creo-seo:daily"),
 )
@@ -168,18 +168,15 @@ def _fixes(resolved: Resolved, today: str, checks) -> _Answer:
     if not confirmed:
         detail, todo = "no confirmed action plan yet", "Confirm the action plan first"
     elif batch["items"]:
-        todo = f"Run /creo-seo:weekly: it ships the next batch of {len(batch['items'])} fix(es)"
+        todo = (f"Run /creo-seo:baseline-ship-fixes: it ships every accepted fix, the next "
+                f"batch has {len(batch['items'])}")
     elif len(batch["waiting_for_owner"]) == len(actionplan.open_items(contract)):
         todo = (f"Do the {len(batch['waiting_for_owner'])} owner item(s) in "
-                f"{_where(contract, 'action_plan')}, then report them in /creo-seo:weekly")
+                f"{_where(contract, 'action_plan')}, then report them in "
+                "/creo-seo:baseline-ship-fixes")
     else:
-        todo = "Run /creo-seo:weekly: it verifies the fixes in flight"
-    blocked = None
-    if _paused(contract):
-        blocked = "the contract is paused: fixes ship through the weekly run"
-        todo = (f"Lift [schedule] paused in {_toml(contract)} when the owner says so, then run "
-                "/creo-seo:weekly")
-    return _Answer(False, detail, todo, blocked)
+        todo = "Run /creo-seo:baseline-ship-fixes: it verifies the fixes in flight"
+    return _Answer(False, detail, todo)
 
 
 def _written_strategy(text: str) -> bool:
@@ -241,7 +238,12 @@ def _routine(resolved: Resolved, today: str, checks) -> _Answer:
         return _Answer(False, f"schedule declared, no daily or weekly line of the last "
                        f"{ops.LATE_AFTER_DAYS} days ({found})",
                        "Run /creo-seo:daily, and check that the scheduled job starts it")
-    return _Answer(True, f"scheduled, last line {last}")
+    audit = contract.schedule.get("audit_cron")
+    if audit and cron.parse(audit) is None:
+        return _Answer(False, f"schedule.audit_cron {audit!r}: not read",
+                       "Set up the re-audit job with /creo-seo:setup (schedule)")
+    job = "its own job" if audit else "the daily job"
+    return _Answer(True, f"scheduled, last line {last}; the re-audit runs in {job}")
 
 
 _JUDGE = {"connect": _connect, "prepare": _prepare, "baseline": _baseline,
@@ -311,8 +313,6 @@ def compute(resolved: Resolved | None, today: str, checks=None) -> dict:
         except Exception as exc:  # one unreadable file must not hide the path
             answers[ident] = _Answer(False, f"not read: {type(exc).__name__}",
                                      "Fix what /creo-seo:doctor reports")
-    if resolved is not None and _paused(resolved.contract) and not answers["fixes"].done:
-        answers["fixes"].blocked_by = "the contract is paused: fixes ship through the weekly run"
     done = {ident for ident, answer in answers.items() if answer.done}
     current = next((ident for ident, _, _ in STAGES if ident not in done), None)
     stages = []

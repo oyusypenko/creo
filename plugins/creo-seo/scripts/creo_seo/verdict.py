@@ -262,7 +262,8 @@ def gate(resolved, *, today: str, family: str | None = None,
     records = changes(resolved)
     paused = bool(resolved.contract.schedule.get("paused"))
     limit = resolved.effective["policy"]["fixes_per_batch" if fix else "changes_per_run"]
-    waiting = due(resolved, today)
+    # Open fixes are the fix run's business: they hold their families, not every experiment.
+    waiting = [] if fix else [c for c in due(resolved, today) if not is_fix(c)]
     holds: dict[str, str] = {}
     unshipped: dict[str, str] = {}
     for change in experiments(records):
@@ -278,20 +279,16 @@ def gate(resolved, *, today: str, family: str | None = None,
     not_now = readonly.reason(resolved, today)
     if not_now:
         reasons.append(not_now)
-    if paused:
+    if paused and not fix:
         reasons.append("paused: " + str(resolved.contract.schedule.get("paused_reason") or "no reason"))
     if waiting:
         reasons.append(_due_reason(waiting, today))
     if fix:
-        open_experiments = {c["family"]: c["id"] for c in experiments(records) if _is_open(c)}
-        for name in families or ([family] if family else []):
-            if name in open_experiments:
-                reasons.append(f"family {name} has an experiment that is not judged "
-                               f"({open_experiments[name]}): a fix would spoil its verdict")
-        if opened:
-            reasons.append(f"one fix batch per run: {opened[0]['id']} was opened today")
-        if item_count > limit:
-            reasons.append(f"too many items for one batch: {item_count}, at most {limit}")
+        from . import fixes  # fixes imports this module
+
+        named = families or ([family] if family else [])
+        reasons = fixes.gate(resolved, today, named, [""] * item_count, open_alarms or [],
+                             addresses)
     elif family and family in unshipped:
         reasons.append(f"family {family} is held: {unshipped[family]} is not live yet "
                        "(changes update --live, or changes withdraw)")
@@ -306,13 +303,13 @@ def gate(resolved, *, today: str, family: str | None = None,
             reasons.append(f"changes per run reached: {len(opened)} of {limit}")
         elif family and any(c["family"] == family for c in opened):
             reasons.append(f"family {family} already has a change today")
-    if open_alarms and addresses not in open_alarms:
+    if not fix and open_alarms and addresses not in open_alarms:
         reasons.append("open alarm(s): " + ", ".join(open_alarms)
                        + "; only a change that addresses one is allowed")
     if not fix and family and metric and metric in failed_twice(records, family):
         reasons.append(f"the same fix has failed twice: family {family}, metric {metric}; record "
                        f"the owner's decision with changes decide --family {family} --note TEXT")
-    state = "paused" if paused else "measure_only" if reasons else "full"
+    state = "paused" if paused and not fix else "measure_only" if reasons else "full"
     return {"change_allowed": not reasons, "reasons": reasons, "run_state": state,
             "class": change_class, "families_on_hold": {} if fix else holds,
             "fix_holds": {name: "; ".join(found) for name, found in blocked.items()},
@@ -468,7 +465,7 @@ def _follow(resolved, change: dict, expected: str, state: str, today: str,
 def open_fix(resolved, *, family: str | None = None, statement: str, check: str, items: list[str], today: str,
              pr: str | None = None, live: str | None = None, addresses: str | None = None,
              open_alarms: list[str] | None = None, noted: dict | None = None) -> dict:
-    """Pass both gates, append a fix change and move its items to in_progress.
+    """Pass the gate of the open fix run, append a fix change and move its items to in_progress.
 
     Without ``family`` the batch is site-wide: its items have no family (any
     family under fix_scope "site"), and ``families`` lists those they name.
@@ -491,19 +488,19 @@ def open_fix(resolved, *, family: str | None = None, statement: str, check: str,
     with ledgers.locked(path.parent):
         linked = _fix_items(resolved, family, ids)
         touched = sorted({name for name in (family, *(i.get("family") for i in linked)) if name})
-        verdict = gate(resolved, today=today, family=family, families=touched,
-                       item_count=len(ids), open_alarms=alarms, addresses=addresses,
-                       change_class="fix")
-        refused = verdict["reasons"] + weekly_gate_reasons(
-            resolved, today, family, change_class="fix", families=touched)
+        from . import fixes  # fixes imports this module
+
+        refused = fixes.gate(resolved, today, touched, ids, alarms, addresses)
         if refused:
             raise GateRefused(refused)
+        run = fixes.active(resolved.contract)
         record = {
             "id": _next_id(changes(resolved), today), "class": "fix", "opened": today,
             "family": family or "site", "families": touched, "statement": statement.strip(),
             "check": check.strip(), "items": ids, "evidence": "check", "pr": pr, "live": live,
             "grade_on": (start + timedelta(days=MIN_DAYS)).isoformat(),
             "hold_until": (start + settle).isoformat(), "verdict": None, "verdict_date": None,
+            "ship_run": run["run_date"], "round": run["round"],
         }
         if addresses:
             record["addresses"] = addresses

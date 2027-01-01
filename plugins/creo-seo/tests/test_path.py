@@ -128,7 +128,7 @@ def test_stages_4_and_5_follow_the_action_items(make):
                 "--today", TODAY)
     found = path(project)
     assert found["current"] == "fixes" and "0 of 1" in stage(found, "fixes")["detail"]
-    assert "next batch of 1 fix" in found["next"]
+    assert "next batch has 1" in found["next"]
     project.run("actionplan", "set", first, "--state", "in_progress", "--today", TODAY)
     project.run("actionplan", "set", first, "--state", "shipped", "--today", TODAY)
     project.run("actionplan", "set", first, "--state", "verified", "--today", TODAY)
@@ -166,7 +166,7 @@ def test_a_blocked_stage_is_never_offered(make):
     assert "daily job" not in project.run("ops", "path", "--today", TODAY).split("You are here")[1]
 
 
-def test_a_paused_contract_blocks_the_fixes_and_the_routine(make):
+def test_a_paused_contract_blocks_the_routine_and_not_the_fixes(make):
     project = make(FIXTURE)
     baseline(project)
     item = add_item(project)
@@ -175,10 +175,9 @@ def test_a_paused_contract_blocks_the_fixes_and_the_routine(make):
                  'paused = true\npaused_reason = "owner away"\npaused_date = 2026-12-28')
     found = path(project)
     assert found["current"] == "fixes"
-    assert stage(found, "fixes")["blocked_by"] == (
-        "the contract is paused: fixes ship through the weekly run")
+    assert stage(found, "fixes")["blocked_by"] is None
+    assert "baseline-ship-fixes" in found["next"]
     assert stage(found, "routine")["state"] == "later" and stage(found, "routine")["blocked_by"]
-    assert "paused" in found["next"]
     assert "[blocked: " in project.run("ops", "path", "--today", TODAY)
 
 
@@ -246,7 +245,7 @@ def test_all_done_is_operating_and_the_output_is_stable(make):
     found = path(project)
     assert found["operating"] and found["current"] is None
     assert states(found) == ["done"] * 7
-    assert "weekly" in found["next"] and "baseline 2027-04-04" in found["next"]
+    assert "weekly" in found["next"] and "recheck 2027-04-04" in found["next"]
     first = project.run("ops", "path", "--today", TODAY)
     assert "You are here: operating" in first and "Also possible" not in first
     assert project.run("ops", "path", "--today", TODAY) == first

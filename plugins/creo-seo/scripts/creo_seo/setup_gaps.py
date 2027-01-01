@@ -35,16 +35,32 @@ def _days_text(days: cron.Days) -> str:
     return text
 
 
-def schedule(contract: Contract, cadence: dict) -> list[tuple[str, str]]:
-    """(check name, message); nothing without a cron expression."""
-    text = contract.schedule.get("cron")
+def _audit_schedule(contract: Contract, cadence: dict) -> list[tuple[str, str]]:
+    """The re-audit's own job, when one is declared."""
+    text = contract.schedule.get("audit_cron")
     if not text:
         return []
     days = cron.parse(text)
     if days is None:
+        return [("schedule.audit_cron", f"schedule.audit_cron {text!r}: not read, it cannot be "
+                                        "parsed, so it is not known when the re-audit runs")]
+    if len(days.months) < 12 and cadence["audit_days"] <= 31:
+        return [("schedule.audit_cron", f"the re-audit job skips months and cadence.audit_days "
+                                        f"is {cadence['audit_days']}")]
+    return []
+
+
+def schedule(contract: Contract, cadence: dict) -> list[tuple[str, str]]:
+    """(check name, message); nothing without a cron expression."""
+    audit = _audit_schedule(contract, cadence)
+    text = contract.schedule.get("cron")
+    if not text:
+        return audit
+    days = cron.parse(text)
+    if days is None:
         return [("schedule.cron", f"schedule.cron {text!r}: not read, it cannot be parsed, so "
-                                  "it is not known which days the scheduled job runs")]
-    out = []
+                                  "it is not known which days the scheduled job runs")] + audit
+    out = audit
     if cadence["daily"] and not days.every_day:
         out.append(("schedule.cron", f"the scheduled job runs only on {_days_text(days)}: the "
                     "daily watch, and any routine that falls due on another day, waits until "

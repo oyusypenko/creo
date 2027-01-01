@@ -58,6 +58,14 @@ def previous_measured(contract: Contract, today: str) -> dict | None:
     return earlier[-1] if earlier else None
 
 
+def _open_fixes(resolved) -> str | None:
+    """One line about the fixes that are left, with the command; None when there is none."""
+    from . import actionplan, fixes
+
+    count = len(actionplan.open_items(resolved.contract))
+    return f"{count} fix item(s) open: ship them with {fixes.COMMAND}" if count else None
+
+
 # -- start -------------------------------------------------------------------
 
 def _reading_entry(contract: Contract, capability: str, source: dict | None) -> dict:
@@ -181,6 +189,7 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
     if paused:
         reason = (f"{contract.schedule.get('paused_reason')} "
                   f"(since {contract.schedule.get('paused_date')})")
+    open_fixes = _open_fixes(resolved)
     plan = {
         "run_date": today,
         "engine_version": resolved.engine_version,
@@ -194,6 +203,7 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
         "readings": [] if paused else entries,
         "not_declared": missing,
         "unread_ports": [] if paused else ports.unread(contract, "weekly"),
+        "open_fixes": open_fixes,
         "report": str(runstore.run_dir(contract, today) / REPORT),
         "warnings": [f"{c.id}: {c.message}" for c in checks if c.status == "warn"],
     }
@@ -249,11 +259,14 @@ def gate(resolved, today: str, *, family: str | None = None, addresses: str | No
     ``checks/gate.json`` under ``inputs`` still holds unless this call gives it
     again or passes ``reset``, so a forgotten flag cannot remove a stop.
 
-    The file answers for both classes of change (``fix`` holds the fix side);
-    ``change_class`` picks which one is returned. A fix is not stopped by the
-    recovery stop or an unread baseline.
+    Fixes are not weekly work: ``change_class`` "fix" is refused and names the fix run.
     """
     contract = resolved.contract
+    if change_class == "fix":
+        from . import fixes
+
+        return {"change_allowed": False, "run_state": "measure_only", "class": change_class,
+                "reasons": [fixes.MOVED], "open_alarms": []}
     if is_paused(contract):
         return {"change_allowed": False, "run_state": "paused", "class": change_class,
                 "reasons": [f"schedule.paused: {contract.schedule.get('paused_reason')}"],
@@ -264,10 +277,6 @@ def gate(resolved, today: str, *, family: str | None = None, addresses: str | No
     previous_request_open = previous_request_open or bool(earlier.get("previous_request_open"))
     updates = earlier.get("updates") if updates is None else updates
     addresses = addresses or earlier.get("addresses")
-    fix = change_class == "fix"
-    fix_family = family if fix else None
-    if fix:
-        family, metric = None, None
     row, results, open_ids = _measure(resolved, today)
     runstore.save_json(contract, today, "checks/alarms.json",
                        {"run_date": today, "paused": False, "alarms": results, "open": open_ids})
@@ -281,23 +290,6 @@ def gate(resolved, today: str, *, family: str | None = None, addresses: str | No
     stops = []
     if previous_request_open:
         stops.append("the pull request or landing request of the previous run is still open")
-    fix_stops = list(stops)
-
-    def live_fix(name: str | None) -> dict:
-        found = verdict.gate(resolved, today=today, family=name, open_alarms=open_ids,
-                             addresses=addresses, change_class="fix")
-        reasons = found["reasons"] + fix_stops
-        if fix_stops:
-            found.update(change_allowed=False, reasons=reasons,
-                         run_state="paused" if found["run_state"] == "paused" else "measure_only")
-        return found
-
-    fix_phase = live_fix(None)["reasons"]
-    fix_families = {}
-    for item in contract.families:
-        found = live_fix(item.id)
-        fix_families[item.id] = {"change_allowed": found["change_allowed"],
-                                 "reasons": found["reasons"]}
     if metric:
         if metric not in row:
             raise run_record.RecordError(f"unknown metric column {metric!r}")
@@ -318,19 +310,10 @@ def gate(resolved, today: str, *, family: str | None = None, addresses: str | No
     answer.update(run_date=today, open_alarms=open_ids, phase_allowed=not phase,
                   phase_reasons=phase, families=families, recovery=recovery,
                   unread=sorted(run_record.parse_not_read(row.get("not_read", ""))),
-                  fix={"phase_allowed": not fix_phase, "phase_reasons": fix_phase,
-                       "families": fix_families},
                   inputs={"previous_request_open": previous_request_open, "updates": updates,
                           "addresses": addresses})
     runstore.save_json(contract, today, "checks/gate.json", answer)
-    if not fix:
-        return answer
-    found = live_fix(fix_family)
-    found["due"] = [c["id"] for c in found["due"]]
-    return {**found, "run_date": today, "open_alarms": open_ids,
-            "phase_allowed": not fix_phase, "phase_reasons": fix_phase,
-            "families": {name: {**entry, "stopped_metrics": []}
-                         for name, entry in fix_families.items()}}
+    return answer
 
 
 # -- record ------------------------------------------------------------------
@@ -406,6 +389,8 @@ def fix_batch(contract: Contract, today: str) -> dict | None:
 
 def _change_gaps(change: dict) -> list[str]:
     from . import verdict
+    if change.get("ship_run"):  # the fix run checks its own changes
+        return []
     if verdict.is_fix(change):
         return [name for name in FIX_FIELDS if not change.get(name)]
     gaps = [name for name in CHANGE_FIELDS if not change.get(name)]

@@ -5,7 +5,7 @@
 Creo is a Claude Code toolkit providing 12 sub-skills, 12 parallel subagents, and 3 optional
 extensions covering design review, UX analysis, marketing content, DevOps, CI/CD,
 testing, performance optimization, and marketing site orchestration. SEO and GEO work is a
-separate plugin in the same repository, `creo-seo`: a script engine with thirteen workflows.
+separate plugin in the same repository, `creo-seo`: a script engine with fifteen workflows.
 
 ## Architecture
 
@@ -14,8 +14,8 @@ creo/
   CLAUDE.md                            # Project instructions (this file)
   .claude-plugin/plugin.json           # Plugin manifest (v2.0.0; depends on creo-seo)
   .claude-plugin/marketplace.json      # Marketplace: creo, creo-seo, creo-seo-guard
-  plugins/creo-seo/                    # SEO and GEO engine (v2.5.0), the canonical home of all SEO code
-    skills/                            # 13 workflows: setup next doctor baseline audit geo market strategy weekly daily console content portfolio
+  plugins/creo-seo/                    # SEO and GEO engine (v2.6.0), the canonical home of all SEO code
+    skills/                            # 15 workflows: setup next doctor baseline baseline-ship-fixes baseline-recheck audit geo market strategy weekly daily console content portfolio
     agents/                            # seo-explorer, seo-auditor, geo-analyst, seo-writer
     scripts/creo_seo.py                # entry point of the engine (package scripts/creo_seo/)
     reference/ schemas/ templates/     # rules and catalog, JSON Schemas, files setup copies

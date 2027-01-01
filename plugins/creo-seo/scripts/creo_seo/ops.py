@@ -14,7 +14,7 @@ from pathlib import Path
 from . import actionplan, approvals, market, readonly, run_record, runstore, setup_gaps
 from .contract import CAPABILITIES, Contract
 
-ROUTINES = ("daily", "weekly", "panel", "baseline")
+ROUTINES = ("daily", "weekly", "panel", "baseline", "recheck")
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 LATE_AFTER_DAYS = 8      # a newest row this old makes the weekly run due on any day
@@ -74,6 +74,7 @@ def last_panel(contract: Contract, today: str) -> str | None:
 
 
 def last_baseline(contract: Contract, today: str) -> str | None:
+    """The newest finished audit: the first baseline or a re-audit."""
     for run_date in _run_dates(contract, today):
         if _load(contract, run_date, "baseline.json").get("finished_at"):
             return run_date
@@ -135,16 +136,30 @@ def _panel_due(resolved, today: str) -> str | None:
 
 
 def _baseline_due(resolved, today: str) -> str | None:
-    last = last_baseline(resolved.contract, today)
-    if last is None:
+    """The first baseline is done once; the repeat is the re-audit."""
+    if last_baseline(resolved.contract, today) is None:
         return "first: no finished baseline exists"
-    if _age(today, last) >= cadence(resolved)["baseline_days"]:
-        return f"the last finished baseline is {_age(today, last)} days old ({last})"
     return None
 
 
+def _recheck_due(resolved, today: str) -> str | None:
+    last = last_baseline(resolved.contract, today)
+    if last and _age(today, last) >= cadence(resolved)["audit_days"]:
+        return f"the last finished audit is {_age(today, last)} days old ({last})"
+    return None
+
+
+def own_audit_job(contract: Contract) -> bool:
+    return bool(contract.schedule.get("audit_cron"))
+
+
+def audit_late(resolved, today: str) -> bool:
+    last = last_baseline(resolved.contract, today)
+    return bool(last) and _age(today, last) >= cadence(resolved)["audit_days"] + LATE_AFTER_DAYS
+
+
 _DUE = {"daily": _daily_due, "weekly": _weekly_due, "panel": _panel_due,
-        "baseline": _baseline_due}
+        "baseline": _baseline_due, "recheck": _recheck_due}
 
 
 def due(resolved, today: str) -> dict:
@@ -157,6 +172,14 @@ def due(resolved, today: str) -> dict:
     reason = market.due_reason(contract, today)
     if reason:
         found.append({"routine": "market", "reason": reason})
+    again = [r for r in found if r["routine"] == "recheck"]
+    found = [r for r in found if r["routine"] != "recheck"]
+    if again and not own_audit_job(contract):
+        found += again  # the last routine of the daily job
+    elif again and audit_late(resolved, today):
+        found.append({"routine": "recheck", "report_only": True,
+                      "reason": f"late, its own job (schedule.audit_cron) did not run: "
+                                f"{again[0]['reason']}"})
     return {"today": today, "due": found, "phase": actionplan.phase(contract),
             "fix_batch": fix_batch_size(resolved)}
 
@@ -175,9 +198,11 @@ def next_dates(resolved, today: str) -> dict[str, str]:
         out["daily"] = today if _daily_due(resolved, today) else str(day + timedelta(days=1))
     ahead = (WEEKDAYS.index(values["weekly_day"]) - day.weekday()) % 7 or 7
     out["weekly"] = today if _weekly_due(resolved, today) else str(day + timedelta(days=ahead))
+    audited = last_baseline(contract, today) is not None
     for name, last, days, applies in (
             ("panel", last_panel, "panel_days", panel_configured(contract)),
-            ("baseline", last_baseline, "baseline_days", True)):
+            ("baseline", last_baseline, "audit_days", not audited),
+            ("recheck", last_baseline, "audit_days", audited)):
         if applies:
             found = last(contract, today)
             out[name] = today if _DUE[name](resolved, today) or not found \
@@ -233,13 +258,14 @@ def routine_rows(resolved, today: str) -> list[tuple[str, str, str, str]]:
          "watch: " + ", ".join(watches), may_daily if values["daily"] else "nothing"),
         ("weekly", f"every {WEEKDAY_NAMES[WEEKDAYS.index(values['weekly_day'])]}",
          f"read {readings}; grade due changes; at most "
-         f"{resolved.effective['policy']['changes_per_run']} experiment(s) and one fix batch",
+         f"{resolved.effective['policy']['changes_per_run']} experiment(s); report open fixes",
          may_weekly),
         ("panel", panel_when, "ask the AI prompt panel and report mention and citation rates",
          may_panel),
-        ("baseline", f"every {values['baseline_days']} days",
-         "read everything again into the findings register",
-         "read and record; the action plan changes only after the owner confirms"),
+        ("re-audit", f"every {values['audit_days']} days"
+         + (", its own job" if own_audit_job(contract) else ", by the daily job"),
+         "run every audit step again and compare with the last register",
+         "read and record; accept nothing"),
     ]
     if readonly.on(resolved, today):
         rows = [(*row[:3], "read and report; nothing outside the repository may change yet")

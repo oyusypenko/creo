@@ -49,6 +49,26 @@ The one-time action plan: items worked in batches.
 Exit: 0 ok; 1 a state change or an acceptance is refused; 2 usage, contract or ledger error; 3 unavailable (no run has a
 findings register, or `paths.action_plan` is not mapped).
 
+## fixes
+
+Ship every accepted fix in one interactive, resumable run. Exit 1: refused; 3: unavailable.
+- `fixes start` - open the run, or go on with the open one [t]. Options: `--split` (one pull request per batch), `--unattended` (refused)
+- `fixes status` - where the run stands and what is next [t]
+- `fixes verified-local` - record the local check of the head commit [t]. Options: `--result ID=STATE:TEXT` (passed, failed or
+  live-only), `--verify passed`, `--browser TEXT`
+- `fixes take-out <ITEM>` - remove a failed item from its unmerged fix [t]. Options: `--reason REASON` (required)
+- `fixes approve-merge` - the owner's yes for this pull request and head commit [t]. Options: `--pr REF` (required), `--checks
+  passing|none|pending|failing|unknown` (required), `--owner-said TEXT` (without it: print what to ask)
+- `fixes merge` - run repo.commands.merge, or record a merge by hand [t]. Options: `--checks STATE`, `--by-hand`, `--owner-said TEXT`
+- `fixes approve-release` - the owner's yes for the release [t]. Options: `--owner-said TEXT` (required)
+- `fixes release` - run repo.commands.release, or record one by hand [t]. Options: `--by-hand`, `--owner-said TEXT`
+- `fixes live` - confirm the deploy and record each item's live check [t]. Options: `--result ID=STATE:TEXT` (passed, failed or
+  waiting:YYYY-MM-DD), `--deployed TEXT`
+- `fixes approve-consoles` - one yes for a shown list of console actions [t]. Options: `--action ACTION=TARGET` (required,
+  repeatable), `--owner-said TEXT` (required)
+- `fixes recheck` - audit again what the fixes touched [t]. Options: `--plan` (print the commands to run first)
+- `fixes finish` - close the run once everything is checked and reported [t]
+
 ## analyze
 
 Lists for the diagnose step and the strategy.
@@ -503,7 +523,7 @@ Detect a project and create its contract.
 - `setup write [<DIR>]` - create contract and default folder for a fresh project; says which new files are empty [t]. Options: `--answers FILE` (JSON
   answers file; required)
 - `setup schedule-template` - print a schedule template; installs nothing. Options: `--runner actions|desktop`
-  (required), `--kind daily|weekly` (default: daily, the one job that runs whatever is due)
+  (required), `--kind daily|weekly|recheck` (default: daily, the one job that runs whatever is due)
 
 Exit: 0 ok; 1 writing refused (a file would be overwritten); 2 unusable answers or no contract can be formed.
 

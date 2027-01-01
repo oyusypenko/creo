@@ -1,6 +1,6 @@
 # Creo SEO project contract
 
-Status: schema 1, implemented in `plugins/creo-seo`, engine 2.5.0 (see the status
+Status: schema 1, implemented in `plugins/creo-seo`, engine 2.6.0 (see the status
 section of the implementation plan, `docs/seo-geo/IMPLEMENTATION-PLAN.md` in the
 Creo repository). Part of the SEO + GEO plan (`docs/SEO-GEO-PLAN.md` in the Creo
 repository). Everything added in 2.1.0 is optional: a 2.0 contract stays valid and
@@ -53,7 +53,7 @@ modules = ["programmatic", "locales", "edge", "assistant-surface", "offsite"]
 base_branch = "dev"                # task branches are cut from here
 integrate = "pr"                   # pr | command. With "command", repo.commands.land replaces the pull request
 pr_target = "dev"
-release_branch = "main"            # the engine never pushes or merges this
+release_branch = "main"            # never pushed; released only after the owner's approval
 branch_pattern = "seo/week-{date}"
 pr_title = "[SEO-WEEKLY] {summary}"
 commit_attribution = false         # project rule: no AI attribution lines
@@ -67,6 +67,8 @@ local_url = "http://localhost:3000"   # the only loopback address the engine's f
 local_down = "scripts/dev.sh down"
 verify = "npm run verify"
 # land = "bin/land {branch}"       # only with integrate = "command"
+# merge = "scripts/merge.sh {pr} {commit}"   # fix run only, after the owner's approval
+# release = "scripts/release.sh {commit}"    # fix run only, after its own approval
 
 [paths]
 plan = "docs/seo/PLAN.md"            # the operating plan (recurring)
@@ -224,7 +226,7 @@ fix_settle_days = 14               # may only be higher than the default
 daily = true
 weekly_day = "mon"                 # mon .. sun
 panel_days = 28
-baseline_days = 90
+audit_days = 28
 
 [policy.ai_crawlers]                # the owner's choice; there is no default
 training = "block"                 # allow | block
@@ -282,7 +284,7 @@ error. `*` marks a key required when its table is present.
 | top level | `schema`*, `engine` |
 | `[site]` | `name`*, `url`*, `hosts`*, `stage`*, `locales`, `default_locale`, `modules` |
 | `[repo]` | `base_branch`*, `integrate`, `pr_target`, `release_branch`, `branch_pattern`, `pr_title`, `commit_attribution`, `doc_commit` |
-| `[repo.commands]` | `worktree_new`, `worktree_reuse`, `local_up`, `local_url` (a loopback URL), `local_down`, `verify`, `land` (required with `integrate = "command"`) |
+| `[repo.commands]` | `worktree_new`, `worktree_reuse`, `local_up`, `local_url` (a loopback URL), `local_down`, `verify`, `land` (required with `integrate = "command"`), `merge`, `release` |
 | `[paths]` | `plan`, `action_plan`, `history`, `as_built`, `run_record`, `runs_dir`, `facts`, `local_rules`, `approvals`, `ledgers_dir`, `prompt_panel`, `drafts_dir`, `upstream_outbox`, `product_context` (one path or a list) |
 | `[[families]]` | `id`*, `kind`*, `pattern`, `sitemap`, `locales`, `conversion_page`, `min_listed`, `hold_weeks` |
 | `[sources.<capability>]` | `access`*, `provider`, `property`, `site`, `credentials_env`, `sample_per_family`, `brand_terms`; `ai_panel` also `command` |
@@ -296,8 +298,8 @@ error. `*` marks a key required when its table is present.
 | `[policy.ai_crawlers]` | `training`, `search`, `user_triggered`, each `allow` or `block` |
 | `[[checks.disabled]]` | `id`*, `reason`*, `date`* |
 | `[alarms]` | `indexed_drop_week`, `sitemap_move`, `ai_sessions_drop`, `ai_zero_click_min_impressions`, `crawler_5xx_share`, `conversions_drop` |
-| `[cadence]` | `daily`, `weekly_day` (`mon` to `sun`), `panel_days`, `baseline_days` |
-| `[schedule]` | `runner`, `cron`, `task`, `paused`, `paused_reason`, `paused_date` |
+| `[cadence]` | `daily`, `weekly_day` (`mon` to `sun`), `panel_days`, `audit_days`, `baseline_days` |
+| `[schedule]` | `runner`, `cron`, `audit_cron`, `task`, `paused`, `paused_reason`, `paused_date` |
 
 The role `plan` is the **operating plan** (recurring: goal, strategy, routine,
 experiment queue, what is needed from the owner). The role `action_plan` is the
@@ -317,11 +319,19 @@ the effective `policy`, `alarms` and `cadence`.
 | `request_indexing_repeat_days` | 30 | only raise it (a lower value is a contract error, not replaced) |
 | `template_batch_first`, `template_batch_next` | 100 | only lower them |
 | `fixes_per_batch` | 10 | only lower it |
+| `fix_rounds` | 3 | only lower it |
 | `changes_per_run` | 1 | go above 1 only in stage `growth` |
 | `fix_scope` | `family` | set `family` or `site` |
 | `read_only_until_plan` | false | set true or false (section 12, "Read-only start") |
 | `template_stop_below_indexed`, `paid_api`, `verdict_min_effect` | 0.5, `ask`, 0.10 | set any valid value |
-| `[cadence]` `daily`, `weekly_day`, `panel_days`, `baseline_days` | true, `mon`, 28, 90 | set any valid value |
+| `[cadence]` `daily`, `weekly_day`, `panel_days`, `audit_days` | true, `mon`, 28, 28 | set any valid value |
+
+`audit_days` is the cadence of the re-audit. A contract that sets
+`baseline_days` (the older key) and no `audit_days` keeps that number.
+`repo.commands.merge` must take `{commit}` and merge only when the head is that commit;
+`merge` and `release` may use `{pr}`, `{commit}` and `{branch}`;
+they run without a shell, only from a fix run, and a command that forces, skips
+checks or uses administrator rights is refused.
 
 While `[policy.ai_crawlers]` is absent, checks report that the owner has not
 chosen, and `geo robots` exits 4 unless `--training` is given.
@@ -924,22 +934,36 @@ changes open --class fix --item AP-1 [--item AP-2 ...] --family F --statement S 
 
 A fix takes no metric, direction, baseline, control or evidence level. Every item
 must be `accepted` and not an owner item (a failed one is accepted again first);
-with `fix_scope = "family"` an item of another family is refused. Like an
-experiment it needs this run's `weekly gate` (`--class fix`).
+with `fix_scope = "family"` an item of another family is refused. It opens only
+inside a fix run.
 
-A fix is stopped by:
+### The fix run
 
-- a paused schedule;
-- an open pull or landing request of the previous run;
-- any change, fix or experiment, past its grading date without a verdict;
-- an open alarm, unless `--addresses` names it;
-- an experiment that is not judged on a family the batch touches;
-- a second fix batch in the same run;
-- more items than `policy.fixes_per_batch`.
+Fixing is a one-time, owner-started run (`/creo-seo:baseline-ship-fixes`), not
+weekly work: `weekly gate --class fix` refuses and names it. Its state is
+`ship-fixes.json` in the run folder of the start date, so it resumes.
 
-A fix is not stopped by `changes_per_run`, the experiment holds, the recovery
-stop after ranking updates, an unread baseline, or "the same fix failed twice"
-(a failed item waits for the owner to accept it again).
+```
+fixes start -> changes open --class fix (per batch) -> fixes verified-local
+  -> fixes approve-merge -> fixes merge [-> approve-release -> release]
+  -> fixes live -> fixes approve-consoles -> fixes recheck -> fixes finish
+```
+
+| Rule | Held by |
+|---|---|
+| Interactive only; an unattended start or step is refused | every step |
+| Refused while the read-only start holds or nothing is accepted | `fixes start` |
+| A pause stops routines, not this run | gate, console preconditions of approved actions |
+| A family with an unjudged experiment, or an open alarm, blocks its batch only | `changes open` |
+| Local check of a committed head; every item passed, failed or live-only | `verified-local` |
+| Approval: the owner's words for that pull request and head commit; a new commit voids it | `approve-merge` |
+| Merge: approval and local check of the current head, checks passing or none, no forcing command | `merge` |
+| A release needs its own approval | `release` |
+| Failed items return to accepted; two failures stop an item; at most `fix_rounds` rounds | `live`, `recheck` |
+| Waiting for a search engine is never fixed | `live`, `finish` |
+
+A fix is not stopped by a due experiment, `changes_per_run`, holds, the recovery
+stop or a pause.
 
 An experiment is stopped by:
 
@@ -955,7 +979,7 @@ An experiment is stopped by:
 - in stage `recovery`, two ranking updates ended without a `worked` verdict;
 - an unread baseline value for its metric.
 
-One run may open one fix batch and one experiment, on different families.
+A weekly run may open one experiment, on a family without open fixes.
 `analyze queue` holds a candidate whose family has open fix items or is inside
 the settle window.
 
@@ -968,16 +992,22 @@ fix with a live date cannot be withdrawn.
 
 ## 16. Routines
 
-The routines are `daily`, `weekly`, `panel` (the AI prompt panel) and
-`baseline`. One scheduled job, the daily one, runs `ops due` and then whatever is
-due. A paused contract has nothing due.
+The routines are `daily`, `weekly`, `panel` (the AI prompt panel), `baseline`
+(once) and `recheck` (the re-audit). One scheduled job, the daily one, runs
+`ops due` and then whatever is due. A paused contract has nothing due.
 
 | Routine | Due when |
 |---|---|
 | `daily` | `cadence.daily` is true and the daily ledger has no line for today |
 | `weekly` | today is `cadence.weekly_day` and the run record has no row for today, or the newest row is 8 or more days old (late) |
 | `panel` | a panel is configured (`sources.ai_panel`, or the `prompt_panel` role) and the last report with answers is `cadence.panel_days` or more old, or there is none |
-| `baseline` | no finished baseline exists, or the last one is `cadence.baseline_days` or more old |
+| `baseline` | no finished audit exists |
+| `recheck` | the last finished audit is `cadence.audit_days` or more old; listed last. With `schedule.audit_cron` it has its own job, and the daily run only reports it when it is 8 days late |
+
+The re-audit (`/creo-seo:baseline-recheck`) is the baseline engine with kind
+`recheck`: rows are `new`, `persisting` or `regressed`; a verified item whose
+finding came back returns to `accepted` at `baseline finish`, only if the owner
+accepted it before. It reads only and accepts nothing.
 
 The daily run watches and reports. It never opens a change, edits site code or
 performs a console action; pinging changed URLs is done by the workflow with

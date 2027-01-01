@@ -25,7 +25,7 @@ Write `<run folder>/report.md` with the skeleton of
 | What changed in the numbers | This row against the previous measured row; data dates; "late by N days" if so |
 | Alarms | `checks/alarms.json`, plus findings by catalog id |
 | Last change verdict | `changes grade` of this run |
-| This run's change | The fix batch and the experiment: each `changes open` record with its pull request link, or "none, because <gate reason>"; changes still in review, newly live or withdrawn (with reason) from `changes list` |
+| This run's change | Open fixes in one line with `/creo-seo:baseline-ship-fixes`; the experiment: each `changes open` record with its pull request link, or "none, because <gate reason>"; changes still in review, newly live or withdrawn (with reason) from `changes list` |
 | Action plan | `actionplan status`: verified of accepted, batch shipped and verified or failed this run; "no action plan" without one |
 | Market (third-party estimates) | `market report`, only with a market capability; the week's changes (positions moved, linking domains gained and lost, AI citations); each number with "estimate" and its data date; never part of the verdict or the row |
 | Not read | The row's `not_read` and `data status`; unavailable sources named as unavailable |

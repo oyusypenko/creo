@@ -2,8 +2,22 @@
 
 from __future__ import annotations
 
-from .. import baseline, ops, runstore, setup_gaps
+from .. import baseline, fixes, ops, runstore, setup_gaps
 from ..doctor import Check
+
+
+def _commands(contract) -> list[Check]:
+    """The merge and release commands of a fix run."""
+    commands = contract.repo.get("commands", {})
+    out = [Check(f"repo.commands.{key}", "fail", f"refused: {problem}")
+           for key in ("merge", "release") if commands.get(key)
+           and (problem := fixes.command_problem(commands[key], key))]
+    if not commands.get("merge"):
+        out.append(Check("repo.commands.merge", "info",
+                         "not declared: in a fix run the owner merges by hand; a command that "
+                         "pins the head commit, such as scripts/merge.sh {pr} {commit}, lets "
+                         "the run merge after the owner's approval"))
+    return out
 
 
 def checks(resolved, options: dict) -> list[Check]:
@@ -11,6 +25,7 @@ def checks(resolved, options: dict) -> list[Check]:
     out = [Check(name, "warn", message) for name, message in
            setup_gaps.schedule(contract, resolved.effective["cadence"])]
     out += [Check(name, "warn", message) for name, message in setup_gaps.modules(contract)]
+    out += _commands(contract)
     try:    # any finished baseline, whatever its date
         finished = ops.last_baseline(contract, "9999-12-31")
     except runstore.RunStoreError:

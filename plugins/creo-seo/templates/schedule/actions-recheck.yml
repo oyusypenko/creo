@@ -1,0 +1,63 @@
+# Recurring read-only part of the re-audit: `doctor` and `audit run`.
+#
+# Why it does so little:
+# - It calls no model, so it is not the whole re-audit: the consoles, AI search
+#   and the reading of the code need a session (`/creo-seo:baseline-recheck`).
+#   The engine does not count this job as a finished re-audit.
+# - It does not commit, push or open a pull request; read permission only.
+# - It holds no credentials.
+# It fails when the contract or a check fails; that failure is the signal.
+#
+# Before use: copy to .github/workflows/, set CREO_SEO_REF to a tag or commit
+# of the engine you have reviewed, and add setup steps for any runtime your
+# adapter commands need.
+
+name: SEO re-audit checks
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-reaudit-checks
+  cancel-in-progress: false
+
+env:
+  CREO_SEO_REF: "CHANGE-ME-tag-or-commit"
+  CREO_SEO_CONTRACT: "{{CONTRACT_PATH}}"
+  # A scheduled run: no session permission is ever accepted.
+  CREO_SEO_UNATTENDED: "1"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Check out the engine
+        uses: actions/checkout@v5
+        with:
+          repository: oyusypenko/creo
+          ref: ${{ env.CREO_SEO_REF }}
+          path: .creo-engine
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: doctor
+        run: python3 .creo-engine/plugins/creo-seo/scripts/creo_seo.py doctor --contract "$CREO_SEO_CONTRACT"
+
+      - name: audit run
+        if: always()
+        run: python3 .creo-engine/plugins/creo-seo/scripts/creo_seo.py audit run --contract "$CREO_SEO_CONTRACT"

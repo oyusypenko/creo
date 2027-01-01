@@ -13,8 +13,10 @@ from ..contract import ContractError
 from ..resolver import ResolveError, discover
 
 SCHEDULE_TEMPLATES = {
-    "desktop": {"daily": "desktop-task.md", "weekly": "desktop-task-weekly.md"},
-    "actions": {"daily": "actions-daily.yml", "weekly": "actions-weekly.yml"},
+    "desktop": {"daily": "desktop-task.md", "weekly": "desktop-task-weekly.md",
+                "recheck": "desktop-task-recheck.md"},
+    "actions": {"daily": "actions-daily.yml", "weekly": "actions-weekly.yml",
+                "recheck": "actions-recheck.yml"},
 }
 
 
@@ -57,7 +59,7 @@ def register(subparsers) -> None:
     command.set_defaults(func=run_write)
     command = commands.add_parser("schedule-template", help="print a schedule template; installs nothing")
     command.add_argument("--runner", required=True, choices=sorted(SCHEDULE_TEMPLATES))
-    command.add_argument("--kind", default="daily", choices=("daily", "weekly"),
+    command.add_argument("--kind", default="daily", choices=("daily", "weekly", "recheck"),
                          help="default: daily, the one job that runs whatever is due")
     command.set_defaults(func=run_schedule_template)
 

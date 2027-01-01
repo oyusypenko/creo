@@ -75,7 +75,11 @@ def _on_host(view: live.View, url: str) -> dict:
 
 
 def _not_paused(ctx: Context) -> dict:
-    paused = weekly.is_paused(ctx.contract)
+    from .. import fixes  # fixes imports modules that import this one
+
+    # A pause stops the routines, not a fix run the owner started and approved this action in.
+    paused = weekly.is_paused(ctx.contract) and not fixes.console_approved(
+        ctx.contract, ctx.action, ctx.target, ctx.today)
     return finding("not_paused", not paused,
                    "schedule.paused is true: no action runs" if paused else "the run is not paused",
                    str(ctx.contract.path))

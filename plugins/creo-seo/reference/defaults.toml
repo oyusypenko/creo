@@ -75,6 +75,11 @@ direction = "free"
 default = 30
 direction = "free"
 
+# A fix run ships, audits again and fixes again at most this often.
+[policy.fix_rounds]
+default = 3
+direction = "lower"
+
 # Before the action plan is confirmed, nothing outside the repository changes.
 [policy.read_only_until_plan]
 default = false
@@ -94,6 +99,11 @@ direction = "free"
 
 [cadence.baseline_days]
 default = 90
+direction = "free"
+
+# Days between two re-audits. A contract with baseline_days and no audit_days keeps its number.
+[cadence.audit_days]
+default = 28
 direction = "free"
 
 [alarms.indexed_drop_week]

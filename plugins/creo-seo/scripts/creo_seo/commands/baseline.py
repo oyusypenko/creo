@@ -78,7 +78,8 @@ def _step_line(name: str, entry: dict) -> str:
 def run_start(args, resolved, today):
     state = baseline.start(resolved, today, unattended=args.unattended)
     previous = state["previous_baseline"] or "none"
-    lines = [f"baseline {today}, previous: {previous}"
+    lines = [f"{'re-audit' if state.get('kind') == 'recheck' else 'baseline'} {today}, "
+             f"previous: {previous}"
              + (", unattended" if state["unattended"] else "")
              + (", already finished" if state.get("finished_at") else "")]
     if "read_only_start" in state:
@@ -86,7 +87,7 @@ def run_start(args, resolved, today):
     for name in baseline.STEP_NAMES:
         line = _step_line(name, state["steps"][name])
         if state["steps"][name]["status"] == "pending":
-            line += f"  -> {baseline.commands(name, today)}"
+            line += f"  -> {baseline.commands(name, today, state.get('kind', 'first'))}"
         lines.append(line)
     found = journey.compute(resolved, today)
     lines += [journey.here(found), journey.next_line(found)]
@@ -119,6 +120,10 @@ def run_collect(args, resolved, today):
              f"{len(found['findings']) - new} persisting, {len(found['resolved'])} resolved, "
              f"{len(found.get('unverified', []))} not checked again",
              *_count_lines(found["counts"]),
+             *([f"came back (reopened at finish): {', '.join(found['came_back'])}"]
+               if found.get("came_back") else []),
+             *([f"now passes, close with /creo-seo:baseline-ship-fixes: "
+                f"{', '.join(found['now_passes'])}"] if found.get("now_passes") else []),
              f"saved {runstore.run_dir(resolved.contract, today) / baseline.REGISTER_FILE}"]
     return found, lines, 0
 

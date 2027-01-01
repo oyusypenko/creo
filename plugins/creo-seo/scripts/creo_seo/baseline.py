@@ -218,6 +218,8 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
     state = runstore.load_json(contract, today, STATE_FILE) or {
         "run_date": today, "engine_version": resolved.engine_version, "unattended": False,
         "previous_baseline": previous_finished(contract, today), "finished_at": None, "steps": {}}
+    state.setdefault("kind", "recheck" if state["previous_baseline"] else "first")
+    fresh_panel = _fresh_panel(resolved, today) if state["kind"] == "recheck" else None
     state.update(runstore.unattended_mark(contract, today, STATE_FILE, unattended))
     readonly.mark(resolved, today, state)
     if state.get("finished_at"):
@@ -236,6 +238,8 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
             why = UNDECIDED if step.name == "market" and market.undecided(contract) \
                 else _not_declared(step)
             entry = {"status": "not_read", "auto": True, "reason": why}
+        elif step.name == "geo_panel" and fresh_panel:
+            entry = {"status": "skipped", "auto": True, "reason": fresh_panel}
         else:
             entry = {"status": "pending", "reason": None}
         state["steps"][step.name] = {**entry, "needs": list(step.needs), "declared": known}
@@ -243,8 +247,22 @@ def start(resolved, today: str, *, unattended: bool = False) -> dict:
     return state
 
 
-def commands(name: str, run_date: str) -> str:
-    return "; ".join(c.format(d=run_date) for c in BY_NAME[name].commands)
+def _fresh_panel(resolved, today: str) -> str | None:
+    """A stored prompt panel is reused while it is fresh: it costs money to ask again."""
+    from . import ops  # ops imports modules that import this one
+
+    last = ops.last_panel(resolved.contract, today)
+    days = resolved.effective["cadence"]["panel_days"]
+    if not last or last == today or ops._age(today, last) >= days:
+        return None
+    return f"the prompt panel of {last} is still fresh (cadence.panel_days = {days}) and is reused"
+
+
+def commands(name: str, run_date: str, kind: str = "first") -> str:
+    text = "; ".join(c.format(d=run_date) for c in BY_NAME[name].commands)
+    if kind == "recheck":  # metered market readings are read again only when old
+        text = text.replace("--routine baseline", "--routine audit")
+    return text
 
 
 def outputs(contract, run_date: str, step: Step) -> tuple[list[str], list[str]]:
@@ -306,11 +324,17 @@ def finish(resolved, run_date: str) -> dict:
     state = load_state(contract, run_date)
     if state.get("finished_at"):
         return state
-    collect(resolved, run_date)
+    register = collect(resolved, run_date)
     state = load_state(contract, run_date)
     pending = [n for n in STEP_NAMES if state["steps"][n]["status"] == "pending"]
     if pending:
         raise Refused(f"not finished: pending steps: {', '.join(pending)}")
+    if register.get("came_back"):
+        from . import actionplan
+
+        for item_id in register["came_back"]:
+            actionplan.reopen(resolved, item_id, today=run_date,
+                              reason=f"came back: the re-audit of {run_date} found it again")
     state["finished_at"] = _now()
     _save(contract, run_date, STATE_FILE, state, "baseline")
     return state
@@ -623,6 +647,29 @@ def _source_read_again(contract, run_date: str, old: dict, steps: dict, audits: 
     return True
 
 
+def _came_back(contract, findings: list[dict]) -> list[str]:
+    """Verified items whose finding is in this register again; their rows are marked."""
+    from . import actionplan  # actionplan imports this module
+
+    verified = [i for i in actionplan.items(contract).values() if i["state"] == "verified"]
+    out = []
+    for row in findings:
+        for item in verified:
+            if actionplan._covers(item, row, problem(row)):
+                row["status"] = "regressed"
+                out.append(item["id"])
+    return sorted(set(out), key=actionplan.number)
+
+
+def _now_passes(contract, resolved_ids: list[str]) -> list[str]:
+    """Shipped items whose findings are all resolved: a fix run may close them."""
+    from . import actionplan
+
+    return [i["id"] for i in actionplan.items(contract).values()
+            if i["state"] == "shipped" and i.get("findings")
+            and set(i["findings"]) <= set(resolved_ids)]
+
+
 def collect(resolved, run_date: str) -> dict:
     """Build ``lists/findings.json`` from everything the run holds."""
     contract = resolved.contract
@@ -644,6 +691,9 @@ def collect(resolved, run_date: str) -> dict:
     for row in findings:
         known = _group_key(row) in old or row["id"] in old_ids
         row["status"] = "persisting" if known else "new"
+    came_back, now_passes = [], []
+    if state.get("kind") == "recheck":
+        came_back = _came_back(contract, findings)
     resolved_ids, unverified = [], []
     for key, row in sorted(old.items(), key=lambda pair: pair[1]["id"]):
         if key in current or row["id"] in current_ids:
@@ -656,7 +706,11 @@ def collect(resolved, run_date: str) -> dict:
     for row in findings:
         for key, field in (("by_kind", "kind"), ("by_level", "level"), ("by_step", "step")):
             counts[key][row[field]] = counts[key].get(row[field], 0) + 1
+    if state.get("kind") == "recheck":
+        now_passes = _now_passes(contract, resolved_ids)
     register = {"generated_at": _now(), "run_date": run_date, "previous": previous,
+                "kind": state.get("kind", "first"), "came_back": came_back,
+                "now_passes": now_passes,
                 "steps": steps, "findings": findings, "resolved": resolved_ids,
                 "unverified": unverified, "counts": counts}
     _save(contract, run_date, REGISTER_FILE, register, "findings-register")

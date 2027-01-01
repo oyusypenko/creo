@@ -67,7 +67,7 @@ under each heading, and "nothing" otherwise.
 ## Due
 - <routine>: <reason> (ran | not run: <why>) | nothing
 ## Phase
-- <phase>; next fix batch <n> items
+- <phase>; open fixes: <n> items, shipped by /creo-seo:baseline-ship-fixes
 ## Needs the owner
 - <action and exact step> | nothing
 
@@ -76,7 +76,7 @@ Next: <the sentence of `ops path --next`>
 
 ## The PDF copy
 
-`report pdf --kind baseline|action-plan|weekly|daily|audit|geo` (or `--file` for
+`report pdf --kind baseline|recheck|ship-fixes|action-plan|weekly|daily|audit|geo` (or `--file` for
 any markdown file of the project) makes a readable copy. The engine makes it,
 never you: same content (the baseline and action plan copies also set out the
 findings register and the action items), never edited by hand. The markdown stays

@@ -52,7 +52,8 @@ def test_new_contract_keys_and_defaults(root, copy_fixture):
     assert contract.policy("fixes_per_batch") == 10 and contract.policy("fix_scope") == "family"
     assert contract.policy("fix_settle_days") == 14
     assert resolved.effective["cadence"] == {"daily": True, "weekly_day": "mon",
-                                             "panel_days": 28, "baseline_days": 90}
+                                             "panel_days": 28, "baseline_days": 90,
+                                             "audit_days": 90}
     old = resolve(cwd=copy_fixture("prelaunch"))
     assert old.contract.role_path("action_plan") is None
     assert old.contract.cadence("weekly_day") == "mon"

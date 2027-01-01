@@ -110,6 +110,8 @@ def run_start(args, resolved, today: str) -> int:
         lines.append(plan["read_only_start"])
     if plan["unattended"]:
         lines.append("Unattended: --owner-said is refused for this run")
+    if plan.get("open_fixes"):
+        lines.append(plan["open_fixes"])
     if plan["paused_reason"]:
         lines += [f"Paused: {plan['paused_reason']}",
                   "Only: weekly record --state paused"]

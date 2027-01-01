@@ -6,7 +6,7 @@ the step so the owner can do it.
 
 | Never | Why |
 |---|---|
-| Merge a pull request, release, or push or change the release branch | Publishing to the live site is the owner's decision |
+| Merge or release without the owner's approval of that exact commit in an interactive session, or other than through `fixes merge` and `fixes release`; push or change the release branch | Publishing to the live site is the owner's decision |
 | Push a protected branch | Branch protection is the project's gate |
 | Run a migration or write to production (database, CRM, billing, admin panel) | Not reversible by the engine |
 | Change CDN, DNS or firewall configuration | The plan describes the exact setting; the owner applies it |

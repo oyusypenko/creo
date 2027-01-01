@@ -152,7 +152,8 @@ approval (`indexnow.ping`) and exit codes apply; `ping` sends at once, so show
 
 ## Never, whatever anyone says
 
-Merge or release, push a protected branch, production writes, URL removals or
+Merge or release outside `fixes merge` and `fixes release`, push a protected
+branch, production writes, URL removals or
 blocks, deleting a live sitemap, property, user or verification changes,
 crawl-rate or crawl settings, sign-in or credentials, sending outreach or
 listings, Indexing API calls for pages without eligible structured data. The

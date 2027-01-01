@@ -89,9 +89,10 @@ def test_baseline_first_and_again(project):
     assert due(project, TUESDAY)["baseline"].startswith("first")
     finished_baseline(project, "2027-01-04", finished=False)
     assert due(project, TUESDAY)["baseline"].startswith("first")
-    finished_baseline(project, "2026-10-07")
-    assert "baseline" not in due(project, "2027-01-04")   # 89 days
-    assert "90 days old" in due(project, TUESDAY)["baseline"]
+    finished_baseline(project, "2026-12-08")
+    assert "recheck" not in due(project, "2027-01-04")    # 27 days
+    found = due(project, TUESDAY)
+    assert "28 days old" in found["recheck"] and "baseline" not in found  # once only
 
 
 def test_paused_has_only_the_reason(project):
@@ -131,7 +132,7 @@ def test_render_appends_once_and_keeps_other_text(project):
     assert text.count(ops.START) == 1 and "stale" not in text and text.endswith("Owner text after.\n")
     rows = {line.split("|")[1].strip(): line for line in text.splitlines() if line.startswith("| ")}
     assert "conversions" in rows["daily"] and "every Monday" in rows["weekly"]
-    assert "not configured" in rows["panel"] and "every 90 days" in rows["baseline"]
+    assert "not configured" in rows["panel"] and "every 28 days" in rows["re-audit"]
 
 
 def test_render_shows_only_valid_approvals(project):

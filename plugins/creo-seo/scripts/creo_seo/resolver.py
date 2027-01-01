@@ -138,6 +138,8 @@ def _precedence(contract: Contract) -> tuple[dict, list[str]]:
             values[key], note = _apply(f"{section}.{key}", rule, declared[key], contract.stage)
             if note:
                 notes.append(note)
+        if section == "cadence" and "audit_days" not in declared and "baseline_days" in declared:
+            values["audit_days"] = values["baseline_days"]
         effective[section] = values
     floor = defaults["policy"]["hold_weeks"]["default"]
     for family in contract.families:

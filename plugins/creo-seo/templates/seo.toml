@@ -36,6 +36,9 @@ doc_commit = "docs(seo): week {date}"
 # local_down = "scripts/dev.sh down"
 # verify = "npm run verify"
 # land = "bin/land {branch}"            # only with integrate = "command"
+# Used only by a fix run, after the owner approves that exact commit. No forcing flags.
+# merge = "scripts/merge.sh {pr} {commit}"   # best: one that pins the head commit
+# release = "scripts/release.sh {commit}"    # only when the live site needs a separate step
 
 [paths]
 plan = "docs/seo/PLAN.md"          # Plan 2: the operating plan (recurring)
@@ -151,6 +154,7 @@ read_only_until_plan = true
 # fixes_per_batch = 10           # may only be lower than the engine default
 # fix_scope = "family"           # family: one fix batch touches one page family; site: any
 # fix_settle_days = 14           # no experiment on a family this long after a live fix
+# fix_rounds = 3                 # may only be lower: ship, audit again and fix again
 # domain_review = ["agents/domain-expert"]
 # no_fetch_file = "config/no-fetch.txt"
 
@@ -178,12 +182,14 @@ read_only_until_plan = true
 # daily = true                   # the daily watch runs
 # weekly_day = "mon"             # mon .. sun
 # panel_days = 28                # prompt panel: days after the last one
-# baseline_days = 90             # new baseline: days after the last finished one
+# audit_days = 28                # re-audit: days after the last finished audit
+# baseline_days = 90             # older name: used for audit_days when that is not set
 
 # [schedule]
 # runner = "desktop"               # desktop | actions | cloud
 # cron = "0 9 * * 1"
 # task = "example-seo-weekly"
+# audit_cron = "0 6 1 * *"         # only with a separate job for the re-audit
 # paused = false                   # true stops every run; then give the two fields below
 # paused_reason = ""
 # paused_date = 2026-01-15

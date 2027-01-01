@@ -1,6 +1,6 @@
 ---
 name: baseline
-description: The full first audit of a project, read into one findings register, and the action plan built from it for the owner to confirm; repeated each quarter. Use after setup, or when ops due lists a baseline; requires a project contract (.creo/seo.toml).
+description: One-time first audit of a project, read into one findings register, and the action plan built from it for the owner to confirm; the repeat is baseline-recheck. Use after setup, or when ops due lists a baseline; requires a project contract (.creo/seo.toml).
 argument-hint: "[unattended] [--contract path]"
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" *)
 ---
@@ -105,10 +105,11 @@ refusal; 2 contract or usage error; 3 unavailable; 4 needs the owner's approval.
    the short summary. Exit 3: no browser can print; give the HTML file it saved
    and go on. A missing PDF never blocks or reopens a baseline.
 
-## A later baseline
+## After the first baseline
 
-`ops due` asks for one every `cadence.baseline_days`. The same spine applies;
-see "A later baseline" in the action plan reference.
+It is done once. The repeat is the re-audit (`/creo-seo:baseline-recheck`,
+every `cadence.audit_days`), which runs the same steps and compares with this
+register. Fixes ship with `/creo-seo:baseline-ship-fixes`.
 
 ## Delegation
 

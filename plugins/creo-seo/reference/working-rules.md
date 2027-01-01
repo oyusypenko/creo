@@ -39,17 +39,19 @@ not lift it. Once the first action plan is confirmed the key has no effect.
 The three plans (adoption, action, operating) are in `path.md`.
 
 - **Action plan** (role `action_plan`): the one-time list of fixes built from
-  the baseline, in batches. Items change only through `actionplan` and the
+  the baseline, in batches. It is shipped by the
+  one-time fix run. Items change only through `actionplan`, `fixes` and the
   changes commands; the owner accepts them in their own words.
 - **Operating plan** (role `plan`): the routines, the strategy and the
   experiment queue.
 - **Fix:** a correction of something plainly broken, proved by a check that
-  passes or fails; several may ship in one batch (`changes open --class fix`).
+  passes or fails; several may ship in one batch (`changes open --class fix`,
+  inside a fix run only).
 - **Experiment:** a change with a prediction, a hold and a verdict; one per run.
 
 The phase is `preparing` while accepted items are unfinished, else
-`operating`. One run may ship one fix batch and one experiment, on different
-families. Items only the owner can do (`edge`, `decision`, never-list console
+`operating`. A weekly run may ship one experiment, on a family without open
+fixes. Items only the owner can do (`edge`, `decision`, never-list console
 work) are never shipped by the engine.
 
 ## Numbers

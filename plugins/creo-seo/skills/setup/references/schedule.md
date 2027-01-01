@@ -1,9 +1,19 @@
 # Schedule
 
 One scheduled job: the **daily** one. It runs `/creo-seo:daily`, which starts
-with `ops due` and runs whatever is due (weekly, prompt panel, baseline), so no
-separate weekly job is needed. Create it only after the person's yes; an
+with `ops due` and runs whatever is due (weekly, prompt panel, and last the
+re-audit), so no separate weekly job is needed. Create it only after the person's yes; an
 unattended setup creates nothing.
+
+## The re-audit: same job or its own
+
+The re-audit (`/creo-seo:baseline-recheck`, every `cadence.audit_days`) is long.
+Propose its own job, and say what each choice does: without `schedule.audit_cron`
+the daily job starts it on its due day as the last routine; with it, the daily
+run only reports it when late. On a yes, print it like the daily one
+(`setup schedule-template --runner desktop --kind recheck`), create it only
+after the yes, and record `audit_cron = "0 6 1 * *"` under `[schedule]`. The
+Actions variant runs only `doctor` and `audit run`: it is not a whole re-audit.
 
 ## Ask which runner
 
@@ -52,6 +62,7 @@ paused = false
 
 [cadence]
 weekly_day = "mon"      # the day the weekly run is due
+audit_days = 28         # days between re-audits
 ```
 
 To stop runs without removing the schedule: `paused = true` with

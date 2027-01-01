@@ -21,7 +21,8 @@
     "not_declared": {"type": "array", "items": {"type": "string"}},
     "report": {"type": "string", "minLength": 1},
     "warnings": {"type": "array", "items": {"type": "string"}},
-    "unread_ports": {"type": "array", "items": {"type": "object"}}
+    "unread_ports": {"type": "array", "items": {"type": "object"}},
+    "open_fixes": {"type": ["string", "null"]}
   },
   "$defs": {
     "reading": {

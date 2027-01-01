@@ -332,8 +332,8 @@ def _gate(resolved, args) -> int:
     data = verdict.gate(resolved, today=args.today, family=args.family,
                         open_alarms=_open_alarms(resolved, args.today, args.open_alarm),
                         addresses=args.addresses, change_class=args.change_class)
-    refused = verdict.weekly_gate_reasons(resolved, args.today, args.family,
-                                          change_class=args.change_class)
+    refused = [] if args.change_class == "fix" else \
+        verdict.weekly_gate_reasons(resolved, args.today, args.family)
     if refused:
         data.update(change_allowed=False, reasons=data["reasons"] + refused,
                     run_state="paused" if data["run_state"] == "paused" else "measure_only")

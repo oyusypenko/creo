@@ -19,9 +19,10 @@ ENTRIES = [p for p in SHARED if p.parent.name == "catalog" and re.match(r"[A-Z]{
 ALL = SKILLS + PHASES + AGENTS + SHARED
 
 WORKFLOWS = {"setup", "next", "doctor", "audit", "baseline", "daily", "geo", "strategy", "weekly",
-             "console", "content", "portfolio", "market"}
+             "console", "content", "portfolio", "market", "baseline-ship-fixes", "baseline-recheck"}
 # workflows that write project files (the baseline, daily, audit and geo runs write their reports)
-WRITERS = {"setup", "baseline", "daily", "weekly", "strategy", "content", "audit", "geo"}
+WRITERS = {"setup", "baseline", "daily", "weekly", "strategy", "content", "audit", "geo",
+           "baseline-ship-fixes", "baseline-recheck"}
 AGENT_TOOLS = {"seo-explorer": {"Read", "Grep", "Glob"},
                "seo-auditor": {"Read", "Grep", "Glob", "Bash"},
                "geo-analyst": {"Read", "Grep", "Glob", "Bash"},
@@ -62,7 +63,7 @@ def front_matter(path: Path) -> dict[str, str]:
 
 # -- the files ---------------------------------------------------------------
 
-def test_the_thirteen_workflows_and_four_agents_exist():
+def test_the_fifteen_workflows_and_four_agents_exist():
     assert {p.parent.name for p in SKILLS} == WORKFLOWS
     assert {p.stem for p in AGENTS} == set(AGENT_TOOLS)
 

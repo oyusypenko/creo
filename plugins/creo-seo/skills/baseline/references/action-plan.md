@@ -70,19 +70,16 @@ proposed items under "Needs the owner" with the command they can run.
 `CLI actionplan render` rewrites the block between the markers of the
 action-plan file; text outside is untouched. Then `CLI actionplan status`.
 
-## A later baseline
+## In a re-audit
 
-`baseline collect` marks findings `new` or `persisting` and lists `resolved`
-ones (only where the source was read again). `actionplan propose` adds only
-what no open item covers. Go through the rest:
+`baseline collect` marks findings `new`, `persisting` or `regressed` and lists
+`resolved` ones (only where the source was read again). `actionplan propose`
+adds only what no open item covers. Accept nothing. Go through the rest:
 
-- A resolved finding is the evidence for verifying its item:
-  `CLI actionplan list`, find the item, then for an owner item
-  `CLI actionplan set <id> --state verified --note "<what was checked>"`
-  (interactive only), and for a shipped fix grade its change
-  (`changes grade <change id> --passed --note "<what was checked>"`). An
-  accepted item that nobody shipped is dropped only with the owner's word.
-- "found again although verified": propose it to the owner as a new item with
-  `actionplan add`, and say it came back.
+- A resolved finding of an owner item is evidence to verify it (interactive
+  only): `CLI actionplan set <id> --state verified --note "<what was checked>"`.
+- A shipped fix that now passes is closed by `/creo-seo:baseline-ship-fixes`.
+- A verified item whose finding came back is reopened by `baseline finish`: say
+  it came back.
 - A persisting finding of a `failed` item: the owner decides whether to accept
   it again.

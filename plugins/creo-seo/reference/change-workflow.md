@@ -3,13 +3,11 @@
 How a code or content change reaches the site. All values come from the
 contract's `[repo]` section; `resolve` shows them.
 
-A **fix** (items of the action plan) follows the same way, with two
-differences: the record is `changes open --class fix --item <AP id> ...
---check "<what proves it>"` (no metric), and it may hold several items of one
-family. A later run verifies it: once live, `changes update <id> --live <date>`,
-run each item's check, then `changes grade <id> --passed --note "<what was
-checked>"` or `--failed --note "<what still fails>"`, then `actionplan render`.
-A fix with a live date is not withdrawn: grade it.
+A **fix** (items of the action plan) follows the same way inside a fix run
+(`/creo-seo:baseline-ship-fixes`) only: the record is `changes open --class fix
+--item <AP id> ... --check "<what proves it>"` (no metric), one commit and one
+record per batch, and its items are checked locally, then live, by the `fixes`
+commands.
 
 ## Before the first edit
 
@@ -63,6 +61,9 @@ A fix with a live date is not withdrawn: grade it.
   When it is merged and on the live site, `changes update <id> --live <date>`;
   until then the change is not graded. A change that will not ship is dropped
   with `changes withdraw <id> --reason "<why>"`.
-- Never merge. Never push or change `repo.release_branch`.
+- Never merge or release without the owner's approval of that exact commit in
+  an interactive session, and only through `fixes merge` and `fixes release`.
+  The weekly and daily runs never merge. Never push or change
+  `repo.release_branch` yourself.
 - In an unattended run, a push or pull request the session cannot do is listed
   under "Needs the owner" with the branch name.
