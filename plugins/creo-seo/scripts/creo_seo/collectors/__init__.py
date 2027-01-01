@@ -48,6 +48,7 @@ COLUMNS: dict[str, tuple[str, ...]] = {
     "market_ranks": (),
     "market_ai": (),
     "market_crawl": (),
+    "market_serp": (),
     "market_usage": (),
 }
 

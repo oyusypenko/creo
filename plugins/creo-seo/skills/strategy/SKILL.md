@@ -51,6 +51,9 @@ experiment queue and routine. Plan 1, the **action plan** (role
 
 ## Steps
 
+Market data, when declared, is a source here beside the console
+(`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`).
+
 0. **Baseline and action plan.** `engine ops status`. "baseline: none" (no
    finished baseline): say so and offer `/creo-seo:baseline` first, because a
    strategy without it guesses at what is broken; continue only if the person
@@ -101,6 +104,13 @@ experiment queue and routine. Plan 1, the **action plan** (role
    render`, which writes the routine table. It is a working-tree edit; commit or
    a pull request only when asked, per
    `${CLAUDE_PLUGIN_ROOT}/reference/change-workflow.md`.
+
+## Market data
+
+With a market data service (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`): the list "near
+the first page" of `analyze opportunity` (positions 4 to 15) is where the next
+experiment is looked for first; `research query-map` adds parent topic, intent,
+AI answer, branded and `out_of_reach`. All estimates.
 
 ## Outline of the strategy
 

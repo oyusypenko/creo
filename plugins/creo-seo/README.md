@@ -149,6 +149,14 @@ behind them are listed in [COMMANDS.md](COMMANDS.md).
 
 ## Market data
 
+Market data is a full source of the baseline and the audit, beside the search
+consoles: its findings use the same levels and order, and the pages it names are
+checked with the engine's own fetch. What it feeds and what it never does:
+[market data](reference/market-data.md). How an agent uses the provider's
+connector: [Ahrefs connector](reference/console-recipes/ahrefs-connector.md).
+Every contract says whether there is such a service: its sources, or
+`[market] service = "none"`.
+
 A project with a third-party SEO data service (paid or free tier) declares
 what it can read as `sources.market_links`, `market_keywords`, `market_ranks`,
 `market_ai` and `market_crawl`, and names up to five competitors in `[market]`.
@@ -157,7 +165,10 @@ An agent reads the service by the provider's recipe
 it can check: only the project's own hosts and the named competitors, no
 account details. `market check` turns them into findings with catalog ids and
 three lists (keyword gap, link gap, broken inbound targets, each confirmed by
-the engine's own fetch); `market report` shows one screen.
+the engine's own fetch); `market families` shows per page family what is listed,
+indexed, ranked, linked and cited; `market report` shows one screen. The engine
+also finds linked, ranking or cited pages that visitors and crawlers cannot use,
+and pages with value that the index policy excludes.
 
 Every market figure is an estimate. None takes part in a verdict, a gate, a
 panel figure or an alarm, and none is shown as the site's traffic. Changes in
@@ -170,6 +181,13 @@ contract; the baseline reads with no project; after the action plan is
 confirmed, each step in the service has its own approval. The steps are in the
 [set-up procedure](reference/console-recipes/ahrefs-setup.md); `market plan`
 names the next open one.
+
+Beyond the audit it is used, always as labelled estimates, by: content research
+and the refusal of a second page for a search a page already ranks for; link
+value before a removal, noindex or redirect; tie-breaks and "near the first
+page"; context beside a verdict; lost and gained links; prompt, listing and
+rewrite candidates; the daily feeds; doctor, path and portfolio. The table is in
+[market data](reference/market-data.md).
 
 ## The first ten minutes
 

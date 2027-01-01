@@ -1,6 +1,6 @@
 # Creo SEO project contract
 
-Status: schema 1, implemented in `plugins/creo-seo`, engine 2.3.0 (see the status
+Status: schema 1, implemented in `plugins/creo-seo`, engine 2.4.0 (see the status
 section of the implementation plan, `docs/seo-geo/IMPLEMENTATION-PLAN.md` in the
 Creo repository). Part of the SEO + GEO plan (`docs/SEO-GEO-PLAN.md` in the Creo
 repository). Everything added in 2.1.0 is optional: a 2.0 contract stays valid and
@@ -171,7 +171,7 @@ access = "mcp"                     # market_ranks, market_ai, market_crawl
 metered = true                     # false: every read of it is free, so the daily run may
 provider = "example-service"       # names the recipe file, when the engine has one
 
-[market]
+[market]                           # with no such service: service = "none" and nothing else
 competitors = ["rival-one.example", "rival-two.example"]   # at most 5 hosts
 units_per_month = 100000           # optional cap on the service's metered units
 ai_checks_per_month = 150          # optional cap; AI-visibility checks are metered apart
@@ -288,8 +288,8 @@ error. `*` marks a key required when its table is present.
 | `[sources.<capability>]` | `access`*, `provider`, `property`, `site`, `credentials_env`, `sample_per_family`, `brand_terms`; `ai_panel` also `command` |
 | `[sources.indexnow]` | `access`*, `key_env`, `key_location` |
 | `[sources.web_vitals]` | `access`*, `key_env` |
-| `[adapters]` | `family_counts`, `index_policy`, `live_check`, `outcomes`, `crawler_summary`, `assistant_usage`, `changed_urls`, `analytics`, `market_links`, `market_keywords`, `market_ranks`, `market_ai`, `market_crawl`, `market_usage` |
-| `[market]` | `competitors` (at most 5 other hosts), `units_per_month`, `ai_checks_per_month`, `rows_per_list` |
+| `[adapters]` | `family_counts`, `index_policy`, `live_check`, `outcomes`, `crawler_summary`, `assistant_usage`, `changed_urls`, `analytics`, `market_links`, `market_keywords`, `market_ranks`, `market_ai`, `market_crawl`, `market_serp`, `market_usage` |
+| `[market]` | `service` (only `"none"`, not beside a declared market source), `competitors` (at most 5 other hosts), `units_per_month`, `ai_checks_per_month`, `rows_per_list` |
 | `[stats]` | `spec`*, `endpoint`*, `token_env`* |
 | `[funnel]` | `primary`* (the id of one step), `steps`*, each with `id`*, `event`, `source`, `window_days` |
 | `[policy]` | `read_only_until_plan`, `changes_per_run`, `hold_weeks`, `template_batch_first`, `template_batch_next`, `template_stop_below_indexed`, `noindex_lookback_days`, `request_indexing_per_run`, `request_indexing_repeat_days`, `paid_api`, `domain_review`, `no_fetch_file`, `verdict_min_effect`, `fixes_per_batch`, `fix_scope`, `fix_settle_days` |
@@ -359,6 +359,7 @@ reported as unavailable with the reason.
 | `market_ranks` | Positions of tracked searches, ranking URL, AI answer shown and cited | mcp, export, browser, command |
 | `market_ai` | AI-assistant answers citing the site and competitors, cited pages | mcp, export, browser, command |
 | `market_crawl` | The service's own crawl: reached or not, pages, issue counts | mcp, export, browser, command |
+| `market_serp` | Research of one target search: volume, questions, results, AI sources; one reading per search | mcp, export, browser, command |
 | `indexnow` | Changed-URL pings (a write, under approval) | api |
 | `web_vitals` | Core Web Vitals field data | api |
 
@@ -371,7 +372,19 @@ points to the recipe. `audit run` then runs the edge check (also alone:
 catalog ids `EDG-01` to `EDG-03` are attached only with the module `edge`. A part
 missing from the record is `not_read`, never a pass.
 
-**Market data.** The five `market_*` capabilities are a third-party SEO data
+**Market data.** Every contract says whether there is such a service: a
+`[sources.market_*]` entry (access `none` is an answer) or `[market] service =
+"none"`. Neither is undecided: `doctor` warns (`market.undecided`), stage 2 of
+`ops path` names it and `baseline start` says it. The service is a full source
+of the baseline and the audit ([market data](../reference/market-data.md)): a
+finding the engine's own fetch measured may be `fail`, one that rests on an
+estimate is at most `warn`. `market check` also runs the checks that join the
+readings with the engine's own reads (TRU-06, TRU-07, IDX-11, IDX-12) and
+writes `lists/page-problems.json`, `lists/family-presence.json` and
+`lists/crawl-second-opinion.json`; `market families` prints the family table;
+`market plan --routine audit` reuses readings up to 35 days old. `market_serp` is read on demand; `policy.market_difficulty_margin`
+(default 20) and `policy.market_lost_link_authority` (default 30) set the two
+thresholds. The `market_*` capabilities are a third-party SEO data
 service. The workflow writes a record (`schemas/market-record.schema.json`,
 recipe `reference/console-recipes/<provider>.md`) and stores it with
 `data ingest market_links --file RECORD.json`. Every reading is an estimate: it

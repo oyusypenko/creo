@@ -85,6 +85,10 @@
         "host": {
           "type": "string",
           "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -155,6 +159,31 @@
           }
         }
       }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "url",
+        "linking_domains"
+      ],
+      "properties": {
+        "kind": {
+          "const": "linked_page"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linking_domains": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
     }
   ],
   "x-totals": {
@@ -211,6 +240,13 @@
         "minimum": 0
       },
       "link_gap": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "linked_pages": {
         "type": [
           "integer",
           "null"

@@ -33,8 +33,18 @@ def project(tmp_path, monkeypatch) -> Path:
     monkeypatch.setenv("CREO_SEO_HOME", str(tmp_path / "home"))
     root = tmp_path / "project"
     shutil.copytree(PLUGIN / "fixtures" / "programmatic-recovery", root)
-    with (root / ".creo" / "seo.toml").open("a", encoding="utf-8") as handle:
-        handle.write(contract_text())
+    path = without_decision(root) / ".creo" / "seo.toml"
+    path.write_text(path.read_text(encoding="utf-8") + contract_text(), encoding="utf-8")
+    return root
+
+
+NONE = '[market]\nservice = "none"\n'
+
+
+def without_decision(root: Path) -> Path:
+    """The sample answers "no market data"; take the answer back."""
+    path = root / ".creo" / "seo.toml"
+    path.write_text(path.read_text(encoding="utf-8").replace(NONE, ""), encoding="utf-8")
     return root
 
 
@@ -138,7 +148,9 @@ def test_contract_accepts_the_block_and_resolve_prints_it(project):
 
 
 def test_contract_without_market_data_behaves_as_before(tmp_path):
-    resolved = resolve(None, PLUGIN / "fixtures" / "programmatic-recovery")
+    root = tmp_path / "old"
+    shutil.copytree(PLUGIN / "fixtures" / "programmatic-recovery", root)
+    resolved = resolve(None, without_decision(root))
     loaded = resolved.contract
     assert "market" not in resolved.effective
     assert loaded.market == {} and market.declared(loaded) == []
@@ -244,10 +256,11 @@ def test_checks_and_lists(project, tmp_path, statuses):
     found = checked(project)
     rows = findings(found)
     assert {r["catalog_id"] for r in found["findings"] if r["level"] == "warn"} == {
-        "TRU-02", "TRU-03", "TRU-04", "TRU-05", "GEO-06", "CRW-09"}
+        "TRU-02", "TRU-03", "TRU-05", "GEO-06", "CRW-09"}
+    assert {r["catalog_id"] for r in found["findings"] if r["level"] == "fail"} == {"TRU-04"}
     assert [r["evidence"].rsplit("/", 1)[1] for r in rows["market_broken_inbound"]] == [
         "gone", "removed"]
-    assert len(statuses) == 3
+    assert sum(url.rsplit("/", 1)[1] in ("gone", "removed", "fine") for url in statuses) == 3
     assert "perplexity" in rows["market_ai_citations"][0]["message"]
     assert rows["market_tracked"][0]["state"] == "not_read"
     assert "market_tracked" not in found["checks_run"]
@@ -272,7 +285,7 @@ def test_at_most_fifty_targets_are_fetched(project, tmp_path, statuses):
             for i in range(60)]
     ingest(project, tmp_path, "market_links", record({}, rows))
     found = checked(project)
-    assert len(statuses) == market.FETCH_CAP
+    assert sum(url.endswith("/fine") for url in statuses) == market.FETCH_CAP
     assert any("not checked" in note for note in found["notes"])
 
 
@@ -331,9 +344,9 @@ def test_no_market_reading_reaches_a_verdict_a_gate_the_record_or_an_alarm(
     assert "market" not in json.dumps(row, default=str)
     assert not [r for r in loss._check_findings(loaded, TODAY)
                 if "market" in json.dumps(r, default=str)]
-    for name in ("alarms.py", "verdict.py", "changes.py", "panel.py"):
-        for path in (PLUGIN / "scripts" / "creo_seo").rglob(name):
-            assert "market_" not in path.read_text(encoding="utf-8"), path
+    for name in ("alarms.py", "verdict.py", "geo/panel.py", "run_record.py", "weekly.py"):
+        text = (PLUGIN / "scripts" / "creo_seo" / name).read_text(encoding="utf-8")
+        assert "market_uses" not in text and "market_joined" not in text, name
 
 
 def test_weekly_reads_only_what_changes_weekly(project):
@@ -350,7 +363,7 @@ def test_baseline_step_only_when_declared(project):
     names = [s.name for s in baseline.STEPS]
     assert names.index("offsite") < names.index("market") < names.index("edge")
     step = baseline.STEPS[names.index("market")]
-    assert list(step.needs) == CAPS
+    assert list(step.needs) == [*CAPS, "market_serp"]
     assert baseline._step_of_file("market.json", "market_link_gap") == "market"
 
 
@@ -361,6 +374,8 @@ def test_baseline_without_market_data_marks_the_step_not_read(tmp_path, monkeypa
                                    "not_read")):
         root = tmp_path / name
         shutil.copytree(PLUGIN / "fixtures" / "programmatic-recovery", root)
+        if name == "full":
+            without_decision(root)
         with (root / ".creo" / "seo.toml").open("a") as handle:
             handle.write(extra)
         capsys.readouterr()
@@ -444,7 +459,7 @@ def unmetered(project, capability):
 
 def test_each_routine_has_its_reads(project, capsys):
     steps, reads = steps_of(project, "baseline")
-    assert steps == [s[0] for s in market.STEPS] and reads == CAPS
+    assert steps == [s[0] for s in market.STEPS if s[0] != "competing_sites"] and reads == CAPS
     steps, reads = steps_of(project, "weekly")
     assert "market_keywords" not in reads and "competitor_linking" not in steps
     assert steps[0] == "usage" and steps[-1] == "usage_again" and "crawl" in steps

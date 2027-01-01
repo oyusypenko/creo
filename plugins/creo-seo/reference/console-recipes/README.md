@@ -15,6 +15,7 @@ entry says `access = browser`, and label every number from it.
 | `search-status.md` | Dating changes against Google updates |
 | `ahrefs.md` | Market data: one provider's recipe for the five `market_*` capabilities |
 | `ahrefs-setup.md` | Setting that provider up, step by step, with who and which approval |
+| `ahrefs-connector.md` | That provider's connector: tool, fields, row kind and unit cost of every read |
 | `edge-config.md` | What the CDN or edge is set to do (capability `edge_config`) |
 
 ## Rules for every browser session
@@ -69,6 +70,7 @@ these files was not re-run against the consoles.
 | `console-actions.md` | 2026-12-28 |
 | `search-status.md` | 2026-12-28 (feed); history page not verified |
 | `ahrefs.md` | not run against the live service; plan facts read in December 2026 |
+| `ahrefs-connector.md` | not run against the live service; tool documentation read in December 2026 |
 
 When a recipe breaks, fix it in its file and update the date. Keep no second
 copy of a recipe elsewhere. Lesson for a project: propose the fix upstream.

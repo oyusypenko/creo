@@ -33,7 +33,9 @@ No other command, no git, no network, no installs.
 4. Write for the reader of the page. No invented people, quotes or statistics,
    no hidden text, no instructions addressed to AI systems, no padding to a
    length.
-5. `content gate`. Exit 1: fix what it names and run it again. After three
+5. When the brief lists pages to link from, name them in your final message as
+   suggestions (at most three); you edit no other page.
+6. `content gate`. Exit 1: fix what it names and run it again. After three
    rounds with the same finding, stop and report it. Never weaken or bypass the
    gate, and do not edit the facts file to make it pass.
 

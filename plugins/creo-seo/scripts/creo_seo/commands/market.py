@@ -1,4 +1,4 @@
-"""Command group ``market``: plan, check, report.
+"""Command group ``market``: plan, check, families, report.
 
 Exit codes: 0 ok, 1 findings or the units cap is used up, 2 usage or contract
 error, 3 unavailable (no market capability is declared). Everything printed
@@ -13,7 +13,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from .. import collectors, credentials, market, runstore
+from .. import collectors, credentials, market, market_joined, market_uses, runstore
 from ..resolver import resolve
 
 
@@ -32,6 +32,10 @@ def register(subparsers) -> None:
     command.add_argument("--routine", choices=market.ROUTINES, default="baseline")
     command = add("check", run_check, "judge the stored market readings")
     command.add_argument("--base", metavar="URL", help="the local copy that stands in for the site")
+    command = add("families", run_families, "per page family: listed, indexed, ranked, linked, cited")
+    command.add_argument("--base", metavar="URL", help="the local copy that stands in for the site")
+    command = add("order", run_order, "URLs of equal priority, most linking domains first")
+    command.add_argument("--urls", required=True, metavar="FILE", help="one URL per line")
     add("report", run_report, "one screen of estimates for a person")
 
 
@@ -75,14 +79,27 @@ def run_plan(args, resolved, run_date: str) -> int:
     for number, step in enumerate(found["steps"], 1):
         note = f" [not read: {step['not_read']}]" if step["not_read"] else ""
         _say(f"{number}. {step['read']}{note}")
+    if args.routine == "audit" and not found["steps"]:
+        _say("nothing to read again: use the stored readings")
     for item in found["reads"]:
         last = f"last read {item['last_read']}" if item["last_read"] else "never read"
-        due = "due" if item["due"] else f"not due: read at most every {market.REFRESH_DAYS} days"
+        if item["due"]:
+            due = "due"
+        elif args.routine != "audit":
+            due = f"not due: read at most every {market.REFRESH_DAYS} days"
+        elif item["metered"] and found["units_left"] == 0:
+            due = "not due: no units left"
+        else:
+            due = f"not due: used as stored up to {market.FRESH_DAYS} days"
         _say(f"- {item['capability']}: access {item['access']}, "
              f"{'metered' if item['metered'] else 'unmetered'}, recipe "
              f"{item['recipe'] or 'none for this provider'}; {last}, {due}")
     _say(f"competitors: {', '.join(found['competitors']) or 'none named'}; at most "
          f"{found['rows_per_list']} rows in each list")
+    for item in found["suggestions"]:
+        shared = item["shared_keywords"]
+        _say(f"suggested competitor (estimate, data {item['data_date']}): {item['host']}, shared "
+             f"searches {shared if shared is not None else 'not read'}; the owner chooses")
     _say(market.units_line(resolved.contract, run_date))
     checks = found["ai_checks"]
     if checks["used"] is not None:
@@ -102,7 +119,7 @@ def run_check(args, resolved, run_date: str) -> int:
         _say(json.dumps(found, indent=2))
     else:
         for row in found["findings"]:
-            _say(f"[{row['level']:<4}] {row['catalog_id']} ({row['state']}): {row['message']}")
+            _say(f"[{row['level']:<4}] {row['catalog_id'] or 'list'} ({row['state']}): {row['message']}")
         for note in found["notes"]:
             _say(f"note: {note}")
         counts = found["link_counts"]
@@ -111,8 +128,49 @@ def run_check(args, resolved, run_date: str) -> int:
                  f"data service estimate "
                  f"{counts['service_estimate'] if counts['service_estimate'] is not None else 'not read'}")
         _say(f"checks judged: {', '.join(found['checks_run']) or 'none'}")
+        for name, used in found["readings_used"].items():
+            parts = [f"{u['capability']} " + ("not read" if u["data_date"] is None else
+                     f"of {u['data_date']} ({u['age_days']} days old)") for u in used]
+            _say(f"readings of {name}: {'; '.join(parts)}")
         _say(f"saved {found['path']}")
     return 1 if failed else 0
+
+
+def run_families(args, resolved, run_date: str) -> int:
+    found = market.families(resolved, run_date, base=args.base)
+    if args.json:
+        _say(json.dumps(found, indent=2))
+        return 0
+    _say(f"page families, run {run_date} (listed: sitemaps; indexed: search console sample; "
+         "the rest: estimates of the market data service)")
+    for row in found["rows"]:
+        _say(f"{row['family']}: {market_joined.row_text(row)}")
+    if not found["rows"]:
+        _say("the contract has no page families")
+    if found["partial"]:
+        _say("note: a row limit was hit, the counts of the service are partial")
+    if found["listing_problem"]:
+        _say(f"note: listed pages not read: {found['listing_problem']}")
+    _say(f"saved {found['path']}")
+    return 0
+
+
+def run_order(args, resolved, run_date: str) -> int:
+    path = (Path(args.cwd) if args.cwd else Path.cwd()) / args.urls
+    try:
+        urls = [s for s in (x.strip() for x in path.read_text(encoding="utf-8").splitlines())
+                if s and not s.startswith("#")]
+    except (OSError, UnicodeError) as exc:
+        return _stop(args, 2, f"cannot read {args.urls}: {type(exc).__name__}")
+    rows = market_uses.order_by_links(resolved.contract, run_date, urls)
+    if args.json:
+        _say(json.dumps({"run_date": run_date, "basis": "estimate", "rows": rows}, indent=2))
+        return 0
+    for row in rows:
+        known = row["linking_domains"]
+        _say(f"{row['url']}  linking domains "
+             f"{'not read' if known is None else str(known) + ' (estimate)'}")
+    return 0
 
 
 def run_report(args, resolved, run_date: str) -> int:

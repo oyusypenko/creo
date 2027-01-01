@@ -665,6 +665,13 @@ def baseline_run(project: Project, name: str, day: str, base: str) -> dict:
     for args in (["geo", "access"], ["geo", "integrity"]):
         project.run(*args, "--base", base, "--run-date", day, code=(0, 1))
     step("geo_access")
+    if state_of(project, day)["steps"]["market"]["status"] == "pending":  # stored readings
+        project.run("market", "plan", "--routine", "baseline", "--run-date", day)
+        project.run("market", "check", "--run-date", day, "--base", base, code=(0, 1))
+        if day == BASELINE:
+            step("market")
+        else:
+            step("market", "not_read", "the stored readings are too old")
     for name_ in ("geo_panel", "offsite", "tracking", "analysis"):
         if state_of(project, day)["steps"][name_]["status"] == "pending":
             step(name_, "not_read", "nothing to read in this test")
@@ -860,7 +867,8 @@ def test_ops_due_and_render(make, name):
     def due(day: str) -> set[str]:
         return {r["routine"] for r in project.json("ops", "due", "--today", day)["due"]}
 
-    assert due(FIRST) == {"daily", "weekly", "baseline"}  # a Monday, nothing recorded
+    market = {"market"} if name == "content-locales" else set()  # a week-old reading
+    assert due(FIRST) == {"daily", "weekly", "baseline"} | market  # a Monday, nothing recorded
     assert "daily" in due("2027-01-05")
     add_panel(project)
     assert "panel" in due("2027-01-05")

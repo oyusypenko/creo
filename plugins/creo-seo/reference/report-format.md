@@ -13,8 +13,9 @@ Engine <version>, stage <stage>. Data dates: Google <date>, Bing <date>.
 ## What changed in the numbers
 - <metric>: <now> vs <before> (<state>, n where sampled)
 
-## Market (third-party estimates)
-- <only with a market capability: the lines of `market report` that changed, each with estimate and data date> | not read
+## Market data (third-party estimates)
+- <reading>: <what changed or what `market check` found>, estimate, data <date>
+  | not read: <reason> | undecided | the project has no such service
 
 ## Alarms
 - <alarm id or catalog id>: <what, with the number> | none

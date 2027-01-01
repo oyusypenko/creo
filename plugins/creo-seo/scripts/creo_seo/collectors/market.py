@@ -16,11 +16,14 @@ from urllib.parse import urlsplit
 from ..minischema import errors, load_schema, validate as validate_schema
 from . import parse_day, reading
 
-CAPABILITIES = ("market_links", "market_keywords", "market_ranks", "market_ai", "market_crawl")
+CAPABILITIES = ("market_links", "market_keywords", "market_ranks", "market_ai", "market_crawl",
+                "market_serp")
 USAGE = "market_usage"
 ALLOWED_ACCESS = ("mcp", "export", "browser")
 ROWS_PER_LIST = 250
 OWN_OR_COMPETITOR = ("top_page", "ranked", "linking_domain")   # rows whose host may be the site
+# Rows about public search results: a host name and what is said about it there.
+PUBLIC_ROWS = ("competing_site", "result", "ai_source", "cited_domain")
 # What an adapter's envelope may hold besides the record's own fields.
 _ENVELOPE_KEYS = frozenset(("spec", "port", "status", "rows", "reason", "source", "access",
                             "generated_at", "data_through", "window", "caveats", "summary",
@@ -82,7 +85,17 @@ def _check_hosts(contract, record: dict) -> None:
         raise Refused("scope: not one of the contract's site hosts")
     for index, row in enumerate(record["rows"]):
         where = f"rows[{index}]"
+        for url in row.get("urls", []):
+            if not _site_host(contract, _url_host(url)):
+                raise Refused(f"{where}.urls: not a URL on the contract's site hosts")
+        if row["kind"] == "result":
+            host, page = row["host"].lower(), _url_host(row["url"]).lower()
+            if page != host and not page.endswith("." + host):
+                raise Refused(f"{where}.url: not a URL of the row's host")
+        if row["kind"] in PUBLIC_ROWS:
+            continue  # the host is a public search result; the schema admits nothing else
         named = list(row.get("competitors", []))
+        named += [r["host"] for r in row.get("rivals", [])]
         own = row["kind"] in OWN_OR_COMPETITOR and "host" in row \
             and _site_host(contract, row["host"])
         if "host" in row and not own:
@@ -140,7 +153,7 @@ def from_envelope(contract, env: dict, capability: str) -> dict:
     """The reading of what a project adapter printed, under the same refusals."""
     if env.get("status") == "unavailable":
         return env
-    fields = ("provider", "scope", "row_limit_hit", "units_used", "totals")
+    fields = ("provider", "scope", "row_limit_hit", "units_used", "totals", "target")
     if capability == USAGE:
         rows = env.get("rows") or []
         if len(rows) != 1:
@@ -159,6 +172,13 @@ def from_envelope(contract, env: dict, capability: str) -> dict:
     return to_reading(record, capability, "command", contract)
 
 
+def target_slug(record: object) -> str:
+    """The variant name of a research record: one reading per target search."""
+    target = record.get("target") if isinstance(record, dict) else None
+    slug = re.sub(r"[^a-z0-9]+", "-", str(target or "").casefold()).strip("-")[:60].strip("-")
+    return slug or "target"
+
+
 def check_record(contract, record: object, capability: str) -> None:
     """Raise Refused unless the whole record may be stored."""
     broken = _problems(record, capability)
@@ -170,6 +190,8 @@ def check_record(contract, record: object, capability: str) -> None:
     if any(_EMAIL.search(text) for text in _strings(record)):
         raise Refused("the record holds an e-mail address; account and personal details are "
                       "not recorded")
+    if capability == "market_serp" and not record.get("target"):
+        raise Refused("target: a research record names the target search")
     _check_hosts(contract, record)
 
 
@@ -189,4 +211,6 @@ def to_reading(record: dict, capability: str, access: str, contract=None) -> dic
     env.update(basis="estimate", provider=record["provider"], scope=record["scope"].lower(),
                method=record["method"], row_limit_hit=partial,
                units_used=record.get("units_used"), totals=record["totals"])
+    if record.get("target"):
+        env["target"] = record["target"]
     return env

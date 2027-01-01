@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import catalog, checks, live, runstore
+from . import catalog, checks, live, market, runstore
 from .checks.parity import CAVEAT
 from .checks.stage import closed_state, domain_move, moved_pairs, read_map
 from .commands import site as site_cmd
@@ -78,6 +78,8 @@ def _not_run(context: checks.Context, ran: set[str]) -> list[dict]:
             why = "port needed"
         elif row["check_kind"] == "manual":
             why = "manual"
+        elif row["id"] in market.CHECKS.values():
+            why = "run by market check"
         else:
             why = "no script yet" if row["id"] not in registered else "not selected"
         if row["mark"].startswith("needs"):

@@ -22,6 +22,10 @@ any product context files. A local rule wins over engine advice. Nothing wins
 over the never list: `${CLAUDE_PLUGIN_ROOT}/reference/never-list.md`. Working
 rules: `${CLAUDE_PLUGIN_ROOT}/reference/working-rules.md`.
 
+Standing, capabilities, checks and budget: `${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`.
+How the provider's connector is used, tool by tool:
+`${CLAUDE_PLUGIN_ROOT}/reference/console-recipes/<provider>-connector.md`.
+
 ## What to say plainly, every time
 
 - Every figure of the service is an **estimate** from its own index, with its
@@ -70,7 +74,11 @@ Run all parts for `all` or no argument, else the named part and the report.
    (exit 1) is fixed by leaving out what was refused, never by renaming it.
 3. Read usage again, then `engine market check`. For each catalog id run `engine catalog show <ID>`
    and follow its handling.
-4. `engine market report`, shown as it is.
+4. `engine market families` (per family: listed, indexed, ranked, linked,
+   cited), then `engine market report`, both shown as they are.
+
+When the plan suggests competitors, show them; write one into
+`[market].competitors` only on the owner's yes.
 
 ## Judgment
 

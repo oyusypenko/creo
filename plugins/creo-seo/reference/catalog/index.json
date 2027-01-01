@@ -766,6 +766,46 @@
    "file": "IDX-10.md"
   },
   {
+   "id": "IDX-11",
+   "title": "Pages shown as ranking or cited cannot be used",
+   "class": "indexation",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_keywords"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2027-01-01",
+   "file": "IDX-11.md"
+  },
+  {
+   "id": "IDX-12",
+   "title": "The index policy excludes pages that hold links, rankings or citations",
+   "class": "indexation",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_links"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2027-01-01",
+   "file": "IDX-12.md"
+  },
+  {
    "id": "LCH-01",
    "title": "A closed site is open, or opens when its address setting is missing",
    "class": "launch",
@@ -1294,6 +1334,46 @@
    "status": "active",
    "last_verified": "2026-12-31",
    "file": "TRU-05.md"
+  },
+  {
+   "id": "TRU-06",
+   "title": "Pages other sites link to lose the value of the link",
+   "class": "trust",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_links"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2027-01-01",
+   "file": "TRU-06.md"
+  },
+  {
+   "id": "TRU-07",
+   "title": "A page family has no presence in search, links or AI answers",
+   "class": "trust",
+   "modules": [],
+   "stages": [
+    "prelaunch",
+    "launch",
+    "growth",
+    "recovery"
+   ],
+   "needs": [
+    "market_links"
+   ],
+   "check_kind": "script",
+   "seen_on": 0,
+   "status": "active",
+   "last_verified": "2027-01-01",
+   "file": "TRU-07.md"
   }
  ]
 }

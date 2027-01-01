@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [creo-seo 2.4.0] - 2027-01-01
+
+Market data is a full source of the baseline and the audit, beside the search
+consoles. The root `creo` plugin stays at 2.0.0.
+
+### Added
+- `[market] service = "none"`: a contract with neither this nor a `market_*` source is undecided (`doctor` `market.undecided`, path stage 2, `baseline start`)
+- Checks that join market readings with the engine's own fetch: linked pages that lose their value (TRU-06), ranking or cited pages that cannot be used (IDX-11), page families with no presence (TRU-07), pages with value that the index policy excludes (IDX-12); a second opinion list from the service's crawl
+- `market families`, `market plan --routine audit`, row kinds `linked_page` and `competing_site`, sample URLs on crawl issues, competitor suggestions
+- Keyword gap volume and linking domains as extra columns and tie-breakers of `analyze opportunity` and the queue, labelled estimates
+- References `market-data.md` and `console-recipes/ahrefs-connector.md`
+
+- Market data in the other workflows: capability `market_serp`; `content brief` research and `--new-page-anyway`, `content gate --target`; `changes open --url --affects --redirect-plan` and link value in `removal check` and `families policy`; "near the first page"; query-map columns and `out_of_reach`; context beside a verdict; lost and gained links; `panel suggest`, listing and rewrite candidates; daily read order; capped-crawl rule; doctor warnings; board columns; `market order`
+
+### Changed
+- A count that includes retrieved pages reads "cited or retrieved"
+- A market finding that the engine's own fetch measured may be `fail` (dead inbound targets now are); one resting on an estimate stays at most `warn`
+- The audit has a "Market data" step and per-family market lines
+
+### Fixed
+- `daily record` failed on a project with market data: the due ledger did not accept routine `market`
+
 ## [creo-seo 2.3.0] - 2026-12-31
 
 The path from install to a running routine is computed and shown, in three

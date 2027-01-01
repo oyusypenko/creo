@@ -96,6 +96,10 @@ access = "none"
 [sources.assistant_usage]
 access = "none"
 
+# No third-party SEO data service for this sample.
+[market]
+service = "none"
+
 [adapters]
 family_counts = "python3 scripts/seo/family_counts.py"
 index_policy = "python3 scripts/seo/index_policy.py"

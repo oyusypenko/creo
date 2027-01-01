@@ -44,7 +44,7 @@
 | `/creo-seo:console` | Search Console, Bing and IndexNow actions under approvals |
 | `/creo-seo:content` | Briefs, drafts and the content gate |
 | `/creo-seo:portfolio` | Private board across several projects |
-| `/creo-seo:market` | Third-party SEO data service against named competitors (estimates) |
+| `/creo-seo:market` | Third-party SEO data service against named competitors (estimates); also a source of the baseline and audit |
 
 The scripts behind them are listed in the
 [script reference](../plugins/creo-seo/COMMANDS.md).

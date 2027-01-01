@@ -13,7 +13,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-from .. import collectors, credentials, runstore, sources
+from .. import collectors, credentials, market_uses, runstore, sources
 from ..collectors import BadInput, Unavailable, exports, gsc
 from ..research import query_map, trends, vitals
 from ..resolver import resolve
@@ -125,6 +125,10 @@ def _market_gap(contract, run_date: str) -> dict | None:
     return None
 
 
+def _yes(value) -> str:
+    return "not read" if value is None else "yes" if value else "no"
+
+
 def run_query_map(args: argparse.Namespace) -> int:
     contract, today, run_date = _setup(args)
     access = sources.declared_access(contract, "search_performance")
@@ -158,6 +162,14 @@ def run_query_map(args: argparse.Namespace) -> int:
     found = _market_gap(contract, run_date)
     if found:
         lines.append(query_map.add_market(env, found))
+    resolved = resolve(args.contract, Path(args.cwd) if args.cwd else None)
+    note = market_uses.add_query_columns(resolved, run_date, env["rows"])
+    if note:
+        lines.append(note)
+        lines += [f"  {r['query']}: parent {r['parent_topic'] or 'not read'}, intent "
+                  f"{', '.join(r['intent'] or []) or 'not read'}, AI answer "
+                  f"{_yes(r['ai_answer'])}, branded {_yes(r['branded'])}"
+                  + (", out_of_reach" if r["out_of_reach"] else "") for r in env["rows"][:15]]
     lines += [f"{r['priority']} {r['impressions']} impressions, position {r['position']}: "
               f"{r['query']} -> {r['page'] or 'page not known'}" for r in env["rows"][:15]]
     for label, key in (("queries with competing pages", "competing"),

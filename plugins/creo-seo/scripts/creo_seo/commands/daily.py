@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from .. import daily, ledgers, market, ports
+from .. import daily, ledgers, market, market_uses, ports
 from ..resolver import resolve
 from .ops import add_command, emit
 
@@ -56,6 +56,8 @@ def run_start(args, resolved, today: str) -> int:
         lines += ports.unread_lines(result["unread_ports"])
         if market.declared(resolved.contract):
             lines.append(market.units_line(resolved.contract, today))
+            lines += [f"read {s['step']}: {s['read']}" for s in
+                      market.plan(resolved.contract, today, "daily")["steps"]]
     emit(args, result, lines)
     return 0
 
@@ -71,6 +73,8 @@ def run_check(args, resolved, today: str) -> int:
         lines = [f"{w['state']:<11} {name}" + (f": {w['reason']}" if w["reason"] else "")
                  for name, w in result["watches"].items()]
         lines += [f"[{f['level']}] {f['id']}: {f['message']}" for f in result["findings"]]
+        line = market_uses.crawl_line(resolved.contract, today)
+        lines += [line] if line else []
     emit(args, result, lines)
     return 1 if result["attention"] else 0
 

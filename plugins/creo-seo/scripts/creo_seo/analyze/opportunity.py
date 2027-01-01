@@ -23,7 +23,7 @@ import statistics
 from datetime import timedelta
 from urllib.parse import urldefrag
 
-from .. import live, runstore
+from .. import live, market, runstore, market_uses
 from . import (ESTIMATED, NOT_READ, UNAVAILABLE, declared, estimated, family_id, item, known,
                path_of, result, tidy, windows)
 from .exposure import Columns
@@ -326,15 +326,35 @@ def _score(page: str, row: dict, contract, inputs: dict, medians: Medians, rates
         cannot_rank=cannot, inputs=used, notes=notes)
 
 
+def _market_columns(entry: dict, support: dict) -> None:
+    """Estimates of the market data service as extra columns; only when there are readings."""
+    volume = support["gap_volume"].get(entry["family"])
+    if volume is not None:
+        entry["gap_volume"] = estimated(volume, "keyword gap of the family, market data estimate")
+    links = support["linking_domains"].get(live.canonical_form(entry["page"]))
+    if links is not None:
+        entry["linking_domains"] = estimated(links, "market data estimate")
+
+
 def _rank_key(entry: dict) -> tuple:
     priority, opportunity = known(entry["priority"]), known(entry["opportunity"])
     return (priority is None, -(priority or 0), opportunity is None, -(opportunity or 0),
+            -((entry.get("gap_volume") or {}).get("value") or 0),
+            -((entry.get("linking_domains") or {}).get("value") or 0),
             -(entry["inputs"]["impressions"]["value"] or 0), entry["page"])
 
 
 def opportunity(resolved, run_date: str, *, inputs: dict | None = None,
                 min_conversions: int = 1) -> dict:
     """Rank pages by the plan's rubric; ``inputs`` holds the caller's numbers."""
+    found = _ranked(resolved, run_date, inputs, min_conversions)
+    near = market_uses.near_first_page(resolved.contract, run_date)
+    if near:  # a separate list of estimates; it takes no part in the ranking
+        found["near_first_page"] = near
+    return found
+
+
+def _ranked(resolved, run_date: str, inputs: dict | None, min_conversions: int) -> dict:
     contract = resolved.contract
     inputs = inputs or {}
     if not declared(contract, "search_performance"):
@@ -365,6 +385,9 @@ def opportunity(resolved, run_date: str, *, inputs: dict | None = None,
     items = [_score(url, row, contract, inputs, medians, rates, ai, paying,
                     mapped.get(live.canonical_form(url), []))
              for url, row in pages.values.items()]
+    support = market.support(contract, run_date)
+    for entry in items:
+        _market_columns(entry, support)
     items.sort(key=_rank_key)
     rank = 0
     for entry in items:

@@ -15,7 +15,7 @@
     "attention": {"type": "array", "items": {"type": "string", "minLength": 1}},
     "due": {
       "type": "array",
-      "items": {"type": "string", "enum": ["daily", "weekly", "panel", "baseline"]}
+      "items": {"type": "string", "enum": ["daily", "weekly", "panel", "baseline", "market"]}
     },
     "unattended": {"type": "boolean"},
     "note": {"type": ["string", "null"]}

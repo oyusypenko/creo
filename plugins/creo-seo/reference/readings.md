@@ -30,11 +30,12 @@ and the value is then `estimated`.
 | `ai_panel` | owned by the prompt panel | owned by the prompt panel |
 | `algorithm_updates` | `name`, `start`, `end` (null while open), `kind` (ranking, incident) | none |
 | `edge_config` | one row: the edge record itself (`schemas/readings/edge_config.schema.json`) | none |
-| `market_links` | `kind`: competitor, linking_domain, broken_inbound, link_gap | none |
-| `market_keywords` | `kind`: competitor, top_page, gap | none |
+| `market_links` | `kind`: competitor, linking_domain, linked_page, broken_inbound, link_gap | none |
+| `market_keywords` | `kind`: competitor, top_page, gap, ranked, competing_site | none |
 | `market_ranks` | `kind`: tracked | none |
-| `market_ai` | `kind`: assistant, competitor, cited_page | none |
-| `market_crawl` | `kind`: issue | none |
+| `market_ai` | `kind`: assistant, competitor, cited_page (with `retrieved`), cited_domain, answer | none |
+| `market_crawl` | `kind`: issue (up to ten `urls` of the site) | none |
+| `market_serp` | `kind`: keyword, question, result, ai_source; the record names `target`, stored as `market_serp.<target>` | none |
 | `market_usage` | one row: limits and use of the account | none |
 
 ## Notes per source
@@ -84,8 +85,16 @@ record, a verdict, a gate, a panel figure or an alarm. Refused with exit 1, and
 nothing stored: a scope or own URL outside the site hosts, a competitor not in
 `[market].competitors`, an unknown field, an e-mail address. A total left out
 was not read. Lists longer than `market.rows_per_list` are cut and marked
-partial. `market_usage` has its own record
-(`schemas/market-usage-record.schema.json`) and replaces the day's earlier one.
+partial. A `competing_site` row (a host and the searches shared) is the one row
+about a site not named yet: a suggestion for the owner. Totals `linked_pages`
+and `cited_pages` of 0 say the list was read and is empty; `includes_retrieved`
+says the AI counts also hold answers that only retrieved a page. Crawler visits
+from a connector are `crawler_logs`, a browser-read record: measured, not an
+estimate. `market_usage` has its own record
+(`schemas/market-usage-record.schema.json`, with `key_expiry_date`) and replaces the day's earlier one.
+Optional: `frozen` and `rivals` on tracked rows, `url` (the page a link points to) on linking domain
+rows, `health_score`, `page_cap` and `cap_hit` in the crawl totals. Hosts of `result`, `ai_source`,
+`cited_domain` and `competing_site` rows are public search results and need not be named competitors.
 
 ## Page tables for a 28-day comparison (variants `last28` and `prev28`)
 

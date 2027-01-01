@@ -25,6 +25,14 @@
         "severity": {
           "type": "string",
           "minLength": 1
+        },
+        "urls": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     }
@@ -50,6 +58,26 @@
       "pages_crawled": {
         "type": [
           "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "page_cap": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "cap_hit": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "health_score": {
+        "type": [
+          "number",
           "null"
         ],
         "minimum": 0

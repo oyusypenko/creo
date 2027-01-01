@@ -31,6 +31,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path
 A folder without a contract is normal: the path then starts at stage 1. Exit 2
 means the contract is broken: show the diagnosis and stop.
 
+With market data declared, "Also possible now" names the first open set-up step
+of the service (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`).
+
 ## Answer
 
 1. Show the three plans (the table of `${CLAUDE_PLUGIN_ROOT}/reference/path.md`,

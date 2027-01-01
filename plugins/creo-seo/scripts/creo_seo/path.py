@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from . import (actionplan, approvals, baseline, cron, daily, doctor, ops, ports, readonly,
+from . import (actionplan, approvals, baseline, cron, daily, doctor, market, ops, ports, readonly,
                rolestate, runstore, setup_gaps)
 from .resolver import Resolved
 
@@ -98,6 +98,9 @@ def _prepare(resolved: Resolved, today: str, checks) -> _Answer:
     for name, key in setup_gaps.undecided_modules(contract):
         missing.append(f"{name}: undecided")
         declare.append(key)
+    if market.undecided(contract):
+        missing.append("market data: undecided")
+        declare.append('[market] service = "none" or [sources.market_*]')
     if not missing:
         return _Answer(True, "local rules and facts written, C1 ports declared, no module "
                        "left undecided")
@@ -267,6 +270,15 @@ def _plans(done: set[str], current: str | None) -> list[dict]:
             for plan, title, question, stages in PLANS]
 
 
+def _market_step(contract, today: str) -> list[str]:
+    """The first open set-up step of the market data service."""
+    try:
+        found = market.hints(contract, today) if market.declared(contract) else []
+    except runstore.RunStoreError:
+        return []
+    return [f"market data set-up: {found[0]} (/creo-seo:market)"] if found else []
+
+
 def _also(current: str, done: set[str], blocked: set[str]) -> list[str]:
     """What can be done beside the current stage; never a blocked one."""
     out = []
@@ -326,7 +338,8 @@ def compute(resolved: Resolved | None, today: str, checks=None) -> dict:
     return {"stages": stages, "plans": _plans(done, current), "current": current,
             "next": sentence, "operating": operating, "read_only": read_only,
             "site": resolved.contract.name if resolved else None,
-            "also": [] if operating or resolved is None else _also(current, done, blocked)}
+            "also": [] if operating or resolved is None
+            else _also(current, done, blocked) + _market_step(resolved.contract, today)}
 
 
 def document(found: dict) -> dict:

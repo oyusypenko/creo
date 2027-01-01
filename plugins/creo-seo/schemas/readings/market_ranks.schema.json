@@ -54,6 +54,43 @@
         "country": {
           "type": "string",
           "minLength": 1
+        },
+        "frozen": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rivals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "host",
+              "position"
+            ],
+            "properties": {
+              "host": {
+                "type": "string",
+                "minLength": 1
+              },
+              "position": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "previous_position": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              }
+            }
+          }
         }
       }
     }

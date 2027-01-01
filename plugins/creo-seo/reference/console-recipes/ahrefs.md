@@ -3,7 +3,9 @@
 How an agent reads the five market capabilities (`market_links`,
 `market_keywords`, `market_ranks`, `market_ai`, `market_crawl`) and
 `market_usage` from this provider and hands them to the engine. Contract:
-`provider = "ahrefs"`. Setting the service up: `ahrefs-setup.md`.
+`provider = "ahrefs"`. Setting the service up: `ahrefs-setup.md`. The connector's
+tools, fields and costs: `ahrefs-connector.md`. Standing and checks of market
+data: `../market-data.md`.
 
 Facts below were read from the provider's own pages in December 2026. Check the
 account's own limits page before relying on them.
@@ -81,6 +83,8 @@ Tool names change: match on what they read.
 |---|---|---|
 | totals, site and competitors | batch analysis: one call for all targets | `competitor` rows and totals of `market_links`, `market_keywords` |
 | own linking domains | referring domains, live, one per domain, with the spam flag | `linking_domain` rows (no `host`) |
+| most-linked pages | best by links, live | `linked_page` |
+| competing sites | organic competitors | `competing_site` |
 | inbound dead | broken backlinks, or best-by-links filtered to 404 | `broken_inbound` |
 | competitor linking domains | referring domains per competitor | `linking_domain` rows with `host` |
 | own ranked searches | organic keywords | `ranked` rows (no `host`) |

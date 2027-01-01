@@ -70,6 +70,15 @@ competitors = ["rival-one.example"]   # at most 5 hosts
 units_per_month = 100000          # optional cap on metered units
 ```
 
+A no is an answer too; write it, once:
+
+```toml
+[market]
+service = "none"
+```
+
+With a service and no competitors named, `market plan` shows sites that compete
+for the same searches once `market_keywords` holds them; the owner chooses.
 Its numbers are estimates. Under the read-only start create nothing in the
 service. A verification tag, file or analytics script it asks for is an
 action-plan item for the owner, never something setup adds.

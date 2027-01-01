@@ -375,7 +375,7 @@ def open_change(resolved, *, family: str, statement: str, metric: str, baseline:
                 high: float | None = None, control: str = "none",
                 control_baseline: float | None = None, evidence: str | None = None,
                 pr: str | None = None, live: str | None = None, addresses: str | None = None,
-                open_alarms: list[str] | None = None) -> dict:
+                open_alarms: list[str] | None = None, noted: dict | None = None) -> dict:
     """Pass this run's weekly gate and the live gate, then append the change."""
     _day(today, "today")
     _read_only_refusal(resolved, today)
@@ -420,6 +420,7 @@ def open_change(resolved, *, family: str, statement: str, metric: str, baseline:
         }
         if addresses:
             record["addresses"] = addresses
+        record.update(noted or {})
         ledgers.append(path, record, "changes")
     return record
 
@@ -466,7 +467,7 @@ def _follow(resolved, change: dict, expected: str, state: str, today: str,
 
 def open_fix(resolved, *, family: str | None = None, statement: str, check: str, items: list[str], today: str,
              pr: str | None = None, live: str | None = None, addresses: str | None = None,
-             open_alarms: list[str] | None = None) -> dict:
+             open_alarms: list[str] | None = None, noted: dict | None = None) -> dict:
     """Pass both gates, append a fix change and move its items to in_progress.
 
     Without ``family`` the batch is site-wide: its items have no family (any
@@ -506,6 +507,7 @@ def open_fix(resolved, *, family: str | None = None, statement: str, check: str,
         }
         if addresses:
             record["addresses"] = addresses
+        record.update(noted or {})
         ledgers.append(path, record, "changes")
     # outside the lock: set_state takes the same folder lock itself
     actionplan.set_state(resolved, ids, "in_progress", today=today, change_id=record["id"])

@@ -38,6 +38,8 @@ itself.
 
 - The baseline reads. It changes no file of the site or repository, opens no
   change, performs no console or edge action and pings nothing.
+- The market data step is never skipped silently: it ends done, skipped with
+  the owner's reason, not read with why, or undecided and said so in the report.
 - A finding enters the register only from an engine command, a `data ingest` of
   a record, or `baseline add-finding` with evidence naming where it was seen.
   Never edit a register, ledger or state file by hand.
@@ -69,6 +71,11 @@ refusal; 2 contract or usage error; 3 unavailable; 4 needs the owner's approval.
    date to every later command (`--today`, or `--run-date` where the printed
    command uses it). Running it again the same day keeps what is recorded; on a
    later day, `baseline status` shows the open baseline and its pending steps.
+   Market data stands beside the search consoles: the `market` step reads who
+   links to the site and to competitors, which searches they rank for, which
+   pages AI answers cite and what the service's crawl found, and checks the
+   pages with its own fetch. Only a third party can show most of this. Its
+   figures are estimates (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`).
 2. **Steps, in order.** Follow `${CLAUDE_SKILL_DIR}/references/steps.md`: for
    each step its commands, what counts as done, and
    `CLI baseline step <step> --status done --today <date>`, or
@@ -85,7 +92,10 @@ refusal; 2 contract or usage error; 3 unavailable; 4 needs the owner's approval.
 6. **Report.** Write `<run folder>/baseline-report.md` with the skeleton of
    `${CLAUDE_PLUGIN_ROOT}/reference/report-format.md` (change and verdict
    sections "not part of this run"), then add: counts by kind and level, the
-   steps not read with reasons, the action plan by kind with progress
+   steps not read with reasons, a "Market data" part beside the console part
+   (what was read with data dates, the findings of `market check`, the
+   `market families` table; estimates labelled; "undecided" when the contract
+   does not say), the action plan by kind with progress
    (`CLI actionplan status`), and "Needs the owner". Reply with it, short.
 
 ## A later baseline

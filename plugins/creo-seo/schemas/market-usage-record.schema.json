@@ -93,6 +93,10 @@
         "boolean",
         "null"
       ]
+    },
+    "key_expiry_date": {
+      "type": "string",
+      "format": "date"
     }
   }
 }

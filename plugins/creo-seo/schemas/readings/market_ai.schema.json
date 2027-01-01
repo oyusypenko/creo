@@ -76,6 +76,71 @@
             "null"
           ],
           "minimum": 0
+        },
+        "retrieved": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "host",
+        "citations"
+      ],
+      "properties": {
+        "kind": {
+          "const": "cited_domain"
+        },
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "citations": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "question",
+        "competitors",
+        "site_cited"
+      ],
+      "properties": {
+        "kind": {
+          "const": "answer"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assistant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "competitors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "site_cited": {
+          "type": "boolean"
         }
       }
     }
@@ -90,6 +155,19 @@
           "null"
         ],
         "minimum": 0
+      },
+      "cited_pages": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "includes_retrieved": {
+        "type": [
+          "boolean",
+          "null"
+        ]
       }
     }
   }

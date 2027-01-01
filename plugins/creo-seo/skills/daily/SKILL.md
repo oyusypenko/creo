@@ -106,6 +106,13 @@ line under "Needs the owner" or "Not read"; go on with the next. One exception
 to the order: when `baseline` is due with the reason "first", run it instead of
 the weekly run, which waits for the next day.
 
+## Market data
+
+With a market data service (`${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`) `daily start`
+lists the unmetered reads in order: usage, crawler visits, visits by channel,
+crawl health. Never a metered read. `daily check` adds one line when a new crawl
+finished.
+
 ## Next step
 
 End the report with the line that `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ops path --next`

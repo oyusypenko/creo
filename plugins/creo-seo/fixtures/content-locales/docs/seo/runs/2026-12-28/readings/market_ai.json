@@ -1,0 +1,44 @@
+{
+  "port": "market_ai",
+  "spec": 1,
+  "status": "ok",
+  "reason": null,
+  "source": "market data service (mcp)",
+  "access": "mcp",
+  "generated_at": "2027-01-01T10:31:32Z",
+  "data_through": "2026-12-27",
+  "window": null,
+  "caveats": [
+    "estimates of the market data service, not measurements of the site"
+  ],
+  "rows": [
+    {
+      "kind": "assistant",
+      "assistant": "chatgpt",
+      "citations": 2
+    },
+    {
+      "kind": "competitor",
+      "host": "rival-one.example",
+      "assistant": "chatgpt",
+      "citations": 7
+    },
+    {
+      "kind": "cited_page",
+      "url": "https://www.example.org/articles/packing-light/",
+      "assistant": "chatgpt",
+      "citations": 2
+    }
+  ],
+  "summary": {},
+  "basis": "estimate",
+  "provider": "ahrefs",
+  "scope": "www.example.org",
+  "method": "mcp",
+  "row_limit_hit": false,
+  "units_used": 100,
+  "totals": {
+    "citations": 2,
+    "cited_pages": 1
+  }
+}

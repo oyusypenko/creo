@@ -103,6 +103,10 @@ def run_exposure(args, resolved, run_date, today):
     return found, lines
 
 
+MARKET_COLUMNS = (("gap_volume", "gap volume (estimate)"),
+                  ("linking_domains", "linking domains (estimate)"))
+
+
 def run_converting(args, resolved, run_date, today):
     found = opportunity.converting_pages(resolved, run_date,
                                          little_citations=args.little_citations,
@@ -122,9 +126,18 @@ def run_opportunity(args, resolved, run_date, today):
         raise BadInput("--inputs must hold a JSON object")
     found = opportunity.opportunity(resolved, run_date, inputs=inputs,
                                     min_conversions=args.min_conversions)
-    lines = table(["rank", "page", "opportunity", "priority", "cannot rank"], [
+    extra = [(key, title) for key, title in MARKET_COLUMNS
+             if any(key in e for e in found["items"])]
+    lines = table(["rank", "page", "opportunity", "priority", *(t for _, t in extra),
+                   "cannot rank"], [
         [e["rank"] or "-", e["page"], cell(e["opportunity"]), cell(e["priority"]),
+         *(cell(e[k]) if k in e else "-" for k, _ in extra),
          ", ".join(e["cannot_rank"]) or "-"] for e in found["items"][:20]])
+    if found.get("near_first_page"):
+        lines.append("near the first page (positions 4 to 15, market data estimates):")
+        lines += [f"  {e['family'] or '-'}  {e['url'] or 'page not read'}  {e['keyword']}: position "
+                  f"{e['position']}, volume {'not read' if e['volume'] is None else e['volume']}"
+                  for e in found["near_first_page"][:30]]
     return found, lines
 
 
@@ -143,8 +156,11 @@ def run_loss(args, resolved, run_date, today):
 
 def run_queue(args, resolved, run_date, today):
     found = queue.build(resolved, run_date, today, _read_json(args.file))
-    lines = table(["id", "family", "kind", "eligible", "priority"], [
-        [e["id"], e["family"], e["kind"], "yes" if e["eligible"] else "no", cell(e["priority"])]
+    extra = [(key, title) for key, title in MARKET_COLUMNS
+             if any(key in e for e in found["items"])]
+    lines = table(["id", "family", "kind", "eligible", "priority", *(t for _, t in extra)], [
+        [e["id"], e["family"], e["kind"], "yes" if e["eligible"] else "no", cell(e["priority"]),
+         *(cell(e[k]) if k in e else "-" for k, _ in extra)]
         for e in found["items"]])
     lines += [f"{e['id']}: {r}" for e in found["items"] for r in e["reasons"]]
     if found["stop_condition"]["state"] not in ("not_applicable", "not_met"):

@@ -75,7 +75,7 @@ property = "{{SEARCH_PROPERTY}}"   # sc-domain:example.com
 # Other capabilities: search_ai_performance, index_totals, url_inspection,
 # sitemaps_status, bing_performance, bing_ai_performance, links, crawler_logs,
 # analytics, outcomes, assistant_usage, ai_panel, algorithm_updates, edge_config,
-# market_links, market_keywords, market_ranks, market_ai, market_crawl.
+# market_links, market_keywords, market_ranks, market_ai, market_crawl, market_serp.
 # A capability that is not declared is unsupported; access = "none" declares it
 # absent.
 # [sources.url_inspection]
@@ -88,7 +88,8 @@ property = "{{SEARCH_PROPERTY}}"   # sc-domain:example.com
 # access = "export"                # mcp | export | browser | none
 # provider = "example CDN"
 # A third-party SEO data service, if the project has one: estimates, read only.
-# Likewise market_keywords, market_ranks, market_ai and market_crawl.
+# With none, say so in the [market] table: service = "none". Otherwise it is undecided.
+# Likewise market_keywords, market_ranks, market_ai, market_crawl and market_serp.
 # [sources.market_links]
 # access = "mcp"                   # mcp | export | browser | none
 # provider = "example-service"

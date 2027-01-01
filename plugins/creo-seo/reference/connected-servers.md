@@ -25,8 +25,11 @@ connected server for a capability declared `api`, `browser`, `csv`, `command`,
 No other capability may use this access mode. A server for a `market_*`
 capability is a third-party SEO data service: never call its write tools, open
 only the project's own host and the named competitors, and follow the
-provider's recipe under `console-recipes/`. Its record is the market record,
-and its numbers are estimates.
+provider's recipe and connector file under `console-recipes/` (for `ahrefs`:
+`console-recipes/ahrefs-connector.md`, tool by tool). Its record is the market
+record, and its numbers are estimates. A provider's connector may also report
+crawler visits: those are first-party and go to `crawler_logs`, not to a market
+capability.
 
 ## How to recognise it
 

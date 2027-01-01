@@ -7,7 +7,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import actionplan, ledgers, ports, run_record, runstore, verdict, weekly
+from .. import actionplan, ledgers, market_uses, ports, run_record, runstore, verdict, weekly
 from .. import path as journey
 from ..envelope import VALUE_STATES
 from ..resolver import resolve
@@ -119,6 +119,8 @@ def run_start(args, resolved, today: str) -> int:
         lines.append(f"Late by {plan['late_by_days']} days (previous run {plan['previous_run']})")
     for change in plan["due"]:
         lines.append(f"Due for a verdict: {change.get('id')} ({change.get('family')})")
+    if plan["due"]:
+        lines += market_uses.context_lines(resolved.contract, today)
     lines += [f"Read {e['capability']} [{e['how']}]: {e['use']}" for e in plan["readings"]]
     lines.append(f"Not declared: {', '.join(plan['not_declared']) or 'none'}")
     lines += ports.unread_lines(plan["unread_ports"])
