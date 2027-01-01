@@ -74,6 +74,17 @@ under each heading, and "nothing" otherwise.
 Next: <the sentence of `ops path --next`>
 ```
 
+## The PDF copy
+
+`report pdf --kind baseline|action-plan|weekly|daily|audit|geo` (or `--file` for
+any markdown file of the project) makes a readable copy. The engine makes it,
+never you: same content (the baseline and action plan copies also set out the
+findings register and the action items), never edited by hand. The markdown stays
+the source. Save the audit report as `audit-report.md` and the geo report as
+`geo-report.md` in their run folder. The copy holds the same private data as the
+report: share it with the same care. Exit 3: no browser can print; the HTML file
+is kept instead.
+
 ## Rules for filling it
 
 - Market numbers are estimates of a third-party service: they stay in their own

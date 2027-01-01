@@ -33,6 +33,9 @@ Write `<run folder>/report.md` with the skeleton of
 | To confirm | Items added this run |
 | Lessons proposed | Step 4 |
 
+Then `CLI report pdf --kind weekly --run-date <run date>` makes the readable
+copy. Exit 3 (no browser): name the HTML file it saved; never hold the run for it.
+
 ## 3. Project files
 
 Update plan, history and as-built notes only for what actually shipped or is in
@@ -67,4 +70,4 @@ Nothing is sent: carrying a lesson to the engine is the owner's step.
    list the branch under "Needs the owner": the next run continues on it.
 3. Reply to the person with the one-screen report: numbers with states, alarms,
    verdict, the change (or why none), and "Needs the owner" first if it is not
-   empty.
+   empty. Add the link to the PDF (or the HTML file).

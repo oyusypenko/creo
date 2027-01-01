@@ -2,7 +2,7 @@
 name: audit
 description: Read-only technical and on-page SEO audit of the site by page family, with the stage checklist (pre-launch, opening, domain move) and two scorecards. Use to find what is broken before deciding what to change; requires a project contract (.creo/seo.toml).
 argument-hint: "[family id | check ids | pre-launch | opening | move from <old origin>]"
-allowed-tools: Read, Grep, Glob, Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" *)
+allowed-tools: Read, Grep, Glob, Write, Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" *)
 ---
 
 # Audit
@@ -30,7 +30,7 @@ register and builds the action plan is the baseline workflow
 
 - The audit proposes and changes nothing: no file of the site or repository is
   edited, nothing is submitted. The engine itself keeps readings and check files
-  in the run folder.
+  in the run folder; the one file you write is the report there (see "Output").
 - Run every command as `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" ...`
   from the project folder that holds `.creo/`.
 - Exit codes: 0 fine; 1 findings of level fail; 2 contract or usage error (fix
@@ -136,6 +136,11 @@ With a market data service, `audit run` also prints per family the presence
 line, the pages that cannot be used or that the policy excludes, and the keyword
 gap. The findings of `checks/market.json` go under "Findings by family" like any
 other; add the "Market data" part of the report format.
+
+Save the filled report as `<runs_dir>/<today>/audit-report.md` (the run folder of this
+run's check files), then `engine report pdf --kind audit` and reply with the
+report and the link to the PDF. Exit 3: give the HTML file it saved instead. This
+report is the only file you write.
 
 ## Next step
 

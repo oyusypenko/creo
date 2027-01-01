@@ -77,7 +77,8 @@ holds `.creo/`. Use the date of `daily start` for `--today` everywhere.
    keeping). A second record of one date is refused; do not use `--replace` to
    tidy a result.
 6. **Report.** Write `<run folder>/daily-report.md` in the daily shape of
-   `${CLAUDE_PLUGIN_ROOT}/reference/report-format.md` and reply with it.
+   `${CLAUDE_PLUGIN_ROOT}/reference/report-format.md` and reply with it. No PDF
+   unless the owner asks (`CLI report pdf --kind daily`).
 
 ## Attention
 

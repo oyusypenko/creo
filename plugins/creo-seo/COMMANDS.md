@@ -467,6 +467,19 @@ One private view of several projects.
 
 Exit: 0 ok; 1 `board`: destination refused; 2 usage or unreadable project list.
 
+## report
+
+Readable PDF copies of the reports; the markdown stays the source.
+- `report pdf` - print a report to PDF. Options: one of `--kind
+  baseline|weekly|daily|audit|geo|action-plan` or `--file PATH` (any markdown file inside the project; required),
+  `--run-date YYYY-MM-DD` (default: the newest run that holds the report; `action-plan`: the newest baseline),
+  `--out PATH` (with `--file`), `--html` (keep the HTML as well)
+
+The browser is a Chromium-family one: `CREO_SEO_BROWSER` names it, else PATH and the usual install places are searched.
+
+Exit: 0 the PDF is written; 1 the markdown is missing, or a path is refused (outside the project, wrong extension, an
+existing file that is not a PDF); 2 usage or contract error; 3 no browser can print (the HTML is kept beside the report).
+
 ## research
 
 Query map, weekly trends, field vitals.

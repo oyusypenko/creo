@@ -2,7 +2,7 @@
 name: geo
 description: The AI-search track - what AI agents can fetch, what the engines report, sampled visibility from a prompt panel, off-site listings, the assistant surface and integrity checks. Use for questions about AI answers, AI crawlers or robots rules for bots; requires a project contract (.creo/seo.toml).
 argument-hint: "[access | exposure | panel | offsite | surface | integrity | all]"
-allowed-tools: Read, Grep, Glob, Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" *)
+allowed-tools: Read, Grep, Glob, Write, Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/creo_seo.py" *)
 ---
 
 # GEO
@@ -116,6 +116,11 @@ a third-party index, any crawl issue about AI crawler access, and under
 integrity the cited pages that cannot be used (from `market check`). Keep them
 beside the prompt panel, never merged with it. What the service counts and what
 it cannot tell: `${CLAUDE_PLUGIN_ROOT}/reference/market-data.md`.
+
+Save the filled report as `<runs_dir>/<today>/geo-report.md` (the run folder of this
+run's check files), then `engine report pdf --kind geo` and reply with the
+report and the link to the PDF. Exit 3: give the HTML file it saved instead. This
+report is the only file you write.
 
 ## Next step
 

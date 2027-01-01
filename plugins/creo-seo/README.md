@@ -230,10 +230,21 @@ plugin does not carry them.
 - External actions need a dated approval record. In an interactive session the owner may instead say yes to one named action (`console do --owner-said`). This is never taken in an unattended run (`weekly`, `daily` or `baseline start --unattended`, or `CREO_SEO_UNATTENDED=1`) and never opens a floor action or a reached cap.
 - The choice about AI training crawlers is the owner's, in `[policy.ai_crawlers]`; the engine never makes it.
 
+## PDF reports
+
+The baseline, weekly, audit and geo runs also save their report as a PDF, and so
+can you: `report pdf --kind baseline` (or `action-plan`, `daily`, `--file
+<markdown>`). The engine prints it with an installed Chromium-family browser,
+offline, on a temporary profile (`CREO_SEO_BROWSER` names one). Without a
+browser it keeps an HTML file to print by hand. The markdown stays the source.
+The PDF holds the same private data as the report; share it with the same care.
+Commands: [COMMANDS.md](COMMANDS.md).
+
 ## Requirements
 
 - Claude Code and Git.
 - Python 3.11 or newer. The core uses the standard library only.
+- Optional: a Chromium-family browser, for the PDF copies of the reports.
 - Optional API clients, only for sources declared with `access = "api"`:
   `pip install -r scripts/requirements.txt`. A command whose package is missing
   says so and exits 3.
