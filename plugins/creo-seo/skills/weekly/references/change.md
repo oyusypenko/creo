@@ -1,47 +1,17 @@
 # Phase 3: change
 
-Two parts, in this order, each optional: (A) the fix batch, while the action
-plan has accepted items; (B) the experiment. They never share a family.
+The experiment only. Fixes ship in `/creo-seo:baseline-ship-fixes`, never here.
 
 `CLI` stands for `python3 "<plugin root>/scripts/creo_seo.py"`, written out in
 full with the path SKILL.md shows. Pass `--today <run date>` where accepted.
 
 Skip this phase (go to the report) when the arguments say "measure only".
 
-## A. The fix batch
+## 0. When to skip
 
-Only when `CLI actionplan status` shows accepted items (phase `preparing`).
-
-1. `CLI actionplan next`. It lists the batch (lowest batch number, cut to
-   `policy.fixes_per_batch`, one family) and, separately, what waits for the
-   owner: put that under "Needs the owner". No ready item: go to B.
-2. The family of the batch is what `next` prints. A site-wide batch
-   (`family site`, items with no family) takes no `--family` in steps 3 and 5.
-3. `CLI weekly gate --class fix [--family <id>] --updates-file <run folder>/readings/algorithm_updates.json`
-   (leave the file out when it does not exist; add `--previous-request-open`
-   and `--addresses <alarm id>` as in B). Exit 1: no fix batch; report the
-   reasons. An open alarm, an ungraded change, an unjudged experiment on the
-   family or a pause stop it.
-4. Read "Domain rules and who approves": a batch that needs approval in an
-   unattended run is not opened. robots.txt, noindex and canonical changes are
-   pull requests with a warning in the first line.
-5. ```bash
-   CLI changes open --class fix --item AP-1 --item AP-2 [--family <id>] --statement "<what is corrected>" --check "<the items' verify checks>"
-   ```
-   It takes the items that are printed by `next`, no prediction, no metric. Exit
-   1: refused; do not rephrase and retry. The items become `in_progress`.
-6. Make the fix with `${CLAUDE_PLUGIN_ROOT}/reference/change-workflow.md`, then
-   `CLI changes update <change id> --pr <URL or number>`. Do not pass `--live`:
-   a later run records it (phase 0) and then verifies. A fix that cannot be
-   finished is withdrawn (`CLI changes withdraw <id> --reason "<why>"`), which
-   returns the items to `accepted`.
-7. `CLI actionplan render`, in the same pull request.
-
-## B. The experiment
-
-Skip B when the queue has no eligible item or the gate refuses. The families of
-the fix batch, families with action items in progress or shipped, and families
-whose fix went live less than `policy.fix_settle_days` ago are held.
+Skip when the queue has no eligible item or the gate refuses. Families with
+open fixes, and families whose fix went live less than `policy.fix_settle_days`
+ago, are held.
 
 ## 1. The gate
 
@@ -70,7 +40,7 @@ CLI weekly gate --updates-file <run folder>/readings/algorithm_updates.json
    not read). Exit 1: take the next eligible item, or none.
 
 Take only as many items as the gate allows (one by default), each on a different
-family and none on the fix batch's family.
+family and none on a family with open fixes.
 
 ## 2. Who must agree
 

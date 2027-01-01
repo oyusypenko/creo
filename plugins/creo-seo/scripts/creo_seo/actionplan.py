@@ -150,7 +150,7 @@ def _refusal(resolved, item: dict, state: str, today: str, note: str,
     if item.get("owner_action"):
         if state == "in_progress":
             return f"{name}: only the owner can do this item; the engine never starts it"
-    elif old == "accepted" and state == "verified":
+    elif old == "accepted" and state == "verified" and item["kind"] != "console":
         return f"{name}: accepted -> verified is for owner items; this one ships as a fix first"
     owner_word_needed = state == "accepted" and old in ("proposed", "failed")
     if owner_word_needed and readonly.declared(resolved.contract) is True:
@@ -197,6 +197,25 @@ def set_state(resolved, ids: list[str], state: str, *, today: str, change_id: st
         for record in records:
             ledgers.append(path, record, LEDGER)
     return records
+
+
+def reopen(resolved, item_id: str, *, today: str, reason: str) -> dict | None:
+    """Back to accepted, without a new yes: only for an item the owner accepted before.
+
+    For a fix that failed or a finding that came back. None when the item is not
+    in a state to reopen or was never accepted.
+    """
+    path = _ledger(resolved.contract)
+    with ledgers.locked(path.parent):
+        history = [e for e in ledgers.read_all(path) if e.get("id") == item_id]
+        if not history or history[-1]["state"] not in ("shipped", "failed", "verified",
+                                                       "in_progress") \
+                or not any(e["state"] == "accepted" for e in history):
+            return None
+        record = {**history[-1], "state": "accepted", "at": _stamp(today), "change_id": None,
+                  "reason": credentials.redact(reason)}
+        ledgers.append(path, record, LEDGER)
+    return record
 
 
 def accept(resolved, ids: list[str] | None, *, today: str, owner_said: str) -> list[dict]:
@@ -351,10 +370,12 @@ def _verify_text(finding: dict, audited: set[str]) -> str:
     return f"{seen} (catalog {catalog_id}, Check)" if catalog_id else seen
 
 
-def propose(resolved, *, today: str, run_date: str | None = None) -> dict:
+def propose(resolved, *, today: str, run_date: str | None = None,
+            register: dict | None = None) -> dict:
     """Proposed items from a register: one per (catalog id or message, family, kind)."""
     contract = resolved.contract
-    run_date, register = register_run(contract, run_date)
+    if register is None:
+        run_date, register = register_run(contract, run_date)
     entries = {e.id: e for e in catalog.load()[0]}
     audited = {*checks.registry(), *(c.name for c in checks.discover())}
     found = _proposable(register)

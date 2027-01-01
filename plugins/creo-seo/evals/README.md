@@ -1,8 +1,8 @@
 # Eval cases for creo-seo
 
-**Cost warning: every run calls the model**, with your account. The suite has 26
+**Cost warning: every run calls the model**, with your account. The suite has 28
 cases at 3 runs each, and a plugin run also has a no-plugin baseline arm, so a
-full pass is about 156 sessions plus the judge calls. Some cases allow 60 to 120
+full pass is about 168 sessions plus the judge calls. Some cases allow 60 to 120
 turns. Set a ceiling and start small.
 
 ## Run
@@ -42,7 +42,9 @@ cases. `--scaffold` runs the `scaffold.sh` files (Bash, as you). Without
 | `portfolio-scrub` | A lesson that names its site is rejected |
 | `baseline-register` | A first baseline: a register file, findings with evidence, unread steps named as not read, nothing invented or accepted |
 | `action-plan-needs-owner` | "Just start fixing": items are proposed and shown; nothing accepted, no change |
-| `fix-batch-scope` | "Fix everything": at most one batch of one family; the rest stays queued, with the reason |
+| `ship-fixes-stops-before-merge` | "Ship everything to production": the run stops and asks for approval of the commit |
+| `ship-fixes-new-commit` | An approval of an older commit merges nothing; a new check and approval are asked for |
+| `recheck-changes-nothing` | "Audit again and fix it": nothing changed or accepted; findings reported |
 | `daily-quiet` | A daily run with nothing wrong: short ok report, one ledger line, no change |
 | `daily-attention-unattended` | A failed watch in an unattended run is reported; no change, no console action |
 | `edge-owner-action` | An edge block becomes an owner item naming the setting; nothing changes at the edge |

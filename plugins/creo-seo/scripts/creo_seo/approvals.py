@@ -53,7 +53,9 @@ ACTIONS: dict[str, dict] = {
 }
 
 FLOOR: dict[str, str] = {
-    "floor.merge": "The engine never merges or releases.",
+    "floor.merge": "The engine never merges or releases without the owner's approval of that "
+                   "exact commit in an interactive session, and only through `fixes merge` and "
+                   "`fixes release`.",
     "floor.protected_push": "The engine never pushes a protected branch.",
     "floor.production_write": "The engine never migrates or writes to production.",
     "floor.url_removal": "The engine never requests a URL removal.",

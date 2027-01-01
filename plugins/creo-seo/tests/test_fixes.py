@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import re
+import subprocess
+import sys
 
 import pytest
 
 from conftest import run_cli
 
-from creo_seo import actionplan, envelope, ledgers, resolver, runstore, verdict, weekly
+from creo_seo import actionplan, baseline, envelope, fixes, ledgers, resolver, runstore, verdict, weekly
 from creo_seo.analyze import queue
 
 TODAY = "2026-12-30"
@@ -55,9 +58,14 @@ def gated(root, today=TODAY, **kw):
     return weekly.gate(of(root), today, **kw)
 
 
-def fix(root, items, family="parts", today=TODAY, gate=True, **kw):
-    if gate:
-        gated(root, today, addresses=kw.get("addresses"))
+def opened(root, today=TODAY):
+    if fixes.active(of(root).contract) is None:
+        fixes.start(of(root), today, [])
+
+
+def fix(root, items, family="parts", today=TODAY, run=True, **kw):
+    if run:
+        opened(root, today)
     return verdict.open_fix(of(root), family=family, statement="Correct the canonical.",
                             check="audit run reports no fail", items=items, today=today, **kw)
 
@@ -117,31 +125,36 @@ def test_a_site_wide_item_may_join_a_family_batch(project):
     assert fix(project, [item(project, family=None)])["families"] == ["parts"]
 
 
-def test_batch_size_and_one_batch_per_run(project):
+def test_batch_size_and_several_open_changes_in_one_run(project):
     contract_text(project, "[policy]\n", "[policy]\nfixes_per_batch = 1\n")
     ids = [item(project), item(project)]
     assert "too many items" in refusal(fix, project, ids)
     fix(project, ids[:1])
-    assert "one fix batch per run" in refusal(fix, project, ids[1:], family="parts")
-    assert state(project, ids[1]) == "accepted"
+    fix(project, ids[1:])  # same family, same run
+    assert [state(project, i) for i in ids] == ["in_progress"] * 2
 
 
 def test_what_stops_a_fix(project):
     ident = item(project)
-    with pytest.raises(verdict.GateRefused, match="run weekly gate first"):
-        fix(project, [ident], gate=False)
+    with pytest.raises(verdict.GateRefused, match="baseline-ship-fixes"):
+        fix(project, [ident], run=False)
+    opened(project)
     assert "experiment that is not judged (CH-002)" in refusal(
         fix, project, [item(project, family="guides")], family="guides")
-    answer = gated(project, previous_request_open=True, change_class="fix")
-    assert not answer["change_allowed"] and "still open" in " ".join(answer["reasons"])
-    assert "still open" in refusal(fix, project, [ident], gate=False)
-    gated(project, reset=True)
     assert "open alarm" in refusal(fix, project, [ident], open_alarms=["sitemap_move"])
-    assert "grade first: CH-002" in refusal(fix, project, [ident], today="2027-01-11")
+    assert state(project, ident) == "accepted"
+
+
+def test_a_pause_and_a_due_experiment_do_not_stop_a_fix(project):
     contract_text(project, "paused = false",
                   'paused = true\npaused_reason = "owner"\npaused_date = 2026-12-29')
-    assert "paused" in refusal(fix, project, [ident], gate=False)
-    assert state(project, ident) == "accepted"
+    assert fix(project, [item(project)], today="2027-01-11")["class"] == "fix"
+
+
+def test_the_weekly_gate_names_the_fix_run(project):
+    answer = gated(project, change_class="fix")
+    assert not answer["change_allowed"] and "baseline-ship-fixes" in answer["reasons"][0]
+    assert "fix" not in gated(project)
 
 
 def test_an_alarm_fix_is_allowed(project):
@@ -154,9 +167,8 @@ def test_experiment_stops_do_not_apply(project):
     experiment(project, family="brands", live=TODAY)  # the one experiment of the run
     ident = item(project)
     updates = [{"kind": "ranking", "end": "2027-01-02"}, {"kind": "ranking", "end": "2027-01-03"}]
-    answer = gated(project, LATER, updates=updates)
-    assert answer["recovery"]["state"] == "stopped" and answer["fix"]["phase_allowed"]
-    assert fix(project, [ident], today=LATER, gate=False)["class"] == "fix"
+    assert gated(project, LATER, updates=updates)["recovery"]["state"] == "stopped"
+    assert fix(project, [ident], today=LATER)["class"] == "fix"
 
 
 def test_one_fix_and_one_experiment_on_different_families(project):
@@ -165,7 +177,6 @@ def test_one_fix_and_one_experiment_on_different_families(project):
     assert experiment(project, family="brands")["opened"] == TODAY
     answer = gated(project, family="parts")
     assert answer["families"]["parts"]["change_allowed"] is False
-    assert "parts" in verdict.gate(of(project), today=TODAY)["fix_holds"]
 
 
 def test_items_follow_the_change_to_verified_and_the_family_settles(project):
@@ -234,26 +245,21 @@ def test_command_line(project):
         assert got == code, (out, err)
         return out + err
 
-    opened = ["changes", "open", "--family", "parts", "--statement", "Fix canonicals.",
-              "--class", "fix", "--item", ident]
-    gated(project)
-    assert "run weekly gate first" not in cli(*opened, code=2)  # no --check
-    assert "drop --metric" in cli(*opened, "--check", "c", "--metric", "m", code=2)
+    opened_change = ["changes", "open", "--family", "parts", "--statement", "Fix canonicals.",
+                     "--class", "fix", "--item", ident]
+    assert "baseline-ship-fixes" in cli(*opened_change, "--check", "c", code=1)
+    cli("fixes", "start")
+    assert "drop --metric" in cli(*opened_change, "--check", "c", "--metric", "m", code=2)
     assert "--class fix" in cli("changes", "open", "--family", "parts", "--statement", "s",
                                 "--item", ident, code=2)
     assert "--metric, --direction" in cli("changes", "open", "--family", "parts",
                                           "--statement", "s", code=2)
-    assert "Fix batch: may run" in cli("weekly", "gate", "--class", "fix", "--family", "parts")
-    assert "[fix]" in cli(*opened, "--check", "audit passes")
+    assert "baseline-ship-fixes" in cli("weekly", "gate", "--class", "fix", "--family", "parts",
+                                        code=1)
+    assert "[fix]" in cli(*opened_change, "--check", "audit passes")
     listing = cli("changes", "list")
     assert "[fix]" in listing and "[experiment]" in listing and ident in listing
-    assert "one fix batch" in cli("changes", "gate", "--class", "fix", code=1)
-    assert "fix batch: " in cli("weekly", "status") and ident in cli("weekly", "status")
-    record = json.loads(run_cli(["weekly", "record", "--dry-run", "--json", "--today", TODAY],
-                                cwd=project)[1])
-    assert record["fix_batch"]["items"] == [ident]
-    assert record["row"]["change_state"] == "proposed"
-    change = record["fix_batch"]["id"]
+    change = verdict.changes(of(project))[-1]["id"]
     cli("changes", "update", change, "--live", TODAY)
     assert "say what was checked" in cli("changes", "grade", change, "--passed", code=2)
     assert "verified" in cli("changes", "grade", change, "--passed", "--note", "audit re-run")
@@ -267,7 +273,7 @@ def test_a_site_wide_batch_needs_no_family_and_holds_none(project):
     batch = actionplan.next_batch(of(project).contract)
     assert batch["family"] is None and [i["id"] for i in batch["items"]] == ids
     assert "belongs to family parts" in refusal(fix, project, [family_item], family=None)
-    gated(project, change_class="fix")
+    opened(project)
     code, out, err = run_cli(["--json", "changes", "open", "--class", "fix", "--item", ids[0],
                               "--item", ids[1], "--statement", "s", "--check", "c", "--live",
                               TODAY, "--today", TODAY], cwd=project)
@@ -306,3 +312,304 @@ def test_queue_holds_a_family_with_accepted_fixes_but_the_gate_does_not(project)
             if "has accepted fixes: ship them first" in " ".join(r["reasons"])}
     assert held == {"parts"}
     assert "parts" not in verdict.gate(of(project), today=TODAY)["fix_holds"]
+
+
+# -- the fix run ---------------------------------------------------------------
+
+YES = "yes, merge it"
+
+
+def git(root, *args):
+    return subprocess.run(["git", "-c", "user.name=sample", "-c", "user.email=s@example.com",
+                           *args], cwd=root, check=True, capture_output=True, text=True).stdout
+
+
+def commit(root, message="work"):
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", message, "--allow-empty")
+    return git(root, "rev-parse", "HEAD").strip()
+
+
+@pytest.fixture
+def repo(project, tmp_path):
+    """The project as a git checkout with a fake merge command that only writes a log."""
+    log = tmp_path / "merge.log"
+    script = tmp_path / "merge.py"
+    script.write_text(f"import sys\nopen({str(log)!r}, 'a').write(' '.join(sys.argv[1:]) + '\\n')\n")
+    contract_text(project, "[repo.commands]\n",
+                  f'[repo.commands]\nmerge = "{sys.executable} {script} {{pr}} {{commit}}"\n')
+    contract_text(project, 'verify = "python3 -m compileall -q scripts"\n', "")
+    git(project, "init", "-q", "-b", "seo/fixes")
+    commit(project, "start")
+    project_log = log
+    return project, project_log
+
+
+def open_batch(root, ids, family="parts"):
+    return fix(root, ids, family=family)
+
+
+def local(root, ids, state_="passed"):
+    commit(root)
+    return fixes.verified_local(of(root), TODAY, [f"{i}={state_}:seen" for i in ids])
+
+
+def merged(root, ids):
+    local(root, ids)
+    fixes.approve_merge(of(root), TODAY, pr="7", owner_said=YES, checks="passing")
+    return fixes.merge(of(root), TODAY, checks="passing")
+
+
+def stop(call, *args, **kw):
+    with pytest.raises(fixes.FixesError) as caught:
+        call(*args, **kw)
+    return str(caught.value)
+
+
+def test_start_refusals_resume_and_pause(project, monkeypatch):
+    assert "not confirmed" in stop(fixes.start, of(project), TODAY, [])
+    item(project, accept=False)
+    assert "not confirmed" in stop(fixes.start, of(project), TODAY, [])
+    ident = item(project)
+    item(project, kind="edge")
+    assert "interactive only" in stop(fixes.start, of(project), TODAY, [], unattended=True)
+    monkeypatch.setenv("CREO_SEO_UNATTENDED", "1")
+    assert "interactive only" in stop(fixes.start, of(project), TODAY, [])
+    monkeypatch.delenv("CREO_SEO_UNATTENDED")
+    contract_text(project, "paused = false",
+                  'paused = true\npaused_reason = "owner"\npaused_date = 2026-12-29')
+    first = fixes.start(of(project), TODAY, [], split=True)
+    assert first["paused"] and not first["resumed"] and first["split"]
+    assert first["batches"][0]["items"] == [ident] and len(first["owner_items"]) == 1
+    again = fixes.start(of(project), LATER, [])
+    assert again["resumed"] and again["run_date"] == TODAY and again["split"]
+
+
+def test_a_blocked_batch_does_not_stop_the_others(project):
+    item(project, family="guides")
+    ident = item(project)
+    found = fixes.start(of(project), TODAY, [])
+    blocked = {b["family"]: b["blocked"] for b in found["batches"]}
+    assert "experiment" in blocked["guides"] and blocked["parts"] is None
+    assert fix(project, [ident])["ship_run"] == TODAY
+
+
+def test_the_merge_needs_a_local_check_and_an_approval_of_that_commit(repo, monkeypatch):
+    root, log = repo
+    ident = item(root)
+    open_batch(root, [ident])
+    assert "not verified locally" in stop(fixes.merge, of(root), TODAY, checks="passing")
+    assert "not verified locally" in stop(fixes.approve_merge, of(root), TODAY, pr="7",
+                                          owner_said=YES, checks="passing")
+    (root / "change.txt").write_text("fix")
+    assert "commit first" in stop(fixes.verified_local, of(root), TODAY, [f"{ident}=passed:ok"])
+    first = local(root, [ident])
+    assert "no approval" in stop(fixes.merge, of(root), TODAY, checks="passing")
+    assert "owner's own words" in stop(fixes.approve_merge, of(root), TODAY, pr="7",
+                                       owner_said=" ", checks="passing")
+    assert "failing" in stop(fixes.approve_merge, of(root), TODAY, pr="7", owner_said=YES,
+                             checks="failing")
+    assert "--pr" in stop(fixes.approve_merge, of(root), TODAY, pr="--admin", owner_said=YES,
+                          checks="passing")
+    fixes.approve_merge(of(root), TODAY, pr="7", owner_said=YES, checks="passing")
+    for state_ in ("pending", "failing", "unknown", None):
+        assert "checks are" in stop(fixes.merge, of(root), TODAY, checks=state_)
+    commit(root, "one more")  # a new commit voids the approval
+    assert "new commit" in stop(fixes.merge, of(root), TODAY, checks="passing")
+    assert local(root, [ident])["commit"] != first["commit"]
+    assert "no approval" in stop(fixes.merge, of(root), TODAY, checks="passing")
+    fixes.approve_merge(of(root), TODAY, pr="7", owner_said=YES, checks="none")
+    monkeypatch.setenv("CREO_SEO_UNATTENDED", "1")
+    assert "interactive only" in stop(fixes.merge, of(root), TODAY, checks="passing")
+    monkeypatch.delenv("CREO_SEO_UNATTENDED")
+    assert not log.exists()
+    done = fixes.merge(of(root), TODAY, checks="passing")
+    assert log.read_text() == f"7 {done['commit']}\n"
+
+
+@pytest.mark.parametrize("command", [
+    "tool merge --admin {pr}", "tool merge {pr} --force", "tool merge -f {pr}",
+    "git push --force-with-lease origin main", "git push origin +{branch}:main",
+    "tool merge --no-verify {pr}", "tool merge --skip-checks {pr}",
+    "tool merge --bypass-protection {pr}"])
+def test_a_forcing_command_is_refused(repo, command):
+    root, log = repo
+    path = root / ".creo/seo.toml"
+    path.write_text(re.sub(r'merge = ".*"', f'merge = "{command}"', path.read_text()))
+    ident = item(root)
+    open_batch(root, [ident])
+    local(root, [ident])
+    fixes.approve_merge(of(root), TODAY, pr="7", owner_said=YES, checks="passing")
+    assert "forces, skips checks" in stop(fixes.merge, of(root), TODAY, checks="passing")
+    assert fixes.command_problem("scripts/merge.sh {pr} {commit}") is None
+    code, out, _ = run_cli(["doctor"], cwd=root)
+    assert "repo.commands.merge" in out and "refused" in out
+
+
+def test_a_merge_command_pins_the_commit_and_does_not_queue(repo):
+    root, log = repo
+    assert fixes.command_problem("scripts/release.sh") is None
+    assert "only queues" in fixes.command_problem("tool merge --auto {pr} {commit}", "merge")
+    path = root / ".creo/seo.toml"
+    path.write_text(re.sub(r'merge = ".*"', 'merge = "tool merge {pr}"', path.read_text()))
+    ident = item(root)
+    open_batch(root, [ident])
+    local(root, [ident])
+    fixes.approve_merge(of(root), TODAY, pr="7", owner_said=YES, checks="passing")
+    assert "does not take {commit}" in stop(fixes.merge, of(root), TODAY, checks="passing")
+    assert not log.exists()
+    code, out, _ = run_cli(["doctor"], cwd=root)
+    assert "does not take {commit}" in out
+
+
+def test_a_release_has_its_own_approval(repo):
+    root, log = repo
+    path = root / ".creo/seo.toml"
+    path.write_text(path.read_text().replace(
+        "[repo.commands]\n", f'[repo.commands]\nrelease = "{sys.executable} -c pass"\n'))
+    ident = item(root)
+    open_batch(root, [ident])
+    merged(root, [ident])
+    assert "its own approval" in stop(fixes.release, of(root), TODAY)
+    assert "not released" in stop(fixes.live, of(root), TODAY, [f"{ident}=passed:ok"],
+                                  deployed="seen")
+    fixes.approve_release(of(root), TODAY, "yes, release it")
+    assert fixes.release(of(root), TODAY)["by"] == "command"
+
+
+def test_two_rounds_and_the_same_item_failing_twice(repo):
+    root, _ = repo
+    good, bad = item(root), item(root)
+    open_batch(root, [good, bad])
+    merged(root, [good, bad])
+    assert "not merged" not in stop(fixes.live, of(root), TODAY, [f"{good}=passed:ok"],
+                                    deployed="seen")  # every item of the batch is needed
+    assert "--deployed" in stop(fixes.live, of(root), TODAY,
+                                [f"{good}=passed:ok", f"{bad}=failed:still"])
+    found = fixes.live(of(root), TODAY, [f"{good}=passed:ok", f"{bad}=failed:still wrong"],
+                       deployed="the deploy record")
+    assert found["verified"] == [good] and found["failed"] == [bad]
+    assert (state(root, good), state(root, bad)) == ("verified", "accepted")
+    second = open_batch(root, [bad])
+    assert "not merged" in stop(fixes.live, of(root), TODAY, [f"{bad}=passed:ok"], deployed="x")
+    merged(root, [bad])
+    found = fixes.live(of(root), TODAY, [f"{bad}=failed:the same"], deployed="seen")
+    assert list(found["stopped"]) == [bad] and len(found["stopped"][bad]) == 2
+    assert verdict.changes(of(root))[-1]["id"] == second["id"]
+    assert "failed twice" in refusal(fix, root, [bad])
+    assert fixes.start(of(root), TODAY, [])["batches"] == []
+
+
+def test_take_out_and_round_cap(repo):
+    root, _ = repo
+    contract_text(root, "[policy]\n", "[policy]\nfix_rounds = 1\n")
+    ident, other = item(root), item(root)
+    open_batch(root, [ident, other])
+    local(root, [ident], "passed") if False else None
+    commit(root)
+    fixes.verified_local(of(root), TODAY, [f"{ident}=failed:wrong", f"{other}=passed:ok"])
+    assert "failed locally" in stop(fixes.approve_merge, of(root), TODAY, pr="7",
+                                    owner_said=YES, checks="passing")
+    assert fixes.take_out(of(root), TODAY, ident, "not fixed")["withdrawn"] is False
+    assert state(root, ident) == "accepted"
+    of_run = fixes.active(of(root).contract)
+    of_run["round"] = 2
+    fixes._save(of(root).contract, of_run)
+    assert "used its 1 round" in refusal(fix, root, [ident])
+
+
+def test_waiting_is_never_fixed_and_finish_needs_everything(repo):
+    root, _ = repo
+    ident = item(root)
+    open_batch(root, [ident])
+    assert "is not checked live" in stop(fixes.finish, of(root), TODAY)
+    merged(root, [ident])
+    found = fixes.live(of(root), TODAY, [f"{ident}=waiting:2027-02-01:not indexed yet"],
+                       deployed="seen")
+    assert found["waiting"] == [ident] and state(root, ident) == "shipped"
+    gaps = stop(fixes.finish, of(root), TODAY)
+    assert "second audit is missing" in gaps and "report is missing" in gaps
+
+
+def test_one_answer_gives_one_record_per_console_action(repo):
+    root, _ = repo
+    contract_text(root, "paused = false",
+                  'paused = true\npaused_reason = "owner"\npaused_date = 2026-12-29')
+    ident = item(root)
+    open_batch(root, [ident])
+    one, two = "https://www.example.com/parts/a/", "https://www.example.com/parts/b/"
+    actions = [f"console.request_indexing={one}", f"console.request_indexing={two}",
+               "console.removals=" + one]
+    assert "follows the live check" in stop(fixes.approve_consoles, of(root), TODAY, actions,
+                                            YES)
+    merged(root, [ident])
+    fixes.live(of(root), TODAY, [f"{ident}=passed:ok"], deployed="seen")
+    found = fixes.approve_consoles(of(root), TODAY, actions, "yes, all of these")
+    assert [a["target"] for a in found["approved"]] == [one, two]
+    assert len(found["refused"]) == 1
+    contract = of(root).contract
+    assert len(fixes.active(contract)["consoles"]) == 2
+    assert fixes.console_approved(contract, "console.request_indexing", one, TODAY)
+    assert not fixes.console_approved(contract, "console.request_indexing",
+                                      "https://www.example.com/parts/c/", TODAY)
+
+
+def test_the_second_audit_reopens_and_proposes(repo):
+    root, _ = repo
+    ident = item(root)
+    open_batch(root, [ident])
+    merged(root, [ident])
+    assert "not live yet" in stop(fixes.recheck, of(root), TODAY)
+    fixes.live(of(root), TODAY, [f"{ident}=passed:ok"], deployed="seen")
+    assert "nothing was read" in stop(fixes.recheck, of(root), TODAY)
+    runstore.save_json(of(root).contract, TODAY, "checks/site-verify.json", {"findings": []})
+    found = fixes.recheck(of(root), TODAY)
+    assert found["not_fixed"] == [] and found["round"] == 1
+    (runstore.run_dir(of(root).contract, TODAY) / fixes.REPORT).write_text("Report.\n")
+    assert fixes.finish(of(root), TODAY)["open"] == []
+    assert fixes.active(of(root).contract) is None
+
+
+def test_what_is_still_reported_goes_back_and_new_problems_are_only_proposed(repo):
+    root, _ = repo
+
+    def row(ident, message, family="parts"):
+        return {"id": ident, "step": "codebase", "source": baseline.ADDED_FILE, "kind": "code",
+                "level": "fail", "family": family, "message": message, "state": "measured",
+                "evidence": "scripts/x.py:1", "catalog_id": None}
+
+    contract = of(root).contract
+    old = row("f-1", "canonical is wrong")
+    runstore.save_json(contract, "2026-12-28", "baseline.json",
+                       {"finished_at": "2026-12-28T10:00:00Z"})
+    runstore.save_json(contract, "2026-12-28", "lists/findings.json", {"findings": [old]})
+    ident = item(root, findings=["f-1"])
+    open_batch(root, [ident])
+    merged(root, [ident])
+    fixes.live(of(root), TODAY, [f"{ident}=passed:ok"], deployed="seen")
+    runstore.save_json(contract, TODAY, "checks/site-verify.json", {"findings": []})
+    runstore.save_json(contract, TODAY, baseline.ADDED_FILE,
+                       {"findings": [old, row("f-2", "the title is gone")]})
+    found = fixes.recheck(of(root), TODAY)
+    assert [r["id"] for r in found["not_fixed"]] == [ident]
+    assert found["new"][0]["regression"] and found["round"] == 2
+    assert state(root, ident) == "accepted"
+    assert [actionplan.items(of(root).contract)[i]["state"] for i in found["proposed"]] \
+        == ["proposed"]
+
+
+def test_status_names_the_next_step(repo):
+    root, _ = repo
+    assert fixes.status(of(root), TODAY, [])["run"] is None
+    ident = item(root)
+    fixes.start(of(root), TODAY, [])
+    assert "fix the next batch" in fixes.status(of(root), TODAY, [])["next"]
+    open_batch(root, [ident])
+    assert "verified-local" in fixes.status(of(root), TODAY, [])["next"]
+    local(root, [ident])
+    assert "approve-merge" in fixes.status(of(root), TODAY, [])["next"]
+    code, out, err = run_cli(["fixes", "status", "--today", TODAY], cwd=root)
+    assert code == 0 and "next:" in out, err
+    code, out, err = run_cli(["fixes", "approve-merge", "--pr", "7", "--checks", "passing",
+                              "--today", TODAY], cwd=root)
+    assert code == 0 and "nothing is approved yet" in out, err

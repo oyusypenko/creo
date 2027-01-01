@@ -22,6 +22,8 @@ KINDS = {
     "daily": ("daily-report.md", "SEO daily report", "/creo-seo:daily"),
     "audit": ("audit-report.md", "SEO audit", "/creo-seo:audit"),
     "geo": ("geo-report.md", "AI search report", "/creo-seo:geo"),
+    "ship-fixes": ("ship-fixes-report.md", "SEO fixes shipped", "/creo-seo:baseline-ship-fixes"),
+    "recheck": ("recheck-report.md", "SEO re-audit", "/creo-seo:baseline-recheck"),
 }
 
 
@@ -106,7 +108,7 @@ def _page(args, resolved) -> tuple[str, Path]:
         name, subtitle, workflow = KINDS[args.kind]
     day = _run_of(contract, args.run_date, name, workflow)
     folder = runstore.run_dir(contract, day)
-    if args.kind in ("baseline", "action-plan"):
+    if args.kind in ("baseline", "recheck", "action-plan"):
         state = runstore.load_json(contract, day, baseline.STATE_FILE)
         register = runstore.load_json(contract, day, baseline.REGISTER_FILE)
         items = _ledger_items(contract)
@@ -119,7 +121,7 @@ def _page(args, resolved) -> tuple[str, Path]:
         return page, _inside(contract, folder / "action-plan.pdf", ".pdf")
     source = _inside(contract, folder / name, ".md")
     markdown = source.read_text(encoding="utf-8", errors="replace")
-    if args.kind == "baseline":
+    if args.kind in ("baseline", "recheck"):
         shown = (folder / baseline.REGISTER_FILE).resolve()
         root = contract.root.resolve()
         shown = shown.relative_to(root).as_posix() if shown.is_relative_to(root) \

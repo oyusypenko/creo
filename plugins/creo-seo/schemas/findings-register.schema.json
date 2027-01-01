@@ -150,7 +150,7 @@
           "status": {
             "enum": [
               "new",
-              "persisting"
+              "persisting", "regressed"
             ]
           },
           "check": {
@@ -268,7 +268,7 @@
           "status": {
             "enum": [
               "new",
-              "persisting"
+              "persisting", "regressed"
             ]
           },
           "check": {

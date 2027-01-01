@@ -45,6 +45,17 @@ Show one table: value, proposal, evidence, "to confirm". Include:
 
 Ask with a question to the person and wait. Unattended: stop here.
 
+## Merge and release commands
+
+Propose `repo.commands.merge` (used only by `/creo-seo:baseline-ship-fixes`,
+after the owner approves that commit), with placeholders `{pr}`, `{commit}` and
+`{branch}`. It must take `{commit}` and merge only when the head is that commit,
+so that a later push cannot be merged by it: the engine refuses one without it,
+and one that only queues the merge. Propose `repo.commands.release` only when the live site
+is released by a separate step. Never a command that forces, skips checks or
+uses administrator rights: the engine refuses it. Without a merge command the
+owner merges by hand.
+
 ## 4. Write
 
 Put the confirmed values in a JSON file outside the project (a temporary
@@ -100,7 +111,7 @@ fix_settle_days = 14        # no experiment on a family this long after a fix
 daily = true
 weekly_day = "mon"
 panel_days = 28
-baseline_days = 90
+audit_days = 28
 ```
 
 A missing `[cadence]` means these defaults. Without `action_plan` there is no

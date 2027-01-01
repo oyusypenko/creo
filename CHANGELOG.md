@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [creo-seo 2.6.0] - 2027-01-01
+
+Shipping the accepted fixes is a one-time run of its own, and the audit repeats
+on a schedule. The root `creo` plugin stays at 2.0.0.
+
+### Added
+- `/creo-seo:baseline-ship-fixes` and command group `fixes`: resumable, interactive run that fixes every accepted batch, checks it locally, merges only on the owner's approval of that commit, checks the live site, does approved console work, audits again and fixes again
+- `/creo-seo:baseline-recheck`: every audit step again, read-only, compared with the last register; regressed items reopen
+- `repo.commands.merge` and `release`, `schedule.audit_cron`, `cadence.audit_days`, `policy.fix_rounds`; `setup schedule-template --kind recheck`; report kinds `ship-fixes` and `recheck`
+
+### Changed
+- The weekly run ships no fixes; `weekly gate --class fix` refuses and names the fix run
+- Floor: the engine never merges or releases without the owner's approval of that exact commit in an interactive session, and only through `fixes merge` and `fixes release`
+- The baseline is done once; `baseline_days` is kept as the re-audit cadence when `audit_days` is not set
+- A pause no longer blocks path stage 5
+
 ## [creo-seo 2.5.0] - 2027-01-01
 
 Readable PDF copies of the reports. The root `creo` plugin stays at 2.0.0.

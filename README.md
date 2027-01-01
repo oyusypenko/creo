@@ -72,7 +72,7 @@ claude plugin marketplace add oyusypenko/creo
 claude plugin install creo-seo@creo --scope user
 ```
 
-It offers thirteen workflows, `/creo-seo:setup`, `next`, `doctor`, `baseline`, `audit`,
+It offers fifteen workflows, `/creo-seo:setup`, `next`, `doctor`, `baseline`, `audit`,
 `geo`, `strategy`, `weekly`, `daily`, `console`, `content`, `portfolio` and `market`,
 over one contract file per project. The script installers below do not carry it. See
 [plugins/creo-seo/README.md](plugins/creo-seo/README.md) and the

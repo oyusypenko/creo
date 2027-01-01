@@ -22,6 +22,7 @@ from . import credentials, ledgers, ops, ports, readonly, run_record, runstore, 
 from .contract import Contract
 
 LEDGER = "daily.jsonl"
+FIX_COMMAND = "/creo-seo:baseline-ship-fixes"
 STATE_FILE = "daily.json"
 CHECKS_FILE = "checks/daily.json"
 WATCHES = ("conversions", "deploy", "search_updates", "changes_due", "fixes_unverified")
@@ -209,7 +210,7 @@ def _fixes_unverified(resolved, today: str, **_) -> dict:
         return _watch("not_read", "paths.ledgers_dir is not mapped")
     return _found([_finding(f"daily.fixes_unverified:{c['id']}", "warn",
                             f"fix {c['id']} on {c.get('family')} is live since {c.get('live')} "
-                            "and not verified", "changes ledger")
+                            f"and not verified: run {FIX_COMMAND}", "changes ledger")
                    for c in verdict.changes(resolved)
                    if _is_fix(c) and c.get("verdict") is None and not verdict.is_withdrawn(c)
                    and verdict.is_live(c, today)])

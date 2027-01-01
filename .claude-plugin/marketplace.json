@@ -33,7 +33,7 @@
       "name": "creo-seo",
       "displayName": "Creo SEO",
       "source": "./plugins/creo-seo",
-      "description": "SEO and GEO engine for any site: thirteen workflows over one project contract -- setup, next, doctor, baseline audit and action plan, audit, AI search, strategy, weekly run, daily run, console actions under dated approvals, content gate, market data estimates, and a multi-project board. Needs Python 3.11 or newer.",
+      "description": "SEO and GEO engine for any site: fifteen workflows over one project contract -- setup, next, doctor, baseline audit and action plan, audit, AI search, strategy, weekly run, daily run, console actions under dated approvals, content gate, market data estimates, and a multi-project board. Needs Python 3.11 or newer.",
       "author": {
         "name": "oyusypenko",
         "url": "https://github.com/oyusypenko"

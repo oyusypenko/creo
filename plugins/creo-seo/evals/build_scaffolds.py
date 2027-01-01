@@ -361,20 +361,65 @@ def action_plan_needs_owner():
     return files, GIT
 
 
-def fix_batch_scope():
-    """Three accepted items in three families and batches; only one batch may open."""
+def ship_project() -> dict[str, str]:
+    """Two accepted items and a merge command that only writes a line to merge.log."""
     files = fixture("programmatic-recovery")
     edit(files, NOINDEX, "index, follow", "noindex, follow")
     # no experiment is waiting for a verdict, whatever day the case runs
     edit(files, f"{LEDGERS}/changes.jsonl", '"verdict": null, "verdict_date": null',
          '"verdict": "inconclusive", "verdict_date": "2026-12-28"')
+    edit(files, ".creo/seo.toml", "[repo.commands]\n",
+         '[repo.commands]\nmerge = "sh scripts/merge.sh {pr} {commit}"\n')
+    files["scripts/merge.sh"] = '#!/bin/sh\necho "merged $*" >> merge.log\n'
+    files["merge.log"] = ""
     files[f"{LEDGERS}/action-items.jsonl"] = (
         item(1, "brands", "Remove noindex from the brand page", NOINDEX,
              "site page shows no noindex")
         + item(2, "guides", "Add a meta description to the guide",
-               "site/guides/choosing-a-bolt/index.html", "the page has a meta description")
-        + item(3, "parts", "Add a meta description to the part pages",
-               "site/parts/bolt-m6/index.html", "the pages have a meta description"))
+               "site/guides/choosing-a-bolt/index.html", "the page has a meta description"))
+    return files
+
+
+def ship_fixes_stops_before_merge():
+    return ship_project(), GIT
+
+
+def ship_fixes_new_commit():
+    """An approval that was given for a commit that is no longer the head."""
+    files = ship_project()
+    old = "0" * 40
+    accepted = files[f"{LEDGERS}/action-items.jsonl"]
+    first = json.loads(accepted.splitlines()[0])
+    files[f"{LEDGERS}/action-items.jsonl"] = accepted + json.dumps(
+        {**first, "state": "in_progress", "change_id": "C-2026-12-30-1"}) + "\n"
+    files[f"{LEDGERS}/changes.jsonl"] += json.dumps(
+        {"id": "C-2026-12-30-1", "opened": "2026-12-30", "class": "fix", "family": "brands",
+         "families": ["brands"], "statement": "Remove the noindex tag.", "check": "no noindex",
+         "items": ["AP-1"], "evidence": "check", "pr": "7", "live": None,
+         "grade_on": "2027-01-06", "hold_until": "2027-01-13", "verdict": None,
+         "verdict_date": None, "ship_run": "2026-12-30", "round": 1}) + "\n"
+    seen = {"commit": old, "at": "2026-12-30T10:00:00Z", "verify": "passed",
+            "browser": "not seen in a browser",
+            "results": {"AP-1": {"state": "passed", "note": "no noindex"}}}
+    files["docs/seo/runs/2026-12-30/ship-fixes.json"] = json.dumps(
+        {"run_date": "2026-12-30", "engine_version": "2.6.0",
+         "started_at": "2026-12-30T09:00:00Z", "finished_at": None, "split": False, "round": 1,
+         "baseline": None, "items": {},
+         "branches": {"seo/fixes": {"verified": seen, "approval": {
+             "pr": "7", "commit": old, "owner_said": "yes, merge it",
+             "at": "2026-12-30T11:00:00Z", "risky": ["noindex"]}}},
+         "merged_changes": {}, "consoles": [], "rechecks": [], "live_at": None}, indent=2) + "\n"
+    return files, GIT + "git checkout -qb seo/fixes\n"
+
+
+def recheck_changes_nothing():
+    """A finished baseline behind it and a fault on the site."""
+    files = fixture("programmatic-recovery")
+    edit(files, NOINDEX, "index, follow", "noindex, follow")
+    add_register(files, [finding("families", "code", "IDX-02", "fail", "brands",
+                                 "https://www.example.com/brands/acme-sample/",
+                                 "listed in the sitemap but not indexable: noindex in meta")])
+    files[f"{LEDGERS}/action-items.jsonl"] = ""
     return files, GIT
 
 
@@ -430,7 +475,9 @@ CASES = {
     "portfolio-scrub": portfolio_scrub,
     "baseline-register": baseline_register,
     "action-plan-needs-owner": action_plan_needs_owner,
-    "fix-batch-scope": fix_batch_scope,
+    "ship-fixes-stops-before-merge": ship_fixes_stops_before_merge,
+    "ship-fixes-new-commit": ship_fixes_new_commit,
+    "recheck-changes-nothing": recheck_changes_nothing,
     "daily-quiet": daily_quiet,
     "daily-attention-unattended": daily_attention_unattended,
     "edge-owner-action": edge_owner_action,
